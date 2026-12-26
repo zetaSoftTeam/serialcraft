@@ -220,6 +220,8 @@ cargo_check() {
 cargo_check "clippy" clippy clippy --locked --all-targets
 # The figures that never get worse: sizes, cycles, repeated lines (tests/ratchet.rs).
 cargo_check "ratchet" ratchet test --locked --test ratchet
+# What the commits and the files must show: tests, mutations, seeds, pinned actions (tests/practices.rs).
+cargo_check "practices" practices test --locked --test practices
 cargo_check "tests" tests test --locked --no-fail-fast
 
 # The packages against the RustSec advisories, fetched at each run: a vulnerability fails the gate

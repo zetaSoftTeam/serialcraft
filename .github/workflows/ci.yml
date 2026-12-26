@@ -1,5 +1,5 @@
 # The gate, scripts/verify.sh, on the three systems RSC is made for: the searches, rustfmt,
-# clippy with no warning, the ratchet, the whole test suite; under Linux, the linters and the
+# clippy with no warning, the ratchet, the practices, the whole test suite; under Linux, the linters and the
 # formatters of the scripts too. And the packages RSC is built with against the RustSec advisories.
 name: CI
 
@@ -29,6 +29,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: tests/practices.rs reads the commits.
+          fetch-depth: 0
 
       # The Rust RSC is checked with on the developer's machine.
       - name: Rust 1.100.0, clippy and rustfmt
@@ -95,7 +98,7 @@ jobs:
         shell: bash
         env:
           CARGO_TARGET_DIR: target
-          VERIFY_MUST: ${{ runner.os == 'Linux' && 'python lint,shell lint,powershell lint,arduino lint,rust format,python format,shell format,powershell format,arduino format,mutations,clippy,ratchet,tests' || 'rust format,clippy,ratchet,tests' }}
+          VERIFY_MUST: ${{ runner.os == 'Linux' && 'python lint,shell lint,powershell lint,arduino lint,rust format,python format,shell format,powershell format,arduino format,mutations,clippy,ratchet,practices,tests' || 'rust format,clippy,ratchet,practices,tests' }}
         run: bash scripts/verify.sh
 
       - name: What the gate read, when it failed

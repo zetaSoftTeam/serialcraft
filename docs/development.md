@@ -146,7 +146,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `build.rs` | under Windows, the icon and the properties of `rsc.exe` |
 | `build.ps1`, `build.sh` | release build and copy into `build/`; under Windows and Linux, install and uninstall; under macOS, `RSC.app`; Linux x86 and arm64 for glibc 2.31 (`--linux-x86`, `--linux-arm64`) |
 | `scripts/measure.ps1`, `scripts/measure.sh` | RSC's start and rest, on one or several tabs, as CSV: `measure.ps1` under Windows, `measure.sh` under macOS and Linux |
-| `scripts/verify.sh` | the gate: searches (dashes, invisible characters, secrets, paths of a machine, line ends), the linters of the scripts (ruff, shellcheck, PSScriptAnalyzer) and of the Arduino program (clang-tidy), the formatters (rustfmt, ruff, shfmt, PSScriptAnalyzer, clang-format), whether each mutation still applies, clippy, the ratchet, the tests, the RustSec advisories; its logs in `build/verify` |
+| `scripts/verify.sh` | the gate: searches (dashes, invisible characters, secrets, paths of a machine, line ends), the linters of the scripts (ruff, shellcheck, PSScriptAnalyzer) and of the Arduino program (clang-tidy), the formatters (rustfmt, ruff, shfmt, PSScriptAnalyzer, clang-format), whether each mutation still applies, clippy, the ratchet, the practices, the tests, the RustSec advisories; its logs in `build/verify` |
 | `scripts/window-check.ps1` | under Windows, the real window walked through accessibility, with its captures |
 | `scripts/device-check.ps1` | under Windows, the real window on an Arduino running the test program, with the real keyboard, with its captures |
 | `src/main.rs` | the executable: the window |
@@ -188,6 +188,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `tests/assets.rs` | the form of each system's icons and of the `.desktop` file |
 | `tests/licences.rs` | the licence record: making it, and checking it follows the machine's dependencies |
 | `tests/ratchet.rs` | the figures that never get worse: 600 lines a file at most, no module of `src/` in a cycle, the lines found twice; a figure that goes down is lowered there in the same commit. It lists the files with git: in an archive of the sources, without the repository, it fails |
+| `tests/practices.rs` | what the commits and the files must show: the kind of each commit, a test with a feature, a test and a mutation with a fix, no test removed or ignored in silence, no draw without a seed in a test, the actions of the CI pinned; an exception is a line of the commit's message, `No-test:`, `No-mutation:` or `Tests-removed:`, with its reason. It reads the history with git: in a shallow clone or an archive of the sources, it fails |
 | `tests/mutations.toml` | faults to put in the code, each with the test that must then fail: on the files changed most often, and the faults already fixed. They run by hand; its first lines say how |
 | `tests/scripts.rs` | under Linux and macOS, each script run straight (`*.sh`, or a first line `#!/`) keeps its right to be run, and its shell reads it without error (`bash -n`, `sh -n`); no PowerShell script holds a variable cut by a colon, which PowerShell refuses |
 | `assets/fonts/` | the icons' font (Lucide 1.74.0), its licence and where it comes from |
