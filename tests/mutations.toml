@@ -431,3 +431,21 @@ file = 'src/display.rs'
 old = 'X11_LIBRARIES.iter().all('
 new = 'X11_LIBRARIES.iter().any('
 test = 'cargo test --locked --lib under_wsl_wayland_stays_when_x11_could_not_open'
+
+# Nothing is heard while a file goes out: a disconnect waits behind the whole file
+[[mutation]]
+id = 'L1'
+file = 'src/link/worker.rs'
+old = 'let command = if self.port.is_some() {'
+new = '''let command = if self.file.is_some() {
+                None
+            } else if self.port.is_some() {'''
+test = 'cargo test --locked --lib disconnecting_stops_a_file_being_sent'
+
+# A PowerShell variable is cut by the colon that follows it: the whole script is refused
+[[mutation]]
+id = 'P1'
+file = 'scripts/window-check.ps1'
+old = '"No ${Exe}: run'
+new = '"No $Exe: run'
+test = 'cargo test --locked --test scripts no_powershell_variable_is_cut_by_a_colon'
