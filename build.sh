@@ -17,11 +17,12 @@
 # These two builds need: rustup target add aarch64-unknown-linux-gnu (ARM only), cargo install
 # cargo-zigbuild, and zig (`pip install ziglang` in a venv; ZIG names its binary).
 # They ask for glibc 2.31 at most; the build for this machine asks for its own glibc.
-# Cargo's target directory stays out of the folder, in ~/.cache/rsc/target.
+# Cargo's target directory stays out of the folder: scripts/verify.sh --build-folder names it.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/rsc/target}"
+CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$(bash "$here/scripts/verify.sh" --build-folder)}"
+export CARGO_TARGET_DIR
 
 usage() {
     echo "usage: $0 [--run | --install | --uninstall | --linux-arm64 | --linux-x86]" >&2; exit 2

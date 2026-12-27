@@ -5,6 +5,7 @@
 #
 #   bash scripts/verify.sh                 every check
 #   bash scripts/verify.sh --search-only   those that build nothing, in a few seconds
+#   bash scripts/verify.sh --build-folder  no check: prints cargo's build folder for this copy
 #
 # VERIFY_MUST names, between commas, the checks that may not be NOT RUN: the CI gives those whose
 # tool it installs, so that a tool gone missing there shows.
@@ -18,12 +19,24 @@ cd "$root" || exit 2
 # A git hook hands on where its repository is: the gate reads the one it stands in.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
+# Cargo's build folder, out of the repository and its copy's own, by a number drawn from its path: in
+# a folder two copies share, cargo can run for one the tests it built from the other. build.sh asks
+# for it too.
+build_folder() {
+    local sum
+    sum=$(pwd -P | cksum) || return 1
+    echo "$HOME/.cache/rsc/target-${sum%% *}"
+}
+
 search_only=false
 case "${1:-}" in
     "") ;;
+    --build-folder)
+        build_folder; exit
+        ;;
     --search-only) search_only=true ;;
     *)
-        echo "usage: bash scripts/verify.sh [--search-only]" >&2; exit 2
+        echo "usage: bash scripts/verify.sh [--search-only | --build-folder]" >&2; exit 2
         ;;
 esac
 for tool in git perl; do
@@ -31,7 +44,8 @@ for tool in git perl; do
         echo "NOT RUN  $tool is needed"; exit 2
     }
 done
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/rsc/target}"
+CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$(build_folder)}" || exit 2
+export CARGO_TARGET_DIR
 logs="$root/build/verify"
 mkdir -p "$logs" || exit 2
 

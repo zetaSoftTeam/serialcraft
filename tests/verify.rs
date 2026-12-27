@@ -51,10 +51,11 @@ const FILES: [(&str, &str); 6] = [
 ];
 
 /// The programs of the system the gate reads the files with.
-const REAL: [&str; 12] = ["awk", "bash", "cat", "dirname", "grep", "head", "mkdir", "paste", "perl", "sed", "tr", "wc"];
+const REAL: [&str; 13] = ["awk", "bash", "cat", "cksum", "dirname", "grep", "head", "mkdir", "paste", "perl", "sed", "tr", "wc"];
 
 /// One false tool for every name: it gives its version when asked for it, writes any other call
-/// down, and fails on the call that starts with `$FAILING`.
+/// down, and fails on the call that starts with `$FAILING`. Cargo also writes down the folder it is
+/// to build in.
 const TOOL: &str = r#"#!/bin/sh
 name=${0##*/}
 call="$name $*"
@@ -65,6 +66,7 @@ case "$call" in
     pwsh*) call="pwsh $RSC_CHECK" ;;
 esac
 echo "$call" >>calls
+[ "$name" = cargo ] && echo "$CARGO_TARGET_DIR" >>folders
 [ -n "$FAILING" ] && case "$call" in "$FAILING"*) echo "what is wrong"; exit 1 ;; esac
 case "$call" in
     "cargo test"*) echo "test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured" ;;
@@ -149,9 +151,12 @@ impl Bench {
     /// Runs the gate: `failing` is the start of the call that fails, `must` the checks that may not
     /// be NOT RUN.
     fn run(&self, arguments: &[&str], failing: &str, must: &str) -> Outcome {
-        self.write("calls", "");
-        let output = Command::new(self.folder.join("bin/bash"))
-            .arg("scripts/verify.sh")
+        self.outcome(self.gate(arguments, failing, must))
+    }
+
+    fn gate(&self, arguments: &[&str], failing: &str, must: &str) -> Command {
+        let mut gate = Command::new(self.folder.join("bin/bash"));
+        gate.arg("scripts/verify.sh")
             .args(arguments)
             .current_dir(&self.folder)
             .env_clear()
@@ -159,14 +164,33 @@ impl Bench {
             .env("HOME", &self.folder)
             .env("FAILING", failing)
             .env("VERIFY_MUST", must)
-            .stdin(Stdio::null())
-            .output()
-            .expect("the gate starts");
+            .stdin(Stdio::null());
+        gate
+    }
+
+    fn outcome(&self, mut gate: Command) -> Outcome {
+        self.write("calls", "");
+        let output = gate.output().expect("the gate starts");
         Outcome {
             status: output.status.code(),
             told: String::from_utf8(output.stdout).expect("the gate speaks UTF-8"),
             calls: fs::read_to_string(self.folder.join("calls")).expect("the calls"),
         }
+    }
+
+    /// The one folder every cargo of the gate was told to build in; `named` is the one asked for.
+    fn build_folder(&self, named: Option<&str>) -> String {
+        self.write("folders", "");
+        let mut gate = self.gate(&[], "", "");
+        if let Some(named) = named {
+            gate.env("CARGO_TARGET_DIR", named);
+        }
+        let outcome = self.outcome(gate);
+        assert_eq!(outcome.status, Some(0), "{}", outcome.told);
+        let folders = fs::read_to_string(self.folder.join("folders")).expect("the folders");
+        let first = folders.lines().next().expect("cargo ran").to_owned();
+        assert!(folders.lines().all(|folder| folder == first), "{folders}");
+        first
     }
 }
 
@@ -320,4 +344,25 @@ fn a_gate_that_cannot_run_has_a_status_of_its_own() {
         assert_eq!(outcome.status, Some(2), "{}", outcome.told);
         assert!(!outcome.told.contains("verdict"), "{}", outcome.told);
     }
+}
+
+/// Two copies that shared a folder ran each other's tests: the gate passed on a copy it had not read.
+#[test]
+fn each_copy_of_the_repository_builds_in_a_folder_of_its_own() {
+    let (one, other) = (Bench::new("copy-one"), Bench::new("copy-other"));
+    // Past the home, which each bench has of its own.
+    let name = |bench: &Bench| {
+        let folder = bench.build_folder(None);
+        let home = bench.folder.to_str().expect("a path in UTF-8");
+        folder.strip_prefix(home).unwrap_or_else(|| panic!("{folder} is not under {home}")).to_owned()
+    };
+    let first = name(&one);
+    let number = first.strip_prefix("/.cache/rsc/target-").unwrap_or_else(|| panic!("{first}"));
+    assert!(!number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()), "{first}");
+    assert_eq!(name(&one), first, "the same copy keeps its folder");
+    assert_ne!(name(&other), first, "another copy has another folder");
+    assert_eq!(one.build_folder(Some("elsewhere")), "elsewhere", "the folder named is taken");
+    // What build.sh asks the gate, whose checks do not run.
+    let asked = one.run(&["--build-folder"], "", "");
+    assert_eq!((asked.told.trim_end(), asked.calls.as_str()), (one.build_folder(None).as_str(), ""));
 }

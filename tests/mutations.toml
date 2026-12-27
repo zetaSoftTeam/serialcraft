@@ -489,3 +489,11 @@ file = 'scripts/verify.sh'
 old = 'fail "$name" "cargo $*, see build/verify/$log.log"'
 new = 'pass "$name" "cargo $*"'
 test = 'cargo test --locked --test verify a_check_that_fails_fails_the_gate'
+
+# Every copy of the repository builds in one folder, and the gate runs for one the tests of another
+[[mutation]]
+id = 'C6'
+file = 'scripts/verify.sh'
+old = 'pwd -P | cksum'
+new = 'echo rsc | cksum'
+test = 'cargo test --locked --test verify each_copy_of_the_repository'
