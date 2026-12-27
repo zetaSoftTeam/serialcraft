@@ -1,4 +1,4 @@
-//! The tool's look: a card on a quiet page, a dark console in it, in a light and a dark theme.
+//! The tool's look: one quiet surface, a dark console across it, in a light and a dark theme.
 
 use eframe::egui::{self, Color32, CornerRadius, FontId, Stroke, StrokeKind, TextStyle, Theme, Visuals};
 
@@ -85,7 +85,7 @@ pub enum Tone {
 pub struct Palette {
     pub page: Color32,
     pub card: Color32,
-    /// The edge of the card and of the separations.
+    /// The edge of a card of the settings and of the separations.
     pub border: Color32,
     /// The edge of a control (list, field, box, choice in segments): 3:1 against the card and a
     /// field (WCAG 1.4.11).
@@ -154,6 +154,9 @@ impl Palette {
     }
 }
 
+/// The window's margin around its controls; the console and the curves go over it, to the edges.
+pub const MARGIN: i8 = 12;
+
 /// The height of a control: fields, selectors and buttons line up on it.
 pub const CONTROL_HEIGHT: f32 = 32.0;
 
@@ -212,7 +215,7 @@ pub fn preference(theme: settings::Theme) -> egui::ThemePreference {
 
 fn paint(visuals: &mut Visuals, dark: bool) {
     let palette = Palette::of(dark);
-    visuals.panel_fill = palette.page;
+    visuals.panel_fill = palette.card;
     visuals.window_fill = palette.card;
     visuals.window_stroke = Stroke::new(1.0_f32, palette.border);
     visuals.window_corner_radius = CornerRadius::same(14);

@@ -5,7 +5,7 @@ use eframe::egui::{self, Align, CornerRadius, CursorIcon, Key, Layout, Modifiers
 
 use super::console_view::Look;
 use super::plot_view;
-use super::theme::{CONTROL_HEIGHT, Palette};
+use super::theme::{CONTROL_HEIGHT, MARGIN, Palette};
 use super::widgets;
 use super::{App, Display};
 use crate::console::Time;
@@ -50,7 +50,10 @@ pub(super) fn shortcuts_line(ui: &mut egui::Ui, rows: u16, cols: u16) {
 /// The separation of the console and the curves: `share` is the curves' part of the `total` height,
 /// changed by a drag, the arrows, or the menu of a click.
 fn separation(ui: &mut egui::Ui, palette: &Palette, share: &mut f32, width: f32, total: f32) {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, SPLIT), Sense::click_and_drag());
+    // Within the window's margins, unlike the console and the curves: its focus ring shows whole.
+    let (id, row) = ui.allocate_space(egui::vec2(width, SPLIT));
+    let rect = row.shrink2(egui::vec2(f32::from(MARGIN), 0.0));
+    let response = ui.interact(rect, id, Sense::click_and_drag());
     if response.hovered() || response.dragged() {
         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
     }
@@ -87,10 +90,18 @@ fn separation(ui: &mut egui::Ui, palette: &Palette, share: &mut f32, width: f32,
 }
 
 impl App {
+    /// The console and the curves, `height` high, from one edge of the window to the other: over
+    /// the margins the controls above and below keep.
+    pub(super) fn middle(&mut self, ui: &mut egui::Ui, palette: &Palette, height: f32, now: Time) {
+        let (_, row) = ui.allocate_space(egui::vec2(ui.available_width(), height));
+        let mut wide = ui.new_child(egui::UiBuilder::new().max_rect(row.expand2(egui::vec2(f32::from(MARGIN), 0.0))));
+        self.console_and_curves(&mut wide, palette, now);
+    }
+
     /// The console, and the curves under it when they are on, the height shared by a separation
     /// that is dragged, or moved by the arrows once it has the focus; or one of the two alone, as
     /// the display asks, or as a window too low for the two leaves no other choice.
-    pub(super) fn console_and_curves(&mut self, ui: &mut egui::Ui, palette: &Palette, now: Time) {
+    fn console_and_curves(&mut self, ui: &mut egui::Ui, palette: &Palette, now: Time) {
         let i = self.active();
         let profile = self.settings.profile_of(i);
         if !profile.plot {

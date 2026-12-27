@@ -285,6 +285,24 @@ fn every_focused_control_shows_the_focus_ring() {
     }
 }
 
+/// The focus ring shows whole: none of it out of the window, whose console goes to the edges.
+#[test]
+fn the_focus_ring_stays_in_the_window() {
+    let window = Rect::from_min_size(Pos2::ZERO, WINDOW);
+    for screen in [Screen::Line, Screen::Curves, Screen::Terminal] {
+        let (mut harness, _fake) = open(screen, Theme::Light, WINDOW, 1.0, false);
+        let mut cut = Vec::new();
+        let met = tab_walk(&mut harness, |harness, element| {
+            let rings = stroked(harness, Palette::of(false).accent, 2.0);
+            if rings.iter().any(|ring| !window.contains_rect(ring.expand(2.0))) {
+                cut.push(element.called());
+            }
+        });
+        assert!(!met.is_empty(), "{}: Tab reaches something", screen.name());
+        assert!(cut.is_empty(), "{}: the focus ring goes out of the window on {cut:?}", screen.name());
+    }
+}
+
 /// A click gives the focus without the ring; the ring comes with the keyboard.
 #[test]
 fn a_click_shows_no_focus_ring() {

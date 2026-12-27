@@ -228,7 +228,7 @@ impl TerminalView {
         let mut asked = Asked::default();
         let font = FontId::monospace(font_size);
         let (char_width, row_height) = ui.ctx().fonts_mut(|fonts| (fonts.glyph_width(&font, 'M'), fonts.row_height(&font)));
-        egui::Frame::new().fill(theme::CONSOLE).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
+        egui::Frame::new().fill(theme::CONSOLE).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             let area = ui.available_rect_before_wrap();
             let rows = ((area.height() / row_height).floor() as u16).max(1);

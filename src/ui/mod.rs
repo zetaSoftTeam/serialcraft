@@ -22,7 +22,7 @@ mod widgets;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use eframe::egui::{self, CornerRadius, Key, Margin, Modifiers, Stroke};
+use eframe::egui::{self, Key, Margin, Modifiers};
 
 use crate::console::{Console, Shown, Time};
 use crate::i18n;
@@ -394,33 +394,25 @@ impl App {
         let palette = Palette::of(dark);
         let now = (self.clock)();
         self.keys_for_the_focus(&ctx);
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(palette.page).inner_margin(Margin::same(16))).show(ui, |ui| {
-            egui::Frame::new()
-                .fill(palette.card)
-                .stroke(Stroke::new(1.0_f32, palette.border))
-                .corner_radius(CornerRadius::same(16))
-                .inner_margin(Margin::same(16))
-                .show(ui, |ui| {
-                    ui.set_min_size(ui.available_size());
-                    let up = self.tabs_bar(ui, &palette, dark, now);
-                    ui.add_space(4.0);
-                    self.connection_bar(ui, now);
-                    self.status_bar(ui, &palette, dark, up);
-                    // The send line, or in the terminal mode its line of shortcuts, which can take two
-                    // rows; then the actions.
-                    let send = match &self.sessions[self.active()].terminal {
-                        Some(terminal) => {
-                            let (rows, cols) = terminal.size();
-                            shortcuts_height(ui, &shortcuts_text(rows, cols), ui.available_width())
-                        }
-                        None => CONTROL_HEIGHT,
-                    };
-                    let below = send + CONTROL_HEIGHT + 3.0 * ui.spacing().item_spacing.y;
-                    let height = (ui.available_height() - below).max(80.0);
-                    ui.allocate_ui(egui::vec2(ui.available_width(), height), |ui| self.console_and_curves(ui, &palette, now));
-                    self.send_bar(ui, now);
-                    self.actions_bar(ui, &ctx, now);
-                });
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(palette.card).inner_margin(Margin::same(theme::MARGIN))).show(ui, |ui| {
+            let up = self.tabs_bar(ui, &palette, dark, now);
+            ui.add_space(4.0);
+            self.connection_bar(ui, now);
+            self.status_bar(ui, &palette, dark, up);
+            // The send line, or in the terminal mode its line of shortcuts, which can take two
+            // rows; then the actions.
+            let send = match &self.sessions[self.active()].terminal {
+                Some(terminal) => {
+                    let (rows, cols) = terminal.size();
+                    shortcuts_height(ui, &shortcuts_text(rows, cols), ui.available_width())
+                }
+                None => CONTROL_HEIGHT,
+            };
+            let below = send + CONTROL_HEIGHT + 3.0 * ui.spacing().item_spacing.y;
+            let height = (ui.available_height() - below).max(80.0);
+            self.middle(ui, &palette, height, now);
+            self.send_bar(ui, now);
+            self.actions_bar(ui, &ctx, now);
         });
         if let Some(window) = &mut self.window {
             let active = self.settings.active;

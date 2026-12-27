@@ -36,7 +36,7 @@ Proposed first, with its reason; the commit says so.
 - What a screen reader says, and the speed: the audit and the measurements run by hand.
 - Linux arm64, which is built and not run.
 - The PowerShell scripts are read, never run: they need Windows, and most of them a device.
-- The Arduino program and its flash scripts on real boards: tried by hand from macOS on 27 December 2026, on a Leonardo, an ESP32 and a Nucleo F446RE; not yet from Windows nor Linux.
+- The Arduino program and its flash scripts on real boards: tried by hand on 27 December 2026, from macOS on a Leonardo, an ESP32 and a Nucleo F446RE, from Windows on a Leonardo; not yet from Linux.
 - Assumed of the machine: git, bash, perl, the Rust version of the CI, Python 3.11 or later, and ruff, shellcheck, shfmt, PowerShell, PSScriptAnalyzer, clang-tidy and clang-format, at the versions `scripts/verify.sh` names.
 
 ## Known defects

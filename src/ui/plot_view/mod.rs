@@ -12,7 +12,7 @@ mod marks;
 #[cfg(test)]
 mod tests;
 
-use eframe::egui::{self, CornerRadius, Margin, RichText};
+use eframe::egui::{self, Margin, RichText};
 
 use super::icons;
 use super::theme;
@@ -137,7 +137,7 @@ pub fn least_view(plot: &Plot, below: &[String]) -> f32 {
 /// Draws the curves in what is left of `ui`.
 pub fn show(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Options<'_>, id: egui::Id) -> Asked {
     let mut asked = Asked::default();
-    egui::Frame::new().fill(theme::CONSOLE).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(12, 10)).show(ui, |ui| {
+    egui::Frame::new().fill(theme::CONSOLE).inner_margin(Margin::symmetric(12, 10)).show(ui, |ui| {
         // Dark, as the console, whatever the window's theme.
         ui.style_mut().visuals = ui.ctx().style_of(egui::Theme::Dark).visuals.clone();
         ui.set_min_size(ui.available_size());

@@ -9,7 +9,7 @@ mod scene;
 mod tests;
 
 use eframe::egui::accesskit::Role;
-use eframe::egui::{self, CornerRadius, FontId, Margin, Pos2, Rect, Sense};
+use eframe::egui::{self, FontId, Margin, Pos2, Rect, Sense};
 
 use super::theme;
 use super::widgets;
@@ -138,7 +138,7 @@ impl ConsoleView {
         let mut asked = Asked::default();
         let font = FontId::monospace(look.font_size);
         let (char_width, row_height) = ui.ctx().fonts_mut(|fonts| (fonts.glyph_width(&font, 'M'), fonts.row_height(&font)));
-        egui::Frame::new().fill(theme::CONSOLE).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
+        egui::Frame::new().fill(theme::CONSOLE).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
             // The scroll bar in the dark theme's colours, whatever the window's.
             ui.style_mut().visuals = ui.ctx().style_of(egui::Theme::Dark).visuals.clone();
             ui.set_min_size(ui.available_size());

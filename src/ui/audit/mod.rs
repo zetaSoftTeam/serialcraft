@@ -13,6 +13,7 @@ mod colour_and_drag;
 mod contrast;
 mod keyboard;
 mod screen_readers;
+mod surface;
 mod tree;
 mod zoom;
 
