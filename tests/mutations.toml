@@ -497,3 +497,67 @@ file = 'scripts/verify.sh'
 old = 'pwd -P | cksum'
 new = 'echo rsc | cksum'
 test = 'cargo test --locked --test verify each_copy_of_the_repository'
+
+# The settings opened to name a device say that they edit the general profile
+[[mutation]]
+id = 'R1'
+file = 'src/ui/settings_window/mod.rs'
+old = 'focus_name: true, ..Self::for_tab(settings, tab)'
+new = 'focus_name: true, profile: None, ..Self::for_tab(settings, tab)'
+test = 'cargo test --locked --lib naming_a_device_keeps_the_profile'
+
+# The settings keep the place they had once the window has changed size
+[[mutation]]
+id = 'R2'
+file = 'src/ui/settings_window/mod.rs'
+old = 'data.get_temp::<egui::Vec2>(known)) != Some(screen.size())'
+new = 'data.get_temp::<egui::Vec2>(known)).is_none()'
+test = 'cargo test --locked --lib the_settings_stay_at_the_middle'
+
+# A licence wider than its area shows no scroll bar at rest
+[[mutation]]
+id = 'R3'
+file = 'src/ui/settings_window/mod.rs'
+old = 'scroll.dormant_handle_opacity = scroll.active_handle_opacity;'
+new = 'scroll.dormant_handle_opacity = 0.0;'
+test = 'cargo test --locked --lib a_long_licence_line_shows_its_scroll_bar'
+
+# The list of the components shrinks to two rows low in the section
+[[mutation]]
+id = 'R4'
+file = 'src/ui/settings_window/application.rs'
+old = '.min_scrolled_height(LIST_HEIGHT)'
+new = '.min_scrolled_height(64.0)'
+test = 'cargo test --locked --lib a_component_chosen_stays_in_view'
+
+# The component chosen is out of the list's view
+[[mutation]]
+id = 'R5'
+file = 'src/ui/settings_window/application.rs'
+old = '(bottom - LIST_HEIGHT).max(0.0)'
+new = '0.0 * bottom'
+test = 'cargo test --locked --lib a_component_chosen_stays_in_view'
+
+# The icon and the name of a section move when it is chosen or under the pointer
+[[mutation]]
+id = 'R6'
+file = 'src/ui/widgets.rs'
+old = '.frame_when_inactive(true)'
+new = '.frame_when_inactive(chosen)'
+test = 'cargo test --locked --lib a_choice_moves_nothing'
+
+# The upper chart starts elsewhere than the lower one, which bears the horizontal marks
+[[mutation]]
+id = 'R7'
+file = 'src/ui/plot_view/charts.rs'
+old = 'view.marks_width = widest.get();'
+new = '_ = widest.get();'
+test = 'cargo test --locked --lib the_two_charts_keep_the_same_edges'
+
+# The empty console asks for a port when one is chosen
+[[mutation]]
+id = 'R8'
+file = 'src/ui/middle.rs'
+old = '_ if port.is_empty() =>'
+new = '_ if !port.is_empty() =>'
+test = 'cargo test --locked --lib an_empty_console_says_what_to_do_next'

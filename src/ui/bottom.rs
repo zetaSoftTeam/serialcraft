@@ -100,7 +100,7 @@ impl App {
             ui.add_enabled_ui(!profile.hex_input, |ui| {
                 let list = egui::ComboBox::from_id_salt(("ending", i)).width(ENDING_WIDTH).selected_text(ending_label(profile.line_ending)).show_ui(ui, |ui| {
                     for ending in [LineEnding::None, LineEnding::Lf, LineEnding::Cr, LineEnding::CrLf] {
-                        ui.selectable_value(&mut profile.line_ending, ending, ending_label(ending));
+                        widgets::choice_of(ui, &mut profile.line_ending, ending, ending_label(ending));
                     }
                 });
                 widgets::name(&list.response, t!("Fin de ligne", "Line ending"));

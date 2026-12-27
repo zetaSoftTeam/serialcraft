@@ -161,8 +161,9 @@ pub struct Window {
     pub(super) about_search: String,
     about_chosen: Option<String>,
     about_saved: Option<(String, bool)>,
-    /// A component was just chosen: the section scrolls down to its licence.
-    about_reveal: bool,
+    /// A component was just chosen: the bottom of its row in the list. The section scrolls down to
+    /// its licence, then the list to its row.
+    about_reveal: Option<f32>,
     /// The section whose row the list of sections brought into view: a section chosen since, or a
     /// window just opened, is brought once, then the list scrolls freely.
     section_shown: Option<Section>,
@@ -180,9 +181,9 @@ impl Window {
         Self { section, profile: profile.map(str::to_owned), ..Self::default() }
     }
 
-    /// Opened to name the device of the tab, the name `name` offered.
-    pub fn for_device(name: String) -> Self {
-        Self { section: Section::Devices, device_name: name, focus_name: true, ..Self::default() }
+    /// Opened to name the device of the tab, the name `name` offered, on the tab's profile too.
+    pub fn for_device(settings: &Settings, tab: usize, name: String) -> Self {
+        Self { section: Section::Devices, device_name: name, focus_name: true, ..Self::for_tab(settings, tab) }
     }
 }
 
@@ -231,7 +232,7 @@ pub fn show(
     egui::Area::new(egui::Id::new("settings-backdrop")).order(egui::Order::Background).fixed_pos(screen.min).show(ctx, |ui| {
         widgets::hidden(&ui.allocate_response(screen.size(), egui::Sense::CLICK | egui::Sense::DRAG));
     });
-    let shown = egui::Window::new(t!("Réglages", "Settings"))
+    let mut settings_window = egui::Window::new(t!("Réglages", "Settings"))
         .id(egui::Id::new("settings"))
         .title_bar(false)
         .collapsible(false)
@@ -240,54 +241,63 @@ pub fn show(
         .min_size(egui::vec2(720.0, 320.0))
         .pivot(Align2::CENTER_CENTER)
         .default_pos(screen.center())
-        .frame(egui::Frame::window(&ctx.global_style()).inner_margin(Margin::ZERO))
-        .show(ctx, |ui| {
-            let palette = Palette::of(ui.visuals().dark_mode);
-            // No stroke of their own: a rectangle's square corners would cross the window's rounded
-            // ones. The panels draw their separating line themselves.
-            egui::Panel::top("settings-header")
-                .frame(egui::Frame::new().inner_margin(Margin { left: 18, right: 16, top: 12, bottom: 10 }))
-                .show(ui, |ui| header(ui, window, settings, &mut close));
-            // The footer's room is taken first, for the content to end above it; the footer is
-            // filled last, for Tab to reach "Close" after the content (WCAG 2.4.3).
-            let footer = egui::Panel::bottom("settings-footer").exact_size(CONTROL_HEIGHT + 20.0).frame(egui::Frame::new()).show(ui, |_| ()).response.rect;
-            egui::Panel::left("settings-nav")
-                .exact_size(NAV_WIDTH)
-                .resizable(false)
-                .frame(egui::Frame::new().fill(palette.page).inner_margin(Margin::symmetric(10, 12)))
-                // Scrolled when the window is low (WCAG 1.4.4): no section falls under the footer.
-                .show(ui, |ui| egui::ScrollArea::vertical().id_salt("settings-nav").auto_shrink([false, false]).show(ui, |ui| navigation(ui, window)));
-            egui::Frame::new().inner_margin(Margin::symmetric(20, 14)).show(ui, |ui| {
-                egui::ScrollArea::vertical().id_salt(window.section).auto_shrink([false, false]).show(ui, |ui| {
-                    ui.label(RichText::new(window.section.title()).strong().size(17.0));
-                    ui.label(RichText::new(window.section.hint()).color(palette.muted));
-                    ui.add_space(10.0);
-                    match window.section {
-                        Section::Profiles => profiles(ui, window, settings),
-                        Section::Devices => devices(ui, window, settings, active, ports),
-                        Section::Look => look(ui, settings),
-                        Section::About => about(ui, window, settings, updates),
-                        section => edit_profile(ui, window, settings, section),
-                    }
-                });
-            });
-            let inside = footer.shrink2(egui::vec2(18.0, 10.0));
-            ui.scope_builder(egui::UiBuilder::new().max_rect(inside).layout(Layout::left_to_right(Align::Center)), |ui| {
-                ui.label(RichText::new(format!("RSC {}", env!("CARGO_PKG_VERSION"))).weak());
-                if let Some(path) = path {
-                    let shown = path.display().to_string();
-                    ui.add(egui::Label::new(RichText::new(tr!("· gardés dans {shown}", "· saved in {shown}")).weak()).truncate()).on_hover_text(tr!(
-                        "Le fichier des réglages, écrit à chaque changement :\n{shown}",
-                        "The settings file, written at each change:\n{shown}"
-                    ));
+        .frame(egui::Frame::window(&ctx.global_style()).inner_margin(Margin::ZERO));
+    // Back to the middle once the window behind has changed size, since the last time too: egui
+    // keeps the place it had, off the middle then. Moved by hand, it stays where it was put.
+    let known = egui::Id::new("settings-screen");
+    if ctx.data(|data| data.get_temp::<egui::Vec2>(known)) != Some(screen.size()) {
+        ctx.data_mut(|data| data.insert_temp(known, screen.size()));
+        settings_window = settings_window.current_pos(screen.center());
+    }
+    let shown = settings_window.show(ctx, |ui| {
+        // The scroll bars seen without the pointer over them: a licence's line longer than its area
+        // looked cut.
+        let scroll = &mut ui.spacing_mut().scroll;
+        scroll.dormant_handle_opacity = scroll.active_handle_opacity;
+        let palette = Palette::of(ui.visuals().dark_mode);
+        // No stroke of their own: a rectangle's square corners would cross the window's rounded
+        // ones. The panels draw their separating line themselves.
+        egui::Panel::top("settings-header")
+            .frame(egui::Frame::new().inner_margin(Margin { left: 18, right: 16, top: 12, bottom: 10 }))
+            .show(ui, |ui| header(ui, window, settings, &mut close));
+        // The footer's room is taken first, for the content to end above it; the footer is
+        // filled last, for Tab to reach "Close" after the content (WCAG 2.4.3).
+        let footer = egui::Panel::bottom("settings-footer").exact_size(CONTROL_HEIGHT + 20.0).frame(egui::Frame::new()).show(ui, |_| ()).response.rect;
+        egui::Panel::left("settings-nav")
+            .exact_size(NAV_WIDTH)
+            .resizable(false)
+            .frame(egui::Frame::new().fill(palette.page).inner_margin(Margin::symmetric(10, 12)))
+            // Scrolled when the window is low (WCAG 1.4.4): no section falls under the footer.
+            .show(ui, |ui| egui::ScrollArea::vertical().id_salt("settings-nav").auto_shrink([false, false]).show(ui, |ui| navigation(ui, window)));
+        egui::Frame::new().inner_margin(Margin::symmetric(20, 14)).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt(window.section).auto_shrink([false, false]).show(ui, |ui| {
+                ui.label(RichText::new(window.section.title()).strong().size(17.0));
+                ui.label(RichText::new(window.section.hint()).color(palette.muted));
+                ui.add_space(10.0);
+                match window.section {
+                    Section::Profiles => profiles(ui, window, settings),
+                    Section::Devices => devices(ui, window, settings, active, ports),
+                    Section::Look => look(ui, settings),
+                    Section::About => about(ui, window, settings, updates),
+                    section => edit_profile(ui, window, settings, section),
                 }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if theme::primary_button(ui, t!("Fermer", "Close"), SHORT, true).clicked() {
-                        close = true;
-                    }
-                });
             });
         });
+        let inside = footer.shrink2(egui::vec2(18.0, 10.0));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(inside).layout(Layout::left_to_right(Align::Center)), |ui| {
+            ui.label(RichText::new(format!("RSC {}", env!("CARGO_PKG_VERSION"))).weak());
+            if let Some(path) = path {
+                let shown = path.display().to_string();
+                ui.add(egui::Label::new(RichText::new(tr!("· gardés dans {shown}", "· saved in {shown}")).weak()).truncate())
+                    .on_hover_text(tr!("Le fichier des réglages, écrit à chaque changement :\n{shown}", "The settings file, written at each change:\n{shown}"));
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if theme::primary_button(ui, t!("Fermer", "Close"), SHORT, true).clicked() {
+                    close = true;
+                }
+            });
+        });
+    });
     // The settings keep the keyboard and the pointer while they are open (WCAG 2.4.11): Tab never
     // goes under them. A focus left in the window behind them (its layer is the background) is
     // given up, for the next Tab to come into them.
@@ -316,12 +326,12 @@ fn header(ui: &mut egui::Ui, window: &mut Window, settings: &Settings, close: &m
             .width(PROFILE_WIDTH)
             .selected_text(selected)
             .show_ui(ui, |ui| {
-                if ui.selectable_label(window.profile.is_none(), general).on_hover_text(t!("Les choix par défaut", "The default choices")).clicked() {
+                if widgets::choice(ui, window.profile.is_none(), general).on_hover_text(t!("Les choix par défaut", "The default choices")).clicked() {
                     window.profile = None;
                 }
                 for profile in &settings.profiles {
                     let hint = link_words(&profile.values);
-                    if ui.selectable_label(window.profile.as_deref() == Some(profile.name.as_str()), &profile.name).on_hover_text(hint).clicked() {
+                    if widgets::choice(ui, window.profile.as_deref() == Some(profile.name.as_str()), &profile.name).on_hover_text(hint).clicked() {
                         window.profile = Some(profile.name.clone());
                     }
                 }
@@ -371,7 +381,7 @@ fn navigation(ui: &mut egui::Ui, window: &mut Window) {
             ui.label(RichText::new(group).small().color(muted));
             for &section in sections {
                 let chosen = window.section == section;
-                let response = ui.selectable_label(chosen, (section.icon().text(15.0), "  ", section.title()));
+                let response = widgets::choice(ui, chosen, (section.icon().text(15.0), "  ", section.title()));
                 let title = section.title();
                 response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, title));
                 if chosen {

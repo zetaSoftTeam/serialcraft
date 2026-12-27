@@ -177,7 +177,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/ui/terminal_view.rs` | the terminal's screen: cells and colours, cursor, selection, history at the wheel, keyboard |
 | `src/ui/plot_view/` | the plot under the console, their heights and what the window gives them (`mod.rs`); their bar (`bar.rs`); one or two charts and the vertical scale over the part chosen (`charts.rs`); the marks, the values written short, what the pointer shows (`marks.rs`); their tests (`tests.rs`) |
 | `src/ui/icons.rs` | the Lucide icons used, by name |
-| `src/ui/widgets.rs` | icon button, switch, segmented choice, label with its explanation; the painted text areas and their lines for screen readers |
+| `src/ui/widgets.rs` | icon button, switch, choice in a list, segmented choice, label with its explanation; the painted text areas and their lines for screen readers |
 | `src/ui/settings_window/` | the settings window: profile edited at the top, sections at the left (`mod.rs`); a section's rows (`rows.rs`); a profile's sections (`profile.rs`); the library of profiles (`profiles.rs`); the named devices (`devices.rs`); Appearance and About (`application.rs`) |
 | `src/ui/theme.rs` | the colours of the light and dark themes, the filled buttons and their states, the console, the logo |
 | `src/ui/audit/` | the window's accessibility audit (WCAG 2.2 AA), one file per criterion, as ignored tests run by hand, and the tests that keep what it had corrected; the screens and common helpers in `mod.rs` |

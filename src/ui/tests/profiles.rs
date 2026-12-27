@@ -229,6 +229,31 @@ fn the_pill_of_a_bare_usb_port_names_its_device() {
     assert_eq!((app.settings.tabs[1].device.as_deref(), tab_name(&app.settings.tabs[1]).as_str()), (Some("Carte Nano n°3"), "Carte Nano n°3"));
 }
 
+/// Named from a tab on a profile of the library, the settings open on that profile, not on the
+/// general one: from the pill's menu and from the list of the devices.
+#[test]
+fn naming_a_device_keeps_the_profile_of_the_tab_in_the_settings() {
+    for from_the_list in [false, true] {
+        let fake = FakePorts::default();
+        let mut settings = sonde_and_unnamed_board(&fake);
+        settings.add_profile("GPS 9600", None).unwrap();
+        let tab = settings.active;
+        settings.choose_profile(tab, Some("GPS 9600"));
+        let mut harness = harness(&fake, settings, &format!("name-keeps-profile-{from_the_list}"));
+        until(&mut harness, "ports listed", |app| !app.ports.is_empty());
+        if from_the_list {
+            harness.get_by_label("Appareil").click();
+        } else {
+            harness.get_by_label("Profil GPS 9600").click();
+        }
+        harness.run();
+        harness.get_by_label_contains("Nommer cet appareil…").click();
+        harness.run();
+        let window = harness.state().window.as_ref().map(|window| (window.section, window.profile.clone()));
+        assert_eq!(window, Some((Section::Devices, Some("GPS 9600".to_owned()))), "from the list: {from_the_list}");
+    }
+}
+
 #[test]
 fn the_pill_chooses_a_profile_and_makes_one_from_the_one_in_use() {
     let fake = FakePorts::default();

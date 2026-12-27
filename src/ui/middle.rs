@@ -7,7 +7,7 @@ use super::console_view::Look;
 use super::plot_view;
 use super::theme::{CONTROL_HEIGHT, MARGIN, Palette};
 use super::widgets;
-use super::{App, Display};
+use super::{App, Display, State};
 use crate::console::Time;
 use crate::link::Command;
 
@@ -167,18 +167,26 @@ impl App {
         }
     }
 
+    /// What to do next, said by the empty console of a tab whose port is not open.
+    fn next_step(&self, i: usize) -> String {
+        let port = &self.settings.tabs[i].port;
+        match self.sessions[i].state {
+            _ if port.is_empty() => t!("Choisissez un port, puis « Connecter ».", "Choose a port, then \"Connect\".").to_owned(),
+            State::Closed => tr!("Cliquez sur « Connecter » pour ouvrir {port}.", "Click \"Connect\" to open {port}."),
+            _ => tr!("En attente de {port}…", "Waiting for {port}…"),
+        }
+    }
+
     fn console(&mut self, ui: &mut egui::Ui) {
         let i = self.active();
         let profile = self.settings.profile_of(i);
         let look = Look { font_size: profile.font_size, shown: self.shown(i), ansi_colors: profile.ansi_colors, minimap: profile.minimap };
+        let next = self.next_step(i);
         let session = &mut self.sessions[i];
         let open = session.is_open();
         if let Some(terminal) = &mut session.terminal {
-            let hint = if open {
-                t!("Connecté : tapez, le clavier va à l'appareil.", "Connected: type, the keyboard goes to the device.")
-            } else {
-                t!("Choisissez un port, puis « Connecter ».", "Choose a port, then \"Connect\".")
-            };
+            let hint =
+                if open { t!("Connecté : tapez, le clavier va à l'appareil.", "Connected: type, the keyboard goes to the device.") } else { next.as_str() };
             let asked = session.terminal_view.show(ui, terminal, profile.font_size, hint);
             if !asked.send.is_empty() && open {
                 session.link.send(Command::Send(asked.send));
@@ -192,11 +200,7 @@ impl App {
             }
             return;
         }
-        let hint = if open {
-            t!("Connecté : ce que l'appareil envoie s'affiche ici.", "Connected: what the device sends shows here.")
-        } else {
-            t!("Choisissez un port, puis « Connecter ».", "Choose a port, then \"Connect\".")
-        };
+        let hint = if open { t!("Connecté : ce que l'appareil envoie s'affiche ici.", "Connected: what the device sends shows here.") } else { next.as_str() };
         let asked = session.view.show(ui, &session.console, &look, hint);
         if let Some(text) = asked.copy {
             ui.ctx().copy_text(text);

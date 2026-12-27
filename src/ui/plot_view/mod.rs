@@ -70,6 +70,9 @@ pub struct View {
     shown: Option<(XAxis, f64, f64)>,
     /// The values at the bottom and the top of each chart: the one above, the one below.
     pub(super) shown_y: [Option<(f64, f64)>; 2],
+    /// The width of the vertical axis of the charts, the widest of their marks: the same for the two,
+    /// whose horizontal marks are written once, under the lower one.
+    marks_width: f32,
     /// The charts drawn: one or two.
     pub(super) charts: usize,
 }

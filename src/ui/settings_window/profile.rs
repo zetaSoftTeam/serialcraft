@@ -35,7 +35,7 @@ fn link(ui: &mut egui::Ui, editor: &mut Editor) {
         |ui, profile| {
             let list = egui::ComboBox::from_id_salt("settings-baud").width(SHORT).selected_text(profile.baud_rate.to_string()).show_ui(ui, |ui| {
                 for value in BAUD_RATES {
-                    ui.selectable_value(&mut profile.baud_rate, value, value.to_string());
+                    widgets::choice_of(ui, &mut profile.baud_rate, value, value.to_string());
                 }
             });
             widgets::labelled(list.response);

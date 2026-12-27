@@ -1,6 +1,8 @@
 //! Files: the kinds a save window offers, the settings file of an earlier version, what is
 //! written back, the name of a file, egui's memory left out, « À propos » and the licences.
 
+use egui::accesskit::Role;
+
 use super::*;
 
 #[test]
@@ -422,4 +424,43 @@ fn a_dragged_value_is_written_once_its_button_is_released() {
     harness.step();
     let released = harness.state().settings.general.font_size;
     assert_eq!(Settings::load(&path).0.general.font_size, released, "written at the release");
+}
+
+/// A component chosen far down the list stays in the list's view, above its licence: chosen by a
+/// screen reader, nothing had scrolled to it.
+#[test]
+fn a_component_chosen_stays_in_view_in_the_list() {
+    let notices = crate::licences::bundled();
+    let serialport = notices.components.iter().find(|component| component.name == "serialport").expect("serialport");
+    let row = format!("{} · {}", serialport.label(), serialport.licence);
+    let fake = FakePorts::default();
+    let mut harness = harness(&fake, Settings::default(), "licence-chosen");
+    harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
+    harness.run();
+    harness.get_by_role_and_label(Role::Button, &row).click_accesskit();
+    harness.run();
+    let chosen = harness.get_by_role_and_label(Role::Button, &row).rect();
+    let licence = harness.get_by_role_and_label(Role::Label, &row).rect();
+    let search = harness.get_by_label("Chercher un composant ou une licence").rect();
+    assert!(chosen.top() > search.bottom() && chosen.bottom() < licence.top(), "the row at {chosen:?}, its licence at {licence:?}");
+    assert!(licence.top() - chosen.bottom() < 30.0, "the row just above its licence: {chosen:?}, {licence:?}");
+}
+
+/// A licence wider than its area shows it: the bar that scrolls it sideways is drawn without the
+/// pointer over it.
+#[test]
+fn a_long_licence_line_shows_its_scroll_bar_at_rest() {
+    let notices = crate::licences::bundled();
+    let serialport = notices.components.iter().find(|component| component.name == "serialport").expect("serialport");
+    let fake = FakePorts::default();
+    let mut harness = harness(&fake, Settings::default(), "licence-bar");
+    harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
+    harness.run();
+    harness.get_by_role_and_label(Role::Button, &format!("{} · {}", serialport.label(), serialport.licence)).click_accesskit();
+    harness.run();
+    let bars = harness.output().shapes.iter().filter(|clipped| match &clipped.shape {
+        egui::Shape::Rect(rect) => rect.fill.a() > 0 && rect.rect.height() < 6.0 && rect.rect.width() > 300.0 && clipped.clip_rect.intersects(rect.rect),
+        _ => false,
+    });
+    assert_eq!(bars.count(), 1, "the bar under the licence");
 }

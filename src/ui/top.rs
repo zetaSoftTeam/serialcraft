@@ -123,7 +123,7 @@ impl App {
                     None => tr!("{state}\nUn port, avec le profil {which}", "{state}\nA port, with the profile {which}"),
                 };
                 let chosen = i == self.settings.active;
-                let response = ui.add(egui::Button::selectable(chosen, name));
+                let response = widgets::choice(ui, chosen, name);
                 widgets::describe(&response, &state);
                 let response = response.on_hover_text(hint);
                 if chosen {
@@ -274,7 +274,7 @@ impl App {
             .show_ui(ui, |ui| {
                 for known in &self.settings.devices {
                     let chosen = tab.device.as_deref() == Some(known.name.as_str());
-                    if ui.selectable_label(chosen, self.label_of(known)).on_hover_text(known.usb.label()).clicked() {
+                    if widgets::choice(ui, chosen, self.label_of(known)).on_hover_text(known.usb.label()).clicked() {
                         device = Some(known.name.clone());
                     }
                 }
@@ -284,7 +284,7 @@ impl App {
                     ui.separator();
                 }
                 for known in bare {
-                    if ui.selectable_label(tab.device.is_none() && known.name == tab.port, known.label()).clicked() {
+                    if widgets::choice(ui, tab.device.is_none() && known.name == tab.port, known.label()).clicked() {
                         port = Some(known.clone());
                     }
                 }
@@ -314,7 +314,7 @@ impl App {
             self.settings.choose_port(i, &port.name, port.usb.as_ref());
         }
         if name_it {
-            self.window = Some(settings_window::Window::for_device(self.product_on(i)));
+            self.window = Some(settings_window::Window::for_device(&self.settings, i, self.product_on(i)));
         }
     }
 
@@ -328,10 +328,10 @@ impl App {
             .selected_text(rate.to_string())
             .show_ui(ui, |ui| {
                 if !BAUD_RATES.contains(&rate) {
-                    ui.selectable_value(&mut rate, before, before.to_string());
+                    widgets::choice_of(ui, &mut rate, before, before.to_string());
                 }
                 for value in BAUD_RATES {
-                    ui.selectable_value(&mut rate, value, value.to_string());
+                    widgets::choice_of(ui, &mut rate, value, value.to_string());
                 }
             })
             .response;

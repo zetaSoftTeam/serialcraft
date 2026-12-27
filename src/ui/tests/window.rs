@@ -1,5 +1,7 @@
 //! The window as a whole: its English and its words, and a glyph for every character it shows.
 
+use egui::accesskit::Role;
+
 use super::*;
 
 /// The Rust files under `folder`, at any depth.
@@ -211,4 +213,93 @@ fn every_character_of_the_window_has_its_glyph() {
     assert!(missing.is_empty(), "the console lacks {missing}");
     // The check fails where it must: a kanji is in none of them.
     assert!(!has(&monospace[0], '\u{6817}') && !proportional.iter().take(1).any(|face| has(face, '\u{6817}')));
+}
+
+/// The settings stand at the middle of the window, still when its size changes under them, open or
+/// closed; moved by hand, they stay where they were put.
+#[test]
+fn the_settings_stay_at_the_middle_when_the_window_changes_size() {
+    fn off_centre(harness: &mut Harness<'static, App>) -> egui::Vec2 {
+        harness.run();
+        harness.get_by_role(Role::Window).rect().center() - harness.ctx.content_rect().center()
+    }
+    let fake = FakePorts::default();
+    let mut harness = harness(&fake, Settings::default(), "settings-middle");
+    let open = |harness: &mut Harness<'static, App>| harness.state_mut().window = Some(settings_window::Window::default());
+    harness.set_size(MIN_SIZE);
+    open(&mut harness);
+    assert!(off_centre(&mut harness).length() < 2.0);
+    harness.set_size(egui::vec2(1100.0, 720.0));
+    assert!(off_centre(&mut harness).length() < 2.0, "enlarged under the settings: {:?} off", off_centre(&mut harness));
+    harness.state_mut().window = None;
+    harness.run();
+    harness.set_size(egui::vec2(1300.0, 800.0));
+    open(&mut harness);
+    assert!(off_centre(&mut harness).length() < 2.0, "enlarged, the settings closed: {:?} off", off_centre(&mut harness));
+    let from = harness.get_by_role(Role::Window).rect().center_top() + egui::vec2(0.0, 6.0);
+    harness.drag_at(from);
+    harness.step();
+    harness.hover_at(from + egui::vec2(40.0, 0.0));
+    harness.step();
+    harness.drop_at(from + egui::vec2(40.0, 0.0));
+    let moved = off_centre(&mut harness).x;
+    assert!(moved > 20.0, "moved by hand: {moved}");
+    assert!((off_centre(&mut harness).x - moved).abs() < 1.0, "they stay there");
+}
+
+/// The texts drawn in `area`, icons included, each where it stands.
+fn texts_in(harness: &Harness<'static, App>, area: egui::Rect) -> Vec<(String, egui::Pos2)> {
+    fn look(shape: &egui::Shape, area: egui::Rect, found: &mut Vec<(String, egui::Pos2)>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| look(shape, area, found)),
+            egui::Shape::Text(text) if area.contains(text.pos) => found.push((text.galley.text().to_owned(), text.pos)),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    for clipped in &harness.output().shapes {
+        look(&clipped.shape, area, &mut found);
+    }
+    found
+}
+
+/// Nothing moves when a choice goes under the pointer or is made: the icons and the names of the
+/// sections of the settings, the tabs, the components of the list.
+#[test]
+fn a_choice_moves_nothing() {
+    let fake = FakePorts::with(&["COM7", "COM8"]);
+    let mut settings = on("COM7");
+    let second = settings.add_tab();
+    settings.tabs[second].port = "COM8".into();
+    settings.active = 0;
+    let mut harness = harness(&fake, settings, "choice-still");
+    harness.set_size(egui::vec2(1100.0, 720.0));
+    harness.run();
+    let tabs = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(400.0, 48.0));
+    let still = texts_in(&harness, tabs);
+    assert!(still.iter().any(|(text, _)| text == "COM8"), "{still:?}");
+    harness.get_by_role_and_label(Role::Button, "COM8").hover();
+    harness.run();
+    assert_eq!(texts_in(&harness, tabs), still, "a tab under the pointer");
+    harness.get_by_role_and_label(Role::Button, "COM8").click();
+    harness.run();
+    assert_eq!(harness.state().settings.active, 1);
+    assert_eq!(texts_in(&harness, tabs), still, "a tab chosen");
+    harness.state_mut().window = Some(settings_window::Window::default());
+    harness.run();
+    let window = harness.get_by_role(Role::Window).rect();
+    let sections = egui::Rect::from_min_max(window.min + egui::vec2(0.0, 80.0), egui::pos2(window.left() + 196.0, window.bottom() - 52.0));
+    let still = texts_in(&harness, sections);
+    assert_eq!(still.len(), 2 + 3 * Section::ALL.len(), "two groups; an icon, a space and a name a section: {still:?}");
+    for section in Section::ALL {
+        let place = still.iter().find(|(text, _)| text == section.title()).expect("its name").1;
+        harness.hover_at(place + egui::vec2(4.0, 4.0));
+        harness.run();
+        assert_eq!(texts_in(&harness, sections), still, "{} under the pointer", section.title());
+        harness.drag_at(place + egui::vec2(4.0, 4.0));
+        harness.drop_at(place + egui::vec2(4.0, 4.0));
+        harness.run();
+        assert_eq!(harness.state().window.as_ref().map(|window| window.section), Some(section));
+        assert_eq!(texts_in(&harness, sections), still, "{} chosen", section.title());
+    }
 }

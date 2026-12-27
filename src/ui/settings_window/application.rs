@@ -11,6 +11,11 @@ use crate::update::{self, Failure, Outcome};
 
 /// zetaSoft's logo in "About": 48 points, its whole 96 pixels on a screen of 2 pixels a point.
 const LOGO_SIDE: f32 = 48.0;
+/// The heights of the list of the components and of a licence's text, each scrolled in itself: at
+/// most, and at least when it is longer, as egui would shrink an area that begins low in the section
+/// to 64 points.
+const LIST_HEIGHT: f32 = 220.0;
+const TEXT_HEIGHT: f32 = 320.0;
 
 /// RSC, its version, who makes it, whether a newer version is out (at start, or at a click),
 /// and the licences of what it is made of: each component, the texts of its licence at a click,
@@ -37,7 +42,7 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     // Where its source is, said as each component's is.
     ui.label(RichText::new(tr!("Source : {}", "Source: {}", licences::SOURCE)).color(palette.muted));
     egui::CollapsingHeader::new(t!("Lire la licence de RSC", "Read RSC's licence")).id_salt("about-own-licence").show(ui, |ui| {
-        egui::ScrollArea::both().id_salt("about-own-text").max_height(320.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("about-own-text").max_height(TEXT_HEIGHT).min_scrolled_height(TEXT_HEIGHT).auto_shrink([false, true]).show(ui, |ui| {
             ui.add(egui::Label::new(RichText::new(licences::own_licence()).monospace().size(12.0)).extend());
         });
     });
@@ -80,12 +85,21 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
         .filter(|component| wanted.is_empty() || component.name.to_lowercase().contains(&wanted) || component.licence.to_lowercase().contains(&wanted))
         .collect();
     ui.label(RichText::new(tr!("{} sur {count}", "{} of {count}", shown.len())).small().color(palette.muted));
-    egui::ScrollArea::vertical().id_salt("about-components").max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
+    let mut list = egui::ScrollArea::vertical().id_salt("about-components").max_height(LIST_HEIGHT).min_scrolled_height(LIST_HEIGHT).auto_shrink([false, true]);
+    if let Some(bottom) = window.about_reveal.take() {
+        // The last row in view, just above its licence: a screen reader chooses one without
+        // scrolling to it. By its place: a scroll asked to the row takes for the list's view the
+        // part of it that shows in the section.
+        list = list.vertical_scroll_offset((bottom - LIST_HEIGHT).max(0.0));
+    }
+    list.show(ui, |ui| {
+        let top = ui.min_rect().top();
         for component in shown {
             let label = component.label();
             let chosen = window.about_chosen.as_deref() == Some(label.as_str());
-            if ui.selectable_label(chosen, format!("{label} · {}", component.licence)).clicked() {
-                window.about_reveal = !chosen;
+            let row = widgets::choice(ui, chosen, format!("{label} · {}", component.licence));
+            if row.clicked() {
+                window.about_reveal = (!chosen).then_some(row.rect.bottom() - top);
                 window.about_chosen = (!chosen).then_some(label);
             }
         }
@@ -95,7 +109,7 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     };
     ui.add_space(12.0);
     let title = ui.label(RichText::new(format!("{} · {}", component.label(), component.licence)).strong());
-    if std::mem::take(&mut window.about_reveal) {
+    if window.about_reveal.is_some() {
         title.scroll_to_me(Some(Align::TOP));
     }
     // Plain text, to read and to copy.
@@ -106,7 +120,7 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     ui.label(RichText::new(tr!("Dans le programme pour : {}", "In the program for: {}", component.systems.join(", "))).color(palette.muted));
     ui.add_space(6.0);
     // Each line whole, as the licence lays it out: the texts scroll sideways too.
-    egui::ScrollArea::both().id_salt("about-texts").max_height(320.0).auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::both().id_salt("about-texts").max_height(TEXT_HEIGHT).min_scrolled_height(TEXT_HEIGHT).auto_shrink([false, true]).show(ui, |ui| {
         for text in notices.texts_of(component) {
             ui.label(RichText::new(&text.title).small().color(palette.muted));
             ui.add(egui::Label::new(RichText::new(&text.body).monospace().size(12.0)).extend());

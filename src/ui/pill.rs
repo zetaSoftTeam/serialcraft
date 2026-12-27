@@ -163,12 +163,12 @@ impl App {
         ui.separator();
         // The profiles, the one in use marked.
         let current = self.settings.profile_name_of(i).map(str::to_owned);
-        if ui.selectable_label(current.is_none(), t!("Général", "General")).on_hover_text(t!("Les choix par défaut", "The default choices")).clicked() {
+        if widgets::choice(ui, current.is_none(), t!("Général", "General")).on_hover_text(t!("Les choix par défaut", "The default choices")).clicked() {
             asked = Some(PillAsked::Choose(None));
         }
         for profile in &self.settings.profiles {
             let chosen = current.as_deref() == Some(profile.name.as_str());
-            if ui.selectable_label(chosen, &profile.name).on_hover_text(settings_window::link_words(&profile.values)).clicked() {
+            if widgets::choice(ui, chosen, &profile.name).on_hover_text(settings_window::link_words(&profile.values)).clicked() {
                 asked = Some(PillAsked::Choose(Some(profile.name.clone())));
             }
         }
@@ -236,7 +236,7 @@ impl App {
                 }
             }
             PillAsked::Settings => self.window = Some(settings_window::Window::for_tab(&self.settings, i)),
-            PillAsked::NameDevice => self.window = Some(settings_window::Window::for_device(self.product_on(i))),
+            PillAsked::NameDevice => self.window = Some(settings_window::Window::for_device(&self.settings, i, self.product_on(i))),
         }
         true
     }

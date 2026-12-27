@@ -1,6 +1,8 @@
 //! The console and the curves: the auto scroll, a selection copied, an icon button's tooltip;
 //! the curves made, paused, cleared, their axis and chart kept in the profile, a curve hidden.
 
+use egui_kittest::kittest::NodeT;
+
 use super::*;
 
 #[test]
@@ -167,4 +169,42 @@ fn a_curve_hidden_by_the_legend_counts_no_more_in_the_scale() {
     harness.run();
     let after = scale(harness.state());
     assert!(after.0 > 20.0 && after.1 < 23.0, "temp alone, 21 to 22: {after:?}");
+}
+
+/// An empty console says the next step: choose a port, or open the one chosen, by its name.
+#[test]
+fn an_empty_console_says_what_to_do_next() {
+    for terminal in [false, true] {
+        let said = |settings: Settings, name: &str| {
+            let fake = FakePorts::with(&["COM7"]);
+            let mut settings = settings;
+            settings.general.terminal = terminal;
+            let mut harness = harness(&fake, settings, &format!("empty-{name}-{terminal}"));
+            harness.run();
+            let area = harness.get_by_label(if terminal { "Écran du terminal" } else { "Console" });
+            area.accesskit_node().description().unwrap_or_default()
+        };
+        assert_eq!(said(Settings::default(), "no-port"), "Choisissez un port, puis « Connecter ».");
+        assert_eq!(said(on("COM7"), "port"), "Cliquez sur « Connecter » pour ouvrir COM7.");
+    }
+}
+
+/// The two charts start at the same place, whatever the width of their vertical marks: the
+/// horizontal marks under the lower one hold for both.
+#[test]
+fn the_two_charts_keep_the_same_edges() {
+    let fake = FakePorts::with(&["COM7"]);
+    let mut settings = on("COM7");
+    settings.general.plot = true;
+    settings.general.plot_below = vec!["raw".into()];
+    let mut harness = harness(&fake, settings, "chart-edges");
+    harness.get_by_label("Connecter").click();
+    until(&mut harness, "connected", |app| app.sessions[0].is_open());
+    for n in 0..8 {
+        fake.device_sends(format!("small={n} raw={}\n", 1_234_000 + 1000 * n).as_bytes());
+    }
+    until(&mut harness, "readings", |app| app.sessions[0].plot.curves().first().is_some_and(|curve| curve.points().len() == 8));
+    harness.run();
+    let (upper, lower) = (harness.get_by_label("Courbes : small").rect(), harness.get_by_label("Courbes : raw").rect());
+    assert_eq!((upper.left(), upper.right()), (lower.left(), lower.right()), "{upper:?} and {lower:?}");
 }

@@ -83,7 +83,7 @@ pub(super) fn bar(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Opti
                 .selected_text(view.span.label(options.x))
                 .show_ui(ui, |ui| {
                     for option in Span::ALL {
-                        ui.selectable_value(&mut view.span, option, option.label(options.x));
+                        widgets::choice_of(ui, &mut view.span, option, option.label(options.x));
                     }
                 })
                 .response;

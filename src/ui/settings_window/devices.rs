@@ -166,9 +166,9 @@ fn device_card(ui: &mut egui::Ui, window: &mut Window, device: &Device, profiles
                 .width(PROFILE_WIDTH)
                 .selected_text(chosen.clone().unwrap_or_else(|| general.to_owned()))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut chosen, None, general);
+                    widgets::choice_of(ui, &mut chosen, None, general);
                     for name in profiles {
-                        ui.selectable_value(&mut chosen, Some(name.clone()), name);
+                        widgets::choice_of(ui, &mut chosen, Some(name.clone()), name);
                     }
                 });
             widgets::labelled(list.response);

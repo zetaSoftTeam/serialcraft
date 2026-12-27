@@ -157,6 +157,29 @@ pub fn zetasoft_logo(ui: &mut egui::Ui, side: f32) -> Response {
     logo
 }
 
+/// A choice among others (a tab, a section, a row of a list), shown chosen or not: its content at the
+/// same place at rest, under the pointer and chosen. egui's own has no edge at rest, and takes one
+/// of a point then, which pushes its content and its neighbours; here that edge is always there,
+/// clear at rest.
+pub fn choice<'a>(ui: &mut egui::Ui, chosen: bool, content: impl egui::IntoAtoms<'a>) -> Response {
+    let kept = ui.visuals().widgets.inactive;
+    if !chosen {
+        let rest = &mut ui.visuals_mut().widgets.inactive;
+        rest.weak_bg_fill = Color32::TRANSPARENT;
+        rest.bg_stroke.color = Color32::TRANSPARENT;
+    }
+    let response = ui.add(egui::Button::selectable(chosen, content).frame_when_inactive(true));
+    ui.visuals_mut().widgets.inactive = kept;
+    response
+}
+
+/// A choice that gives `value` to `current` when it is made.
+pub fn choice_of<'a, T: PartialEq>(ui: &mut egui::Ui, current: &mut T, value: T, content: impl egui::IntoAtoms<'a>) {
+    if choice(ui, *current == value, content).clicked() {
+        *current = value;
+    }
+}
+
 /// A link to `url`, its text `text`: a link for screen readers too, where egui's selectable text
 /// would make it a label (WCAG 4.1.2).
 pub fn link(ui: &mut egui::Ui, text: &str, url: &str) -> Response {

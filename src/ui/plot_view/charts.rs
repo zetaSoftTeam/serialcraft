@@ -11,6 +11,11 @@ use super::marks::{GRID_LEAST, MARK_GAP, MARK_HIDDEN, hover, mark_of, number, ve
 use super::{GAP, Group, Options, Span, View, X_AXIS, least_height, theme, widgets};
 use crate::plot::{Curve, Plot, XAxis};
 
+/// The least width of the vertical axis, and what egui_plot leaves on both sides of its marks
+/// (egui_plot 0.37.0, axis.rs, `SIDE_MARGIN` twice).
+const MARKS_LEAST: f32 = 36.0;
+const MARK_SIDES: f32 = 8.0;
+
 /// The chart or the two charts: the curves of each, against the axis chosen, sharing `room`.
 pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Options<'_>, id: egui::Id, room: f32) {
     let x = options.x;
@@ -28,6 +33,9 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
     let columns = ui.available_width().max(1.0) as usize;
     let mut moved = None;
     let mut reset = false;
+    let marks_width = view.marks_width.max(MARKS_LEAST);
+    let widest = Rc::new(Cell::new(MARKS_LEAST));
+    let mark_font = egui::TextStyle::Body.resolve(ui.style());
     for (slot, group) in groups.iter().enumerate() {
         let chart_id = id.with(("chart", slot));
         // The curves hidden by a click on the legend count no more in the scale.
@@ -45,6 +53,7 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
         // within the frame).
         let step = Rc::new(Cell::new(1.0));
         let found = Rc::clone(&step);
+        let (ctx, font, wide) = (ui.ctx().clone(), mark_font.clone(), Rc::clone(&widest));
         // Each curve with the points it is drawn by, reduced to the chart's width.
         let lines: Vec<(usize, &Curve, Vec<[f64; 2]>)> =
             group.iter().map(|(index, curve)| (*index, *curve, curve.reduced(x, shown.0, shown.1, columns))).collect();
@@ -69,8 +78,13 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
                 found.set(step);
                 marks
             })
-            .y_axis_formatter(move |mark, _| vertical_label(mark.value, step.get()))
-            .y_axis_min_width(36.0)
+            .y_axis_formatter(move |mark, _| {
+                let label = vertical_label(mark.value, step.get());
+                let width = ctx.fonts_mut(|fonts| fonts.layout_no_wrap(label.clone(), font.clone(), egui::Color32::PLACEHOLDER).size().x);
+                wide.set(wide.get().max(width + MARK_SIDES));
+                label
+            })
+            .y_axis_min_width(marks_width)
             .label_formatter(move |position| hover(x, position))
             .link_cursor(id.with("cursor"), [true, false])
             .allow_drag([options.paused, false])
@@ -114,6 +128,10 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
         }
     }
     view.charts = count;
+    if (widest.get() - marks_width).abs() > 0.5 {
+        view.marks_width = widest.get();
+        ui.ctx().request_discard("the width of the vertical marks has changed");
+    }
     // A double click: back to the whole period.
     let next = moved.map_or(shown, |moved| within(moved, period));
     view.shown = (!reset).then_some((x, next.0, next.1));
