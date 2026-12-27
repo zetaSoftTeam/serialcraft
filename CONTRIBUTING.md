@@ -23,7 +23,7 @@ The rules of RSC's code, for anyone who changes it. How RSC is built, tested and
 
 Proposed first, with its reason; the commit says so.
 
-- The gate and what it reads: `scripts/verify.sh`, `tests/ratchet.rs`, `tests/practices.rs`, `.github/workflows`, `rustfmt.toml`, the `[lints]` of `Cargo.toml`.
+- The gate and what it reads: `scripts/verify.sh`, `tests/ratchet.rs`, `tests/practices.rs`, `tests/verify.rs`, `.github/workflows`, `rustfmt.toml`, the `[lints]` of `Cargo.toml`.
 - The dependencies: a package or a tool added, or changed in version. The licence record follows in the same commit (`tests/licences.rs`).
 - The keys of the settings file: a file written by any earlier version is still read, and never lost.
 - What goes over the network: one request, to GitHub, for the latest release.

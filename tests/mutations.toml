@@ -449,3 +449,43 @@ file = 'scripts/window-check.ps1'
 old = '"No ${Exe}: run'
 new = '"No $Exe: run'
 test = 'cargo test --locked --test scripts no_powershell_variable_is_cut_by_a_colon'
+
+# The gate says FAIL on a line, and passes all the same
+[[mutation]]
+id = 'C1'
+file = 'scripts/verify.sh'
+old = 'failed=1'
+new = 'failed=0'
+test = 'cargo test --locked --test verify a_check_that_fails_fails_the_gate'
+
+# A search that reads no file finds nothing, and passes
+[[mutation]]
+id = 'C2'
+file = 'scripts/verify.sh'
+old = 'if [ "$witness" -eq 0 ]; then'
+new = 'if false; then'
+test = 'cargo test --locked --test verify a_search_that_reads_nothing_is_not_a_pass'
+
+# A linter at another version, with other rules, is taken for the one asked for
+[[mutation]]
+id = 'C3'
+file = 'scripts/verify.sh'
+old = 'elif [ "$version" != "$wanted" ]; then'
+new = 'elif false; then'
+test = 'cargo test --locked --test verify a_tool_at_another_version_is_not_run'
+
+# A tool gone missing in the CI is told, and the gate passes without it
+[[mutation]]
+id = 'C4'
+file = 'scripts/verify.sh'
+old = '*",$1,"*) fail "$1" "must run here: $2" ;;'
+new = '*",$1,"*) line "NOT RUN" "$1" "$2" ;;'
+test = 'cargo test --locked --test verify a_check_that_must_run_fails_when_its_tool_is_missing'
+
+# clippy, the ratchet, the practices or the tests fail, and the gate says PASS
+[[mutation]]
+id = 'C5'
+file = 'scripts/verify.sh'
+old = 'fail "$name" "cargo $*, see build/verify/$log.log"'
+new = 'pass "$name" "cargo $*"'
+test = 'cargo test --locked --test verify a_check_that_fails_fails_the_gate'
