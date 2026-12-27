@@ -1,16 +1,21 @@
-# Flashes RSC's test program onto an Arduino Leonardo, or first keeps the program it holds. Windows.
+# Flashes RSC's test program onto a board, an Arduino Leonardo unless another is named. Windows.
 #
-#   tests\arduino\flash.ps1 -Port COM10 -Keep <file.hex>    reads the program it holds into a file
-#   tests\arduino\flash.ps1 -Port COM10                     compiles and flashes rsc_test
+#   tests\arduino\flash.ps1 -Port COM10 -Keep <file.hex>         reads the program a Leonardo holds into a file
+#   tests\arduino\flash.ps1 -Port COM10                          compiles and flashes rsc_test
+#   tests\arduino\flash.ps1 -Port COM10 -Board esp32             the same on an ESP32 (esp32s3, esp32c3...)
+#   tests\arduino\flash.ps1 -Port COM10 -Board nucleo_f401re     the same on a Nucleo, by the name printed on it
 #
-# The port must carry an Arduino (USB vendor 2341): any other is refused. The tools are arduino-cli's,
-# in their folder of their own, %LOCALAPPDATA%\rsc-arduino: its program, its core arduino:avr, its
-# data, its downloads. The program is copied and compiled in a local temporary folder: Windows' tools
+# Flashing erases the program the board holds. The port must carry a USB vendor of the board named:
+# 2341 for the Leonardo, a USB bridge's or Espressif's for an ESP32, the ST-Link's for a Nucleo; any
+# other is refused. The tools are arduino-cli's, in their folder of their own,
+# %LOCALAPPDATA%\rsc-arduino: its program, the core of each board (flash.sh names their versions), its
+# data, its downloads. This script installs none of them. The program is copied and compiled in a local temporary folder: Windows' tools
 # take badly a path under \\wsl.localhost. ASCII only: Windows PowerShell 5 reads this file in the
 # system's code page.
 
 param(
     [Parameter(Mandatory = $true)][string]$Port,
+    [string]$Board = "leonardo",
     [string]$Keep,
     [string]$Tools = (Join-Path $env:LOCALAPPDATA "rsc-arduino")
 )
@@ -18,7 +23,27 @@ param(
 $ErrorActionPreference = "Stop"
 $cli = Join-Path $Tools "bin\arduino-cli.exe"
 $config = Join-Path $Tools "arduino-cli.yaml"
-$fqbn = "arduino:avr:leonardo"
+$packages = Join-Path $Tools "data\packages"
+# The board's core, and the USB vendors its port may carry.
+switch -Wildcard ($Board) {
+    "leonardo" { $core = "arduino:avr"; $vendors = @("2341") }
+    "esp32*" { $core = "esp32:esp32"; $vendors = @("10C4", "1A86", "0403", "303A") } # CP210x, CH34x, FTDI, Espressif
+    "nucleo_*" { $core = "STMicroelectronics:stm32"; $vendors = @("0483") }
+    default { throw "Unknown board '$Board': leonardo, esp32, esp32s3, esp32c3..., nucleo_f401re, nucleo_f411re..." }
+}
+if ($Keep -and $Board -ne "leonardo") { throw "-Keep reads a Leonardo only." }
+$packager, $architecture = $core.Split(":")
+$hardware = Join-Path $packages "$packager\hardware\$architecture"
+if (-not (Test-Path $hardware)) { throw "No core $core in ${Tools}: install it there with arduino-cli first." }
+$fqbn = "${core}:$($Board.ToLowerInvariant())"
+if ($Board -like "nucleo_*") {
+    # A part of a family, Nucleo_32, _64 or _144, read from the core; flashed through its ST-Link by
+    # the OpenOCD of the core.
+    $part = $Board.ToUpperInvariant()
+    $line = Get-ChildItem $hardware -Recurse -Depth 1 -Filter "boards.txt" | Select-String -Pattern "^(Nucleo_\d+)\.menu\.pnum\.$part=" | Select-Object -First 1
+    if ($null -eq $line) { throw "${part}: no such Nucleo in $core." }
+    $fqbn = "${core}:$($line.Matches[0].Groups[1].Value):pnum=$part,upload_method=OpenOCDSTLink"
+}
 $work = Join-Path ([IO.Path]::GetTempPath()) "rsc-test"
 
 # The USB identity of the device on a port, as "2341:8036", or nothing.
@@ -40,8 +65,8 @@ function Run([string]$program, [string[]]$arguments) {
 }
 
 $usb = Get-UsbId $Port
-if ($null -eq $usb -or -not $usb.StartsWith("2341:")) { throw "$Port carries no Arduino (USB '$usb'): refused." }
-Write-Host "$Port : an Arduino, USB $usb"
+if ($null -eq $usb -or $vendors -notcontains $usb.Split(":")[0]) { throw "$Port carries no $Board (USB '$usb'): refused." }
+Write-Host "$Port : $Board, USB $usb"
 New-Item -ItemType Directory -Force $work | Out-Null
 
 if ($Keep) {
@@ -60,8 +85,8 @@ if ($Keep) {
     }
     if ($null -eq $boot) { throw "No bootloader port within 10 s." }
     Write-Host "bootloader on $boot"
-    $avrdude = Get-ChildItem (Join-Path $Tools "data\packages\arduino\tools\avrdude") -Recurse -Filter "avrdude.exe" | Select-Object -First 1
-    $conf = Get-ChildItem (Join-Path $Tools "data\packages\arduino\tools\avrdude") -Recurse -Filter "avrdude.conf" | Select-Object -First 1
+    $avrdude = Get-ChildItem (Join-Path $packages "arduino\tools\avrdude") -Recurse -Filter "avrdude.exe" | Select-Object -First 1
+    $conf = Get-ChildItem (Join-Path $packages "arduino\tools\avrdude") -Recurse -Filter "avrdude.conf" | Select-Object -First 1
     $local = Join-Path $work "kept.hex"
     Remove-Item $local -ErrorAction SilentlyContinue
     Run $avrdude.FullName @("-C", $conf.FullName, "-p", "atmega32u4", "-c", "avr109", "-P", $boot, "-b", "57600", "-D", "-U", "flash:r:${local}:i")
@@ -76,4 +101,4 @@ New-Item -ItemType Directory -Force $sketch | Out-Null
 Copy-Item (Join-Path $PSScriptRoot "rsc_test\*") $sketch -Force
 Run $cli @("--config-file", $config, "compile", "--fqbn", $fqbn, "--build-path", $build, $sketch)
 Run $cli @("--config-file", $config, "upload", "-p", $Port, "--fqbn", $fqbn, "--input-dir", $build, $sketch)
-Write-Host "rsc_test flashed on $Port"
+Write-Host "rsc_test flashed on $Port ($Board)"

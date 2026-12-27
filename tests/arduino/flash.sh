@@ -1,39 +1,49 @@
 #!/usr/bin/env bash
-# Flashes RSC's test program onto an Arduino Leonardo, or first keeps the program it holds. macOS and
+# Flashes RSC's test program onto a board, an Arduino Leonardo unless another is named. macOS and
 # Linux; the Windows counterpart is flash.ps1.
 #
-#   tests/arduino/flash.sh --port /dev/cu.usbmodem1101 --keep <file.hex>   reads the program it holds into a file
+#   tests/arduino/flash.sh --port /dev/cu.usbmodem1101 --keep <file.hex>   reads the program a Leonardo holds into a file
 #   tests/arduino/flash.sh --port /dev/cu.usbmodem1101                     compiles and flashes rsc_test
-#   tests/arduino/flash.sh --build-only                                    compiles rsc_test, no board needed
+#   tests/arduino/flash.sh --board esp32 --port /dev/cu.usbserial-0001     the same on an ESP32 (esp32s3, esp32c3...)
+#   tests/arduino/flash.sh --board nucleo_f401re --port <port>             the same on a Nucleo, by the name printed on it
+#   tests/arduino/flash.sh [--board <board>] --build-only                  compiles rsc_test, no board needed
 #   ... --tools <folder>                                                   arduino-cli's folder, ~/.cache/rsc-arduino by default
 #
-# The port must carry an Arduino (USB vendor 2341): any other is refused. Under macOS it is a
-# /dev/cu.usbmodem port; under Linux a /dev/ttyACM one, which the group dialout may open.
+# Flashing erases the program the board holds. The port must carry a USB vendor of the board named:
+# 2341 for the Leonardo, a USB bridge's or Espressif's for an ESP32, the ST-Link's for a Nucleo; any
+# other is refused. Under Linux, the group dialout may open the ports.
 #
 # arduino-cli is taken from <tools>/bin, else from the PATH, else under macOS from the Arduino IDE;
 # this script never downloads it. Its data are kept in <tools>, with a configuration of their own:
-# the core arduino:avr, at a pinned version, is installed there the first time (some 50 MB
-# downloaded), and the user's own Arduino folders are neither read nor written. The program is
-# copied and compiled in a temporary folder.
+# the board's core, at a pinned version, is installed there the first time (arduino:avr: some 50 MB
+# downloaded; the ST one: some 360 MB; the ESP32 one: several GB installed), and the user's own
+# Arduino folders are neither read nor written. The program is copied and compiled in a temporary
+# folder.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 tools="${XDG_CACHE_HOME:-$HOME/.cache}/rsc-arduino"
-core="arduino:avr@1.8.8"
-fqbn="arduino:avr:leonardo"
+board="leonardo"
+indexes="https://espressif.github.io/arduino-esp32/package_esp32_index.json,https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json"
 ide_cli="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
 port=""
 keep=""
 build_only=0
 
 usage() {
-    echo "usage: $0 --port <port> [--keep <file.hex>] [--tools <folder>]" >&2
-    echo "       $0 --build-only [--tools <folder>]" >&2
+    echo "usage: $0 [--board <board>] --port <port> [--tools <folder>]" >&2
+    echo "       $0 --port <port> --keep <file.hex> [--tools <folder>]" >&2
+    echo "       $0 [--board <board>] --build-only [--tools <folder>]" >&2
+    echo "boards: leonardo (by default), esp32, esp32s3, esp32c3..., nucleo_f401re, nucleo_f411re..." >&2
     exit 2
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
+        --board)
+            [ $# -ge 2 ] || usage
+            board=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]'); shift 2
+            ;;
         --port)
             [ $# -ge 2 ] || usage
             port=$2; shift 2
@@ -56,6 +66,18 @@ if [ "$build_only" = 1 ]; then
     [ -z "$port$keep" ] || usage
 else
     [ -n "$port" ] || usage
+fi
+
+# The board's core, and the USB vendors its port may carry.
+case "$board" in
+    leonardo) core="arduino:avr@1.8.8" vendors="2341" ;;
+    esp32*) core="esp32:esp32@3.3.12" vendors="10C4 1A86 0403 303A" ;; # CP210x, CH34x, FTDI, Espressif
+    nucleo_*) core="STMicroelectronics:stm32@3.1.0" vendors="0483" ;;
+    *) usage ;;
+esac
+if [ -n "$keep" ] && [ "$board" != leonardo ]; then
+    echo "--keep reads a Leonardo only." >&2
+    exit 2
 fi
 
 # arduino-cli: the folder's own, the PATH's, or the Arduino IDE's under macOS.
@@ -84,13 +106,29 @@ if [ ! -f "$config" ]; then
     printf 'directories:\n  data: "%s"\n  downloads: "%s"\n  user: "%s"\n' \
         "$tools/data" "$tools/staging" "$tools/user" >"$config"
 fi
-arduino() { "$cli" --config-file "$config" "$@"; }
+arduino() { "$cli" --config-file "$config" --additional-urls "$indexes" "$@"; }
 
-if [ ! -d "$tools/data/packages/arduino/hardware/avr/${core#*@}" ]; then
-    echo "First run: $core and its tools go into $tools (some 50 MB downloaded)."
+name=${core%@*}
+hardware="$tools/data/packages/${name%:*}/hardware/${name#*:}/${core#*@}"
+if [ ! -d "$hardware" ]; then
+    echo "First run for this board: $core and its tools go into $tools."
     arduino core update-index
     arduino core install "$core"
 fi
+
+# The board as arduino-cli names it. A Nucleo is a part of a family, Nucleo_32, _64 or _144, read from
+# its core; it is flashed through its ST-Link by the OpenOCD of the core.
+case "$board" in
+    nucleo_*)
+        part=$(printf '%s' "$board" | tr '[:lower:]' '[:upper:]')
+        family=$(sed -n "s/^\(Nucleo_[0-9]*\)\.menu\.pnum\.$part=.*/\1/p" "$hardware/boards.txt" | head -n 1)
+        [ -n "$family" ] || {
+            echo "$part: no such Nucleo in $core." >&2; exit 1
+        }
+        fqbn="$name:$family:pnum=$part,upload_method=OpenOCDSTLink"
+        ;;
+    *) fqbn="$name:$board" ;;
+esac
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/rsc-test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -114,12 +152,12 @@ for found in json.load(sys.stdin).get("detected_ports", []):
 
 if [ "$build_only" = 0 ]; then
     usb=$(ports | awk -v port="$port" '$1 == port { print $2 }')
-    case "$usb" in
-        2341:*) echo "$port : an Arduino, USB $usb" ;;
+    case " $vendors " in
+        *" ${usb%%:*} "*) echo "$port : $board, USB $usb" ;;
         *)
-            echo "$port carries no Arduino (USB '${usb:-none}'): refused." >&2
-            arduinos=$(ports | awk '$2 ~ /^2341:/ { print $1 }' | tr '\n' ' ')
-            [ -z "$arduinos" ] || echo "Arduino ports here: $arduinos" >&2
+            echo "$port carries no $board (USB '${usb:-none}'): refused." >&2
+            echo "USB ports here:" >&2
+            ports | awk '$2 != "none" { print "  " $1, $2 }' >&2
             exit 1
             ;;
     esac
@@ -158,8 +196,8 @@ mkdir -p "$work/rsc_test"
 cp "$here/rsc_test/"* "$work/rsc_test/"
 arduino compile --fqbn "$fqbn" --build-path "$work/build" "$work/rsc_test"
 if [ "$build_only" = 1 ]; then
-    echo "rsc_test compiled: the tools work."
+    echo "rsc_test compiled for $board: the tools work."
     exit 0
 fi
 arduino upload -p "$port" --fqbn "$fqbn" --input-dir "$work/build" "$work/rsc_test"
-echo "rsc_test flashed on $port"
+echo "rsc_test flashed on $port ($board)"

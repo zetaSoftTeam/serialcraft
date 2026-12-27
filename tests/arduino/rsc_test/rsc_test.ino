@@ -1,12 +1,12 @@
-// RSC's test program, for an Arduino Leonardo (any board with a serial port will do): a small
-// console that exercises what RSC shows and sends, in its line mode and in its terminal mode.
+// RSC's test program, one for an Arduino Leonardo, an ESP32 and an ST Nucleo: a small console that
+// exercises what RSC shows and sends, in its line mode and in its terminal mode.
 //
 // At the prompt "test> ": help, version, size, menu, colours, journal, measures, flow. What is
 // typed is echoed; Backspace (DEL or BS) takes the last character back; the up arrow brings the last
 // command back; Ctrl+C stops a running command, or forgets the line. A line ends with CR or LF.
 //
-// Flashed by tests/arduino/flash.ps1. The texts are kept in flash (F()): the Leonardo has 2.5 KB of
-// memory.
+// Flashed by tests/arduino/flash.sh or flash.ps1. The texts are kept in flash (F()): the Leonardo
+// has 2.5 KB of memory.
 
 const byte LONGEST = 48;
 char line[LONGEST + 1];
@@ -16,7 +16,7 @@ char last[LONGEST + 1];
 bool after_cr = false;
 
 // The keys read, beyond plain characters.
-enum Key { NONE = -1, UP = -2, DOWN = -3, LEFT = -4, RIGHT = -5, ENTER = -6, ESCAPE = -7, INTERRUPT = -8, ERASE = -9 };
+enum Key { NONE = -1, UP = -2, DOWN = -3, LEFT = -4, RIGHT = -5, ENTER = -6, ESCAPE = -7, CTRL_C = -8, ERASE = -9 };
 
 // A key typed, waited for up to `wait` milliseconds: a character, or one of Key. The arrows come as
 // ESC [ A or ESC O A; Escape alone is an ESC that nothing follows within 50 ms.
@@ -48,7 +48,7 @@ int read_key(unsigned long wait) {
     }
     after_cr = c == '\r';
     if (c == '\r' || c == '\n') return ENTER;
-    if (c == 0x03) return INTERRUPT;
+    if (c == 0x03) return CTRL_C;
     if (c == 0x7f || c == 0x08) return ERASE;
     return c;
 }
@@ -57,7 +57,7 @@ int read_key(unsigned long wait) {
 bool stop_asked() {
     while (Serial.available()) {
         int key = read_key(0);
-        if (key == INTERRUPT || key == ENTER || key == 'q') return true;
+        if (key == CTRL_C || key == ENTER || key == 'q') return true;
     }
     return false;
 }
@@ -194,7 +194,7 @@ void menu() {
         } else if (key == ENTER) {
             result = chosen;
             break;
-        } else if (key == ESCAPE || key == 'q' || key == INTERRUPT || key == NONE) {
+        } else if (key == ESCAPE || key == 'q' || key == CTRL_C || key == NONE) {
             break;
         }
     }
@@ -339,7 +339,7 @@ void loop() {
             length--;
             Serial.print(F("\b \b"));
         }
-    } else if (key == INTERRUPT) {
+    } else if (key == CTRL_C) {
         Serial.print(F("^C\r\n"));
         length = 0;
         prompt();
