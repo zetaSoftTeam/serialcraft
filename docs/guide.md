@@ -97,7 +97,7 @@ The application's sections, the same whatever the profile:
   - It is named from the tab on its port, here or through the profile pill: it keeps the profile the tab used.
   - Each card says whether the device is plugged in, its USB identity, and gives its profile in a list (**General** or a profile of the library).
   - It can be renamed, or forgotten (its tabs stay on its last port, with the general profile).
-- **Appearance**: the system's theme (followed when it changes), light or dark; French or English. Common to all profiles.
+- **Appearance**: the system's theme (followed when it changes), light or dark; French or English. Common to all profiles. Under Linux, RSC asks the desktop for its theme through the XDG portal; on a desktop without it, **System** is dark.
 - **About**: RSC's version, who makes it (zetaSoft: its logo and its name open https://zetasoft.fr/ in your browser), **Check for updates** and the switch **Check for updates at start** (see [Security](#security)), where its source is, and the licences of the components it is made of (see [Dependencies and licences](development.md#dependencies-and-licences)), which **Search** filters.
 
 The general profile by default: 115200 baud, 8 bits, no parity, 1 stop bit, no flow control, DTR and RTS on, line ending LF, echo, colours, minimap, reconnection on. A named device is always followed by its USB identity: it is not a setting.

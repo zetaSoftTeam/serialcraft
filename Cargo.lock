@@ -3016,6 +3016,7 @@ dependencies = [
  "vt100",
  "winit",
  "winresource",
+ "zbus",
 ]
 
 [[package]]

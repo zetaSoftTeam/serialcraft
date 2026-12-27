@@ -3,6 +3,7 @@
 use eframe::egui::{self, Color32, CornerRadius, FontId, Stroke, StrokeKind, TextStyle, Theme, Visuals};
 
 use crate::console::{Color, Kind};
+use crate::desktop::Shade;
 use crate::settings;
 
 /// The console is dark in both themes: it is a terminal.
@@ -204,10 +205,17 @@ pub fn install(ctx: &egui::Context) {
     ctx.set_fonts(super::icons::fonts());
 }
 
-/// The theme the settings ask for: the system's is followed when it changes.
-pub fn preference(theme: settings::Theme) -> egui::ThemePreference {
+/// The theme the settings ask for: the system's is followed when it changes. Under Linux the window
+/// library does not give it: it is the one the `desktop` says, dark while it says nothing, for the
+/// window and its title bar alike.
+pub fn preference(theme: settings::Theme, desktop: Option<Shade>) -> egui::ThemePreference {
     match theme {
-        settings::Theme::System => egui::ThemePreference::System,
+        settings::Theme::System => match desktop {
+            Some(Shade::Light) => egui::ThemePreference::Light,
+            Some(Shade::Dark) => egui::ThemePreference::Dark,
+            None if cfg!(target_os = "linux") => egui::ThemePreference::Dark,
+            None => egui::ThemePreference::System,
+        },
         settings::Theme::Light => egui::ThemePreference::Light,
         settings::Theme::Dark => egui::ThemePreference::Dark,
     }

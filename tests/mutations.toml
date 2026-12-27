@@ -561,3 +561,27 @@ file = 'src/ui/middle.rs'
 old = '_ if port.is_empty() =>'
 new = '_ if !port.is_empty() =>'
 test = 'cargo test --locked --lib an_empty_console_says_what_to_do_next'
+
+# Under Linux, "System" stays dark on a light desktop
+[[mutation]]
+id = 'T1'
+file = 'src/ui/theme.rs'
+old = 'Some(Shade::Light) => egui::ThemePreference::Light,'
+new = 'Some(Shade::Light) => egui::ThemePreference::System,'
+test = 'cargo test --locked --lib the_system_theme_is_the_desktop_s_and_follows_it'
+
+# The desktop's theme is read once, its changes are not followed
+[[mutation]]
+id = 'T2'
+file = 'src/ui/mod.rs'
+old = 'self.shade = self.desktop.try_iter().last().or(self.shade);'
+new = 'self.shade = self.shade.or_else(|| self.desktop.try_iter().last());'
+test = 'cargo test --locked --lib the_system_theme_is_the_desktop_s_and_follows_it'
+
+# A desktop without a preference is read as dark
+[[mutation]]
+id = 'T3'
+file = 'src/desktop.rs'
+old = 'if scheme == 1 { Self::Dark }'
+new = 'if scheme <= 1 { Self::Dark }'
+test = 'cargo test --locked --lib only_dark_asked_for_is_dark'

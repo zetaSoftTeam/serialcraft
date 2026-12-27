@@ -66,6 +66,7 @@ cargo test --lib audit -- --ignored --nocapture --test-threads 1                
 - **Unit tests, in `src/`**, next to the code they test, in modules marked `#[cfg(test)]`: `cargo test` builds them, the program you run never holds them. They see inside the library, which the window's tests and the accessibility audit need: they build the window on ports played in memory, `FakePorts` (`src/link/fake.rs`, compiled for the tests only), where a test puts what the device sends and reads what RSC wrote. `src/ui/tests/window.rs`, for one, starts with `FakePorts::with(&["COM7"])`.
 - **Integration tests, in `tests/`**: each file is a program of its own that sees only RSC's public interface, as another program using the library would, or the files of the repository: the licences, the icons, the scripts, the terminal against tmux ([`tests/terminal/README.md`](../tests/terminal/README.md)), real pseudo-terminals, a real port, the Arduino, the measures.
 
+- **Under Linux, the tests of the desktop's theme** (`src/desktop.rs`) start a D-Bus daemon of their own: they need `dbus-daemon` (the package of that name on Debian and Ubuntu, there on most desktops).
 - **Measurements in Rust** write their CSV into `RSC_MEASURES`, otherwise into `build/measures`.
 - **The accessibility audit** (`src/ui/audit/`, one file per criterion: contrast, names and targets, keyboard, 200%, colour and drags, screen readers; and one for the window's surface, without a frame) measures the window against WCAG 2.2 AA in the test harness, without judging. The contrast of each pair of colours drawn, light and dark; the accessibility tree of each screen (role, name, size of the targets); Tab from end to end, the focused image compared with the same one without focus; the keys that could leave the terminal's screen; each screen at 200%. Its tables and captures go into `RSC_AUDIT`, otherwise into `build/audit`. `looks` captures the screens at 100%, light and dark, and the focus outline. Ordinary tests of the same files keep what it had corrected:
   - the focus outline, the order of Tab, leaving the terminal's screen, the separation with the keyboard, the settings that keep the keyboard, a name for each control, the pill's whole name, the contrast of each pair of colours;
@@ -153,6 +154,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/main.rs` | the executable: the window |
 | `src/lib.rs` | the modules |
 | `src/display.rs` | under WSL, the window through X11 rather than Wayland, whose server can stop on the borders a window draws itself |
+| `src/desktop.rs` | under Linux, the desktop's theme, asked of its settings service (the XDG portal) and followed when it changes: the window library does not give it |
 | `src/i18n.rs` | `t!` and `tr!`: each text in French and in English |
 | `src/settings/` | general profile, library of profiles, named devices, tabs; safe reading and writing of the file (`mod.rs`); the values of a setting (`values.rs`), said plainly (`describe.rs`); the list of a profile's settings (`profile.rs`); the files of earlier versions converted (`legacy.rs`); a file copied beside itself before another takes its place (`aside.rs`); its tests by theme (`tests/`) |
 | `src/ports.rs` | the system's ports, their product and USB identity; finding a device again |
@@ -217,6 +219,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | chrono | 0.4.45 | the local time |
 | ureq | 3.5.2 | **Check for updates**: one HTTPS request to GitHub, at start and at a click, through rustls and its ring cryptography, Mozilla's roots built in (webpki-roots), without OpenSSL or gzip |
 | winit (Linux) | 0.30.13 | under Wayland, the title bar the window draws itself; under WSL, the choice of X11 |
+| zbus (Linux) | 5.19.0 | the desktop's theme, asked over D-Bus; eframe and rfd bring it already |
 | winresource (Windows, build) | 0.1.31 | the icon of `rsc.exe` |
 | egui_kittest, ab_glyph (tests) | 0.36.2, 0.2.33 | the window driven without a screen; the fonts' tables |
 | Lucide | 1.74.0 | the icons' font (ISC, and MIT for what comes from Feather) |

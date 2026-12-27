@@ -20,11 +20,13 @@ mod updates;
 mod widgets;
 
 use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
 use std::time::Instant;
 
 use eframe::egui::{self, Key, Margin, Modifiers};
 
 use crate::console::{Console, Shown, Time};
+use crate::desktop::{self, Shade};
 use crate::i18n;
 use crate::journal::Journal;
 use crate::link::{Event, Link, PortWatch, Ports};
@@ -83,26 +85,34 @@ type Wake = Box<dyn Fn() + Send>;
 pub type Check = std::sync::Arc<dyn Fn() -> Outcome + Send + Sync>;
 
 /// What the tabs talk to: the machine's ports, or those a test plays. It starts each tab's thread,
-/// and the one thread that lists the ports for them all. With them, what a check for updates asks.
+/// and the one thread that lists the ports for them all. With them, the desktop's theme where RSC asks
+/// for it itself, and what a check for updates asks.
 pub struct Machine {
     link: Box<dyn Fn(Wake) -> Link>,
     watch: Box<dyn Fn(Wake) -> PortWatch>,
+    desktop: Box<dyn Fn(Wake) -> Receiver<Shade>>,
     check: Check,
 }
 
 impl Machine {
     /// The real ports of the machine, and GitHub for the updates.
     pub fn system() -> Self {
-        Self { link: Box::new(Link::system), watch: Box::new(PortWatch::system), check: std::sync::Arc::new(|| update::check(env!("CARGO_PKG_VERSION"))) }
+        Self {
+            link: Box::new(Link::system),
+            watch: Box::new(PortWatch::system),
+            desktop: Box::new(desktop::watch),
+            check: std::sync::Arc::new(|| update::check(env!("CARGO_PKG_VERSION"))),
+        }
     }
 
-    /// Ports that `ports` plays, for the tabs and their list alike. No network: a check for
-    /// updates fails at once.
+    /// Ports that `ports` plays, for the tabs and their list alike. A desktop that says nothing of its
+    /// theme. No network: a check for updates fails at once.
     pub fn of(ports: impl Ports + Clone) -> Self {
         let watched = ports.clone();
         Self {
             link: Box::new(move |wake| Link::spawn(ports.clone(), wake)),
             watch: Box::new(move |wake| PortWatch::spawn(watched.clone(), wake)),
+            desktop: Box::new(|_| std::sync::mpsc::channel().1),
             check: std::sync::Arc::new(|| Outcome::Failed(Failure::Unreachable("no network in the tests".into()))),
         }
     }
@@ -111,6 +121,13 @@ impl Machine {
     #[cfg(test)]
     pub fn checking(self, check: impl Fn() -> Outcome + Send + Sync + 'static) -> Self {
         Self { check: std::sync::Arc::new(check), ..self }
+    }
+
+    /// The desktop's theme, as `said` gives it instead.
+    #[cfg(test)]
+    pub fn on_desktop(self, said: Receiver<Shade>) -> Self {
+        let said = std::cell::Cell::new(Some(said));
+        Self { desktop: Box::new(move |_| said.take().expect("one window")), ..self }
     }
 }
 
@@ -238,6 +255,9 @@ pub struct App {
     /// The ports of the machine, as the one thread that lists them last said.
     ports: Vec<PortInfo>,
     watch: PortWatch,
+    /// The desktop's theme, as it says it, and the last one said.
+    desktop: Receiver<Shade>,
+    shade: Option<Shade>,
     /// One per tab of the settings, in the same order.
     sessions: Vec<Session>,
     machine: Machine,
@@ -261,7 +281,9 @@ impl App {
         let (settings, loaded) = path.as_deref().map_or((Settings::default(), Loaded::Fresh), Settings::load);
         i18n::set_english(settings.language == Language::English);
         theme::install(ctx);
-        ctx.set_theme(theme::preference(settings.theme));
+        // Asked first: the answer is often there before the first frame.
+        let desktop = (machine.desktop)(waking(ctx));
+        ctx.set_theme(theme::preference(settings.theme, None));
         let sessions = (0..settings.tabs.len())
             .map(|tab| {
                 let profile = settings.profile_of(tab);
@@ -286,6 +308,8 @@ impl App {
             unkept: None,
             ports: Vec::new(),
             watch,
+            desktop,
+            shade: None,
             sessions,
             machine,
             updates,
@@ -340,7 +364,8 @@ impl App {
         self.updates.poll();
         i18n::set_english(self.settings.language == Language::English);
         // Asked again at each frame: whoever changed it, the settings have the last word.
-        let wanted = theme::preference(self.settings.theme);
+        self.shade = self.desktop.try_iter().last().or(self.shade);
+        let wanted = theme::preference(self.settings.theme, self.shade);
         if ctx.options(|options| options.theme_preference) != wanted {
             ctx.set_theme(wanted);
         }

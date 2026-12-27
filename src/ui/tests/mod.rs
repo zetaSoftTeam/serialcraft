@@ -1,6 +1,7 @@
 //! The window's tests, a file a theme, on ports a test plays. What they share: the window on
 //! a settings file of their own, its clock, the ports, and waiting for the thread of a port.
 
+mod appearance;
 mod by_hand;
 mod console_and_curves;
 mod files;

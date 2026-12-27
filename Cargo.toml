@@ -45,6 +45,9 @@ winresource = "0.1.31"
 # itself (GNOME offers none). Its default features, as before glow.
 [target.'cfg(target_os = "linux")'.dependencies]
 winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen", "wayland-csd-adwaita"] }
+# The desktop's theme, asked of its settings service: winit does not give it under Linux. The version
+# and the runtime eframe and rfd already bring: no package more.
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "tokio"] }
 
 [dev-dependencies]
 # The fonts' own tables, to check that every character of the window has its glyph.
