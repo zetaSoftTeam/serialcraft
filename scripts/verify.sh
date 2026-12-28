@@ -25,7 +25,7 @@ unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 build_folder() {
     local sum
     sum=$(pwd -P | cksum) || return 1
-    echo "$HOME/.cache/rsc/target-${sum%% *}"
+    echo "$HOME/.cache/zetaserial/target-${sum%% *}"
 }
 
 search_only=false
@@ -155,12 +155,12 @@ lint "shell lint" shell-lint "${#shell_scripts[@]}" "$(shellcheck --version 2>/d
 # their own small functions; a parameter unused, which a function that uses it does not clear.
 # shellcheck disable=SC2016,SC2329 # the quoted variables are PowerShell's; run by lint
 psscriptanalyzer() {
-    RSC_CHECK="$1" RSC_VERSION="$psscriptanalyzer_version" RSC_FILES=$(printf '%s\n' "${powershell_scripts[@]}") pwsh -NoProfile -NonInteractive -Command '
+    ZETASERIAL_CHECK="$1" ZETASERIAL_VERSION="$psscriptanalyzer_version" ZETASERIAL_FILES=$(printf '%s\n' "${powershell_scripts[@]}") pwsh -NoProfile -NonInteractive -Command '
         $ErrorActionPreference = "Stop"
-        Import-Module PSScriptAnalyzer -RequiredVersion $env:RSC_VERSION
+        Import-Module PSScriptAnalyzer -RequiredVersion $env:ZETASERIAL_VERSION
         $leftOut = "PSAvoidUsingWriteHost", "PSAvoidUsingPositionalParameters", "PSUseShouldProcessForStateChangingFunctions", "PSReviewUnusedParameter"
-        $found = foreach ($file in $env:RSC_FILES -split "`n") {
-            if ($env:RSC_CHECK -eq "lint") {
+        $found = foreach ($file in $env:ZETASERIAL_FILES -split "`n") {
+            if ($env:ZETASERIAL_CHECK -eq "lint") {
                 Invoke-ScriptAnalyzer -Path $file -ExcludeRule $leftOut | ForEach-Object { "${file}:$($_.Line):$($_.Column): $($_.RuleName): $($_.Message)" }
             } else {
                 $text = [IO.File]::ReadAllText((Resolve-Path $file).Path)

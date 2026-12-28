@@ -86,7 +86,7 @@ fn tree() {
 }
 
 /// Each control has a name, no name or value is an icon's glyph, and the pill is there once.
-/// Out of reach of RSC: egui's scroll bars, and egui_plot's axes, whose identifiers it has not;
+/// Out of reach of zetaSerial: egui's scroll bars, and egui_plot's axes, whose identifiers it has not;
 /// the focus ring shows on them.
 #[test]
 fn every_control_has_a_name() {

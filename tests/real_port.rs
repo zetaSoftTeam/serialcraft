@@ -1,28 +1,28 @@
 //! The thread of a port on a real device, when one is named: run by hand,
 //!
-//!     RSC_PORT=COM23 cargo test --test real_port -- --ignored --nocapture
+//!     ZETASERIAL_PORT=COM23 cargo test --test real_port -- --ignored --nocapture
 //!
-//! It opens the port (RSC_BAUD, 115200 by default), shows what comes for RSC_SECONDS (3 by
+//! It opens the port (ZETASERIAL_BAUD, 115200 by default), shows what comes for ZETASERIAL_SECONDS (3 by
 //! default), sends nothing, and closes it.
 
 use std::time::{Duration, Instant};
 
-use rsc::console::{Console, Line};
-use rsc::link::{Command, Event, Link};
-use rsc::plot::Plot;
-use rsc::ports::{self, PortInfo};
-use rsc::settings::LinkSettings;
+use zetaserial::console::{Console, Line};
+use zetaserial::link::{Command, Event, Link};
+use zetaserial::plot::Plot;
+use zetaserial::ports::{self, PortInfo};
+use zetaserial::settings::LinkSettings;
 
 #[test]
-#[ignore = "needs a device: RSC_PORT=<port>"]
+#[ignore = "needs a device: ZETASERIAL_PORT=<port>"]
 fn a_real_port_opens_and_what_it_sends_comes_through() {
-    let Some(port) = std::env::var("RSC_PORT").ok() else {
-        eprintln!("RSC_PORT not set: nothing to do");
+    let Some(port) = std::env::var("ZETASERIAL_PORT").ok() else {
+        eprintln!("ZETASERIAL_PORT not set: nothing to do");
         return;
     };
     let number = |name: &str, default: u64| std::env::var(name).ok().and_then(|value| value.parse().ok()).unwrap_or(default);
-    let link_settings = LinkSettings { baud_rate: number("RSC_BAUD", 115_200) as u32, ..LinkSettings::default() };
-    let seconds = Duration::from_secs(number("RSC_SECONDS", 3));
+    let link_settings = LinkSettings { baud_rate: number("ZETASERIAL_BAUD", 115_200) as u32, ..LinkSettings::default() };
+    let seconds = Duration::from_secs(number("ZETASERIAL_SECONDS", 3));
 
     eprintln!("ports: {:?}", ports::available().iter().map(PortInfo::label).collect::<Vec<_>>());
     let link = Link::system(|| {});

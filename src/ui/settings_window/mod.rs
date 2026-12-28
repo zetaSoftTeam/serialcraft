@@ -125,15 +125,15 @@ impl Section {
                 "The library: named profiles, each with all its values, to give to a device or a tab."
             ),
             Section::Devices => t!(
-                "Un appareil USB que vous nommez : RSC le reconnaît sur n'importe quel port et lui donne son profil.",
-                "A USB device you name: RSC recognises it on any port and gives it its profile."
+                "Un appareil USB que vous nommez : zetaSerial le reconnaît sur n'importe quel port et lui donne son profil.",
+                "A USB device you name: zetaSerial recognises it on any port and gives it its profile."
             ),
             Section::Look => {
                 t!("Commune à tous les profils : le thème et la langue de la fenêtre.", "Common to every profile: the window's theme and language.")
             }
             Section::About => t!(
-                "RSC, sa version, qui le fait, sa licence, et celles des composants dont il est fait.",
-                "RSC, its version, who makes it, its licence, and those of the components it is made of."
+                "zetaSerial, sa version, qui le fait, sa licence, et celles des composants dont il est fait.",
+                "zetaSerial, its version, who makes it, its licence, and those of the components it is made of."
             ),
         }
     }
@@ -285,11 +285,17 @@ pub fn show(
         });
         let inside = footer.shrink2(egui::vec2(18.0, 10.0));
         ui.scope_builder(egui::UiBuilder::new().max_rect(inside).layout(Layout::left_to_right(Align::Center)), |ui| {
-            ui.label(RichText::new(format!("RSC {}", env!("CARGO_PKG_VERSION"))).weak());
+            ui.label(RichText::new(format!("zetaSerial {}", env!("CARGO_PKG_VERSION"))).weak());
             if let Some(path) = path {
                 let shown = path.display().to_string();
-                ui.add(egui::Label::new(RichText::new(tr!("· gardés dans {shown}", "· saved in {shown}")).weak()).truncate())
-                    .on_hover_text(tr!("Le fichier des réglages, écrit à chaque changement :\n{shown}", "The settings file, written at each change:\n{shown}"));
+                // Cut with an ellipsis before "Close", never under it.
+                let room = ui.available_width() - SHORT - ui.spacing().item_spacing.x;
+                ui.scope(|ui| {
+                    ui.set_max_width(room);
+                    ui.add(egui::Label::new(RichText::new(tr!("· gardés dans {shown}", "· saved in {shown}")).weak()).truncate())
+                })
+                .inner
+                .on_hover_text(tr!("Le fichier des réglages, écrit à chaque changement :\n{shown}", "The settings file, written at each change:\n{shown}"));
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if theme::primary_button(ui, t!("Fermer", "Close"), SHORT, true).clicked() {

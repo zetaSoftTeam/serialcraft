@@ -303,3 +303,15 @@ fn a_choice_moves_nothing() {
         assert_eq!(texts_in(&harness, sections), still, "{} chosen", section.title());
     }
 }
+
+#[test]
+fn the_path_of_the_settings_ends_before_the_close_button() {
+    let fake = FakePorts::default();
+    // Longer than the footer has room for.
+    let mut harness = harness(&fake, Settings::default(), &format!("footer-{}", "long-".repeat(20)));
+    harness.state_mut().window = Some(settings_window::Window::at(Section::Look, None));
+    harness.run();
+    let path = harness.get_by_label_contains("gardés dans").rect();
+    let close = harness.get_by_role_and_label(Role::Button, "Fermer").rect();
+    assert!(path.right() <= close.left(), "the path goes to {}, the button starts at {}", path.right(), close.left());
+}

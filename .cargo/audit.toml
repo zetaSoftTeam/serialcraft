@@ -1,5 +1,5 @@
 [advisories]
-# zbus 5 (Linux only): a local program can cut RSC off from D-Bus. Fixed in zbus 6.9.0, which
+# zbus 5 (Linux only): a local program can cut zetaSerial off from D-Bus. Fixed in zbus 6.9.0, which
 # accesskit_unix (through eframe) does not accept yet.
 # Remove once Cargo.lock holds no zbus older than 6.9.0.
 ignore = ["RUSTSEC-2026-0724"]

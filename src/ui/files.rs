@@ -50,7 +50,7 @@ pub(super) fn file_stem(name: &str) -> String {
     let last = if name.starts_with(['/', '\\']) { name.rsplit(['/', '\\']).next().unwrap_or(name) } else { name };
     let stem: String = last.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
     let stem = stem.trim_matches('-');
-    if stem.is_empty() { "rsc".to_owned() } else { stem.to_owned() }
+    if stem.is_empty() { "zetaserial".to_owned() } else { stem.to_owned() }
 }
 
 impl App {
@@ -91,7 +91,7 @@ impl App {
     }
 
     pub(super) fn save_console(&mut self, i: usize, now: Time) {
-        let name = format!("rsc-{}-{}.log", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"));
+        let name = format!("zetaserial-{}-{}.log", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"));
         let Some(path) = save_dialog(t!("Enregistrer la console", "Save the console"), &name, Saved::Journal) else {
             return;
         };
@@ -105,7 +105,7 @@ impl App {
 
     /// A journal in the journals' folder, or in a file asked for when there is none.
     pub(super) fn start_journal(&mut self, i: usize, now: Time) {
-        let name = format!("rsc-{}-{}.log", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"));
+        let name = format!("zetaserial-{}-{}.log", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"));
         let path = match self.settings.profile_of(i).journal_folder() {
             Some(folder) => folder.join(name),
             None => match save_dialog(t!("Journal", "Log"), &name, Saved::Journal) {
@@ -135,7 +135,7 @@ impl App {
     }
 
     pub(super) fn export_curves(&mut self, i: usize, now: Time) {
-        let name = format!("rsc-{}-{}-{}.csv", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"), t!("courbes", "readings"));
+        let name = format!("zetaserial-{}-{}-{}.csv", file_stem(&tab_name(&self.settings.tabs[i])), now.format("%Y%m%d-%H%M%S"), t!("courbes", "readings"));
         let Some(path) = save_dialog(t!("Exporter les courbes", "Export the readings"), &name, Saved::Curves) else {
             return;
         };

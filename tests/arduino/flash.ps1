@@ -1,14 +1,14 @@
-# Flashes RSC's test program onto a board, an Arduino Leonardo unless another is named. Windows.
+# Flashes zetaSerial's test program onto a board, an Arduino Leonardo unless another is named. Windows.
 #
 #   tests\arduino\flash.ps1 -Port COM10 -Keep <file.hex>         reads the program a Leonardo holds into a file
-#   tests\arduino\flash.ps1 -Port COM10                          compiles and flashes rsc_test
+#   tests\arduino\flash.ps1 -Port COM10                          compiles and flashes zetaserial_test
 #   tests\arduino\flash.ps1 -Port COM10 -Board esp32             the same on an ESP32 (esp32s3, esp32c3...)
 #   tests\arduino\flash.ps1 -Port COM10 -Board nucleo_f401re     the same on a Nucleo, by the name printed on it
 #
 # Flashing erases the program the board holds. The port must carry a USB vendor of the board named:
 # 2341 for the Leonardo, a USB bridge's or Espressif's for an ESP32, the ST-Link's for a Nucleo; any
 # other is refused. The tools are arduino-cli's, in their folder of their own,
-# %LOCALAPPDATA%\rsc-arduino: its program, the core of each board (flash.sh names their versions), its
+# %LOCALAPPDATA%\zetaserial-arduino: its program, the core of each board (flash.sh names their versions), its
 # data, its downloads. This script installs none of them. The program is copied and compiled in a local temporary folder: Windows' tools
 # take badly a path under \\wsl.localhost. ASCII only: Windows PowerShell 5 reads this file in the
 # system's code page.
@@ -17,7 +17,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Port,
     [string]$Board = "leonardo",
     [string]$Keep,
-    [string]$Tools = (Join-Path $env:LOCALAPPDATA "rsc-arduino")
+    [string]$Tools = (Join-Path $env:LOCALAPPDATA "zetaserial-arduino")
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,7 +44,7 @@ if ($Board -like "nucleo_*") {
     if ($null -eq $line) { throw "${part}: no such Nucleo in $core." }
     $fqbn = "${core}:$($line.Matches[0].Groups[1].Value):pnum=$part,upload_method=OpenOCDSTLink"
 }
-$work = Join-Path ([IO.Path]::GetTempPath()) "rsc-test"
+$work = Join-Path ([IO.Path]::GetTempPath()) "zetaserial-test"
 
 # The USB identity of the device on a port, as "2341:8036", or nothing.
 function Get-UsbId([string]$name) {
@@ -95,10 +95,10 @@ if ($Keep) {
     return
 }
 
-$sketch = Join-Path $work "rsc_test"
+$sketch = Join-Path $work "zetaserial_test"
 $build = Join-Path $work "build"
 New-Item -ItemType Directory -Force $sketch | Out-Null
-Copy-Item (Join-Path $PSScriptRoot "rsc_test\*") $sketch -Force
+Copy-Item (Join-Path $PSScriptRoot "zetaserial_test\*") $sketch -Force
 Run $cli @("--config-file", $config, "compile", "--fqbn", $fqbn, "--build-path", $build, $sketch)
 Run $cli @("--config-file", $config, "upload", "-p", $Port, "--fqbn", $fqbn, "--input-dir", $build, $sketch)
-Write-Host "rsc_test flashed on $Port ($Board)"
+Write-Host "zetaserial_test flashed on $Port ($Board)"

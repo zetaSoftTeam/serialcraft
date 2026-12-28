@@ -74,7 +74,7 @@ fn every_script_can_be_run_by_its_owner() {
 
 /// The scripts of `scripts/` take the tool's folder one level up: `build/` is beside `scripts/`, not
 /// in it. A shell script takes the parent of its own folder; a PowerShell script joins `..` to its
-/// own. Read, not run: PowerShell is not on every machine, and a measure starts RSC.
+/// own. Read, not run: PowerShell is not on every machine, and a measure starts zetaSerial.
 #[test]
 fn scripts_in_scripts_reach_the_build_through_the_parent() {
     const JOINED: &str = "Join-Path $PSScriptRoot \"";
@@ -151,7 +151,7 @@ fn every_shell_script_parses() {
     assert!(broken.is_empty(), "scripts their shell cannot read:\n{}", broken.join("\n"));
 
     // A script spoilt on purpose is found: the check does not pass for nothing.
-    let folder = std::env::temp_dir().join("rsc-tests").join("scripts");
+    let folder = std::env::temp_dir().join("zetaserial-tests").join("scripts");
     fs::create_dir_all(&folder).expect("a temporary folder");
     let spoilt = folder.join("spoilt.sh");
     fs::write(&spoilt, "#!/usr/bin/env bash\nif true; then\n    echo never closed\n").expect("the spoilt script");
@@ -191,4 +191,61 @@ fn no_powershell_variable_is_cut_by_a_colon() {
     }
     assert_eq!(read, 5, "the PowerShell scripts read");
     assert_eq!(cut_by_a_colon(r#""No $Exe: run" "${Exe}: run" $env:APPDATA $Scope::Children"#), ["$Exe:"]);
+}
+
+/// `install.sh` run in a home of its own, on an archive laid out as a release's, and what is then in
+/// that home, sorted.
+fn installed_in(home: &Path, archive: &Path) -> Vec<String> {
+    let run = Command::new("sh").arg(archive.join("install.sh")).env("HOME", home).output().expect("sh");
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    let mut found = Vec::new();
+    let mut folders = vec![home.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).expect("a folder of the home") {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                found.push(path.strip_prefix(home).expect("in the home").display().to_string());
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+#[test]
+fn installing_takes_the_former_name_away_and_no_other_program() {
+    let work = std::env::temp_dir().join("zetaserial-tests").join("install");
+    if work.exists() {
+        fs::remove_dir_all(&work).expect("the last run's folder");
+    }
+    let (archive, home) = (work.join("archive"), work.join("home"));
+    let write = |path: PathBuf, text: &str| {
+        fs::create_dir_all(path.parent().expect("a folder")).expect("its folder");
+        fs::write(path, text).expect("a file");
+    };
+    for name in ["linux/install.sh", "zetaserial.desktop"] {
+        let from = root().join("assets").join(name);
+        write(archive.join(from.file_name().expect("a name")), &fs::read_to_string(&from).expect("the file"));
+    }
+    write(archive.join("zetaserial"), "the program");
+    for size in [16, 24, 32, 48, 64, 128, 256] {
+        write(archive.join(format!("icons/zetaserial-{size}.png")), "an icon");
+    }
+    let icon = ".local/share/icons/hicolor/48x48/apps/rsc.png";
+    let settings = ".local/share/rsc/settings.json";
+    // Another program called rsc, without the entry RSC wrote: it stays.
+    write(home.join(".local/bin/rsc"), "another program");
+    assert!(installed_in(&home, &archive).contains(&".local/bin/rsc".to_owned()), "another program is not taken away");
+    // RSC 0.2.1 as its install.sh left it: the program, its entry, its icon go; its settings stay.
+    write(home.join(".local/share/applications/rsc.desktop"), &format!("[Desktop Entry]\nExec={}/.local/bin/rsc\n", home.display()));
+    write(home.join(icon), "its icon");
+    write(home.join(settings), "{}");
+    let found = installed_in(&home, &archive);
+    let former: Vec<&String> = found.iter().filter(|path| path.contains("rsc")).collect();
+    assert_eq!(former, [settings]);
+    for path in [".local/bin/zetaserial", ".local/share/applications/zetaserial.desktop", ".local/share/icons/hicolor/48x48/apps/zetaserial.png"] {
+        assert!(found.iter().any(|name| name == path), "{path} among {found:?}");
+    }
 }

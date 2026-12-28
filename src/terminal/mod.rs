@@ -1,5 +1,5 @@
 //! The terminal mode: the screen a device draws with escape sequences, as a terminal shows it, and
-//! the bytes the keys typed become for the device. The screen is vt100's; RSC adds what it leaves
+//! the bytes the keys typed become for the device. The screen is vt100's; zetaSerial adds what it leaves
 //! out: the answers to the device's questions (where the cursor is, how big the screen is), and the
 //! character set of lines and corners that menus pick with ESC ( 0.
 

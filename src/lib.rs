@@ -1,5 +1,5 @@
-//! RSC (Rust Serial Console): a desktop serial terminal. Pick a port, set the link, read what the
-//! device sends as text or as bytes, send it lines or files, copy, save or journal the console, keep
+//! zetaSerial: a desktop serial terminal. Pick a port, set the link, read what the device sends as
+//! text or as bytes, send it lines or files, copy, save or journal the console, keep
 //! a library of profiles and name USB devices, found on any port with their profile, and hold several
 //! ports at once.
 //!
@@ -15,6 +15,7 @@ pub mod i18n;
 pub mod console;
 pub mod desktop;
 pub mod display;
+pub mod former_name;
 pub mod journal;
 pub mod licences;
 pub mod link;

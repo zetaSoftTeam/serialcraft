@@ -34,8 +34,8 @@ fn figures(values: &[f64]) -> String {
 ///
 ///     cargo test --release --lib measure_frames -- --ignored --nocapture --test-threads=1
 ///
-/// 120 frames a run, a warm-up run, then RSC_RUNS (15 by default); the raw values go to
-/// frames.csv in RSC_MEASURES (build/measures by default). Nothing is asserted of the times.
+/// 120 frames a run, a warm-up run, then ZETASERIAL_RUNS (15 by default); the raw values go to
+/// frames.csv in ZETASERIAL_MEASURES (build/measures by default). Nothing is asserted of the times.
 /// Runs of 120 frames, nothing coming ("idle") or a piece of `more` a frame ("921600"), given to
 /// the window by `feed`; a warm-up run, then `runs`. Their times go to `csv`, under `label`.
 fn timed_frames(harness: &mut Harness<'static, App>, label: &str, runs: usize, more: &[u8], feed: fn(&mut App, &[u8]), csv: &mut String) {
@@ -71,7 +71,7 @@ fn timed_frames(harness: &mut Harness<'static, App>, label: &str, runs: usize, m
 #[test]
 #[ignore = "a measure: run by hand in an optimized build"]
 fn measure_frames() {
-    let runs: usize = std::env::var("RSC_RUNS").ok().and_then(|runs| runs.parse().ok()).unwrap_or(15);
+    let runs: usize = std::env::var("ZETASERIAL_RUNS").ok().and_then(|runs| runs.parse().ok()).unwrap_or(15);
     let line = |n: usize| {
         let ms = 14_964 + n * 7;
         match n % 4 {
@@ -81,7 +81,8 @@ fn measure_frames() {
             _ => format!("\x1b[0;33mW ({ms}) upload: Queue is full\x1b[0m\r\n"),
         }
     };
-    let folder = std::env::var_os("RSC_MEASURES").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("measures"), PathBuf::from);
+    let folder =
+        std::env::var_os("ZETASERIAL_MEASURES").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("measures"), PathBuf::from);
     fs::create_dir_all(&folder).unwrap();
     let mut csv = String::from("lines;case;run;warmup;frames;ms_per_frame\n");
     for lines in [10_000, 100_000, 1_000_000] {
@@ -150,12 +151,12 @@ fn capture_settings(theme: settings::Theme) -> Settings {
     settings
 }
 
-/// The window drawn, light and dark, into build/captures when RSC_CAPTURES is set: a check by
+/// The window drawn, light and dark, into build/captures when ZETASERIAL_CAPTURES is set: a check by
 /// eye, not a test. Each section of the settings on the general profile, and those of the
 /// profile on the board's too.
 #[test]
 fn captures() {
-    if std::env::var_os("RSC_CAPTURES").is_none() {
+    if std::env::var_os("ZETASERIAL_CAPTURES").is_none() {
         return;
     }
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("captures");
@@ -190,13 +191,13 @@ fn captures() {
         fake.device_sends(b"\x1b[0;31mE (22410) i2c: timeout on 0x44\x1b[0m\r\n");
         until(&mut harness, "answer", |app| console_text(app, 0).contains("0x44"));
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}.png"))).unwrap();
         for (n, section) in Section::ALL.into_iter().enumerate() {
             let profiles: &[(Option<&str>, &str)] = if n < 6 { &[(None, "general"), (Some("ESP32 921600"), "profile")] } else { &[(None, "general")] };
             for &(profile, which) in profiles {
                 harness.state_mut().window = Some(settings_window::Window::at(section, profile));
                 harness.run();
-                harness.render().unwrap().save(folder.join(format!("rsc-{name}-settings-{}-{which}.png", n + 1))).unwrap();
+                harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-settings-{}-{which}.png", n + 1))).unwrap();
             }
         }
     }
@@ -222,7 +223,7 @@ fn captures() {
             until(&mut harness, "measure", |app| app.sessions[0].plot.curves().first().is_some_and(|curve| curve.points().len() == n + 1));
         }
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}-plot.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-plot.png"))).unwrap();
         // Two charts, hum below on its own scale, along the numbers of the measures, all of them.
         harness.state_mut().settings.edit_tab_profile(0, |profile| {
             profile.plot_below = vec!["hum".into()];
@@ -230,7 +231,7 @@ fn captures() {
         });
         harness.state_mut().sessions[0].plot_view.span = plot_view::Span::All;
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}-plot-two-charts.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-plot-two-charts.png"))).unwrap();
     }
     // The terminal mode, on what real programs wrote (tests/terminal/record.sh, at 80 by 24).
     for (theme, name) in [(settings::Theme::Light, "light"), (settings::Theme::Dark, "dark")] {
@@ -252,16 +253,16 @@ fn captures() {
             fake.device_sends(&fs::read(recorded).unwrap());
             until(&mut harness, "drawn", |app| !screen(app).trim().is_empty());
             harness.run();
-            harness.render().unwrap().save(folder.join(format!("rsc-{name}-terminal-{program}.png"))).unwrap();
+            harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-terminal-{program}.png"))).unwrap();
         }
     }
 }
 
-/// The pill's menus drawn, light and dark, into build/captures when RSC_CAPTURES is set: on the
+/// The pill's menus drawn, light and dark, into build/captures when ZETASERIAL_CAPTURES is set: on the
 /// board, then on a bare USB port.
 #[test]
 fn captures_of_the_pill() {
-    if std::env::var_os("RSC_CAPTURES").is_none() {
+    if std::env::var_os("ZETASERIAL_CAPTURES").is_none() {
         return;
     }
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("captures");
@@ -288,7 +289,7 @@ fn captures_of_the_pill() {
         for (pill, which) in [("Profil ESP32 921600", "device-profile"), ("Profil général", "port")] {
             harness.get_by_label(pill).click();
             harness.run();
-            harness.render().unwrap().save(folder.join(format!("rsc-{name}-pill-{which}.png"))).unwrap();
+            harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-pill-{which}.png"))).unwrap();
             harness.key_press(Key::Escape);
             harness.run();
             harness.state_mut().settings.active = bare;
@@ -297,12 +298,12 @@ fn captures_of_the_pill() {
     }
 }
 
-/// The "About" section drawn, light and dark, into build/captures when RSC_CAPTURES is set: the
+/// The "About" section drawn, light and dark, into build/captures when ZETASERIAL_CAPTURES is set: the
 /// list, a newer version found by "Check for updates" (GitHub played), then serialport's licence
 /// shown.
 #[test]
 fn captures_of_about() {
-    if std::env::var_os("RSC_CAPTURES").is_none() {
+    if std::env::var_os("ZETASERIAL_CAPTURES").is_none() {
         return;
     }
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("captures");
@@ -319,11 +320,11 @@ fn captures_of_about() {
         });
         harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}-about.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-about.png"))).unwrap();
         harness.get_by_label("Vérifier les mises à jour").click();
         until(&mut harness, "the newer version", |app| app.updates.found());
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}-about-update.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-about-update.png"))).unwrap();
         if let Some(window) = &mut harness.state_mut().window {
             window.about_search = "serialport".into();
         }
@@ -335,16 +336,16 @@ fn captures_of_about() {
         harness.run();
         harness.get_by_label(&row).click();
         harness.run();
-        harness.render().unwrap().save(folder.join(format!("rsc-{name}-about-licence.png"))).unwrap();
+        harness.render().unwrap().save(folder.join(format!("zetaserial-{name}-about-licence.png"))).unwrap();
     }
 }
 
-/// The README's screenshots, in English, into docs/screenshots when RSC_SCREENSHOTS is set: the
+/// The README's screenshots, in English, into docs/screenshots when ZETASERIAL_SCREENSHOTS is set: the
 /// console dark and light, the curves in two charts, the terminal mode, the profile pill's menu.
 /// Drawn at 2 pixels a point, for screens that have as many.
 #[test]
 fn readme_screenshots() {
-    if std::env::var_os("RSC_SCREENSHOTS").is_none() {
+    if std::env::var_os("ZETASERIAL_SCREENSHOTS").is_none() {
         return;
     }
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs").join("screenshots");

@@ -6,7 +6,7 @@ use super::*;
 /// What a pair of colours must reach.
 #[derive(Clone, Copy)]
 enum Need {
-    /// Text: 4.5:1 (1.4.3, AA). RSC writes at 12 to 16 px, under the 24 px (or 18.7 px bold) of
+    /// Text: 4.5:1 (1.4.3, AA). zetaSerial writes at 12 to 16 px, under the 24 px (or 18.7 px bold) of
     /// large text.
     Text,
     /// A component's edge or state, a focus mark, a graphic that carries information: 3:1
@@ -55,13 +55,13 @@ fn hex(color: Color32) -> String {
 }
 
 /// Every pair of colours the window draws, read in theme.rs, widgets.rs and the views, and in
-/// egui's own drawing where RSC leaves it to egui.
+/// egui's own drawing where zetaSerial leaves it to egui.
 fn pairs() -> Vec<Pair> {
     use Need::{Graphic, Info, Text};
     const TONES: [(Tone, &str); 4] = [(Tone::Neutral, "neutral"), (Tone::Busy, "busy"), (Tone::Good, "good"), (Tone::Bad, "error")];
     const ANSI: [&str; 8] = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];
     let mut pairs = Vec::new();
-    // egui's colours as the theme sets them, where RSC leaves the drawing to egui.
+    // egui's colours as the theme sets them, where zetaSerial leaves the drawing to egui.
     let ctx = egui::Context::default();
     theme::install(&ctx);
     for dark in [false, true] {
@@ -103,13 +103,13 @@ fn pairs() -> Vec<Pair> {
         add("fill of a field against the card · information: its edge sets it apart", p.field, p.card, Info);
         add("hover outline (accent) against the card", p.accent, p.card, Graphic);
         add("hover outline (accent) against a field", p.accent, p.field, Graphic);
-        add("RSC's focus outline (accent, 2 px) against the card", p.accent, p.card, Graphic);
-        add("RSC's focus outline against the page (settings: sections)", p.accent, p.page, Graphic);
-        add("RSC's focus outline against a field", p.accent, p.field, Graphic);
-        add("RSC's focus outline against the console, the terminal, the plot", p.accent, theme::CONSOLE, Graphic);
-        // Information: RSC's own focus ring is drawn outside, against the card.
-        add("primary button pressed: egui's outline against its fill · information: RSC's focus outline is outside", p.accent, primary_press, Info);
-        add("secondary button pressed: egui's outline against its fill · information: RSC's focus outline is outside", p.accent, secondary_press, Info);
+        add("zetaSerial's focus outline (accent, 2 px) against the card", p.accent, p.card, Graphic);
+        add("zetaSerial's focus outline against the page (settings: sections)", p.accent, p.page, Graphic);
+        add("zetaSerial's focus outline against a field", p.accent, p.field, Graphic);
+        add("zetaSerial's focus outline against the console, the terminal, the plot", p.accent, theme::CONSOLE, Graphic);
+        // Information: zetaSerial's own focus ring is drawn outside, against the card.
+        add("primary button pressed: egui's outline against its fill · information: zetaSerial's focus outline is outside", p.accent, primary_press, Info);
+        add("secondary button pressed: egui's outline against its fill · information: zetaSerial's focus outline is outside", p.accent, secondary_press, Info);
         add("icon button without a frame (×, +): greyed icon on the card", p.muted, p.card, Graphic);
         add("greyed information icon on the card", p.muted, p.card, Graphic);
         add("icon button: icon on its fill", p.on_secondary, secondary, Graphic);
@@ -149,7 +149,7 @@ fn pairs() -> Vec<Pair> {
     add("console: text received", theme::CONSOLE_TEXT, theme::CONSOLE, Text);
     add("console: time of a line, prompt of an empty screen", theme::CONSOLE_TIME, theme::CONSOLE, Text);
     add("console: line sent", theme::CONSOLE_SENT, theme::CONSOLE, Text);
-    add("console: message from RSC", theme::CONSOLE_NOTICE, theme::CONSOLE, Text);
+    add("console: message from zetaSerial", theme::CONSOLE_NOTICE, theme::CONSOLE, Text);
     add("console: text on the selection", theme::CONSOLE_TEXT, theme::CONSOLE_SELECTION, Text);
     // Information : the text selected stays readable, the line above.
     add("console: fill of the selection against the console · information: the selected text stays readable", theme::CONSOLE_SELECTION, theme::CONSOLE, Info);

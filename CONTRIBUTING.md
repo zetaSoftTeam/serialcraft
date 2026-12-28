@@ -1,6 +1,6 @@
-# Contributing to RSC
+# Contributing to zetaSerial
 
-The rules of RSC's code, for anyone who changes it. How RSC is built, tested and released is in [docs/development.md](docs/development.md).
+The rules of zetaSerial's code, for anyone who changes it. How zetaSerial is built, tested and released is in [docs/development.md](docs/development.md).
 
 ## Before a commit
 
@@ -43,7 +43,7 @@ Proposed first, with its reason; the commit says so.
 
 A defect known and not fixed is held by a test that asserts what the code does today and says so in its name; its fix changes that test, in a commit that says it. One that no test can hold is listed here:
 
-- Under WSL without `libxkbcommon-x11`, RSC sometimes closes at its start: WSL's Wayland server crashes on the borders RSC draws (microsoft/wslg#1386).
+- Under WSL without `libxkbcommon-x11`, zetaSerial sometimes closes at its start: WSL's Wayland server crashes on the borders zetaSerial draws (microsoft/wslg#1386).
 
 ## Text
 

@@ -1,4 +1,4 @@
-//! RSC, the executable: the window of `rsc::ui`.
+//! zetaSerial, the executable: the window of `zetaserial::ui`.
 
 // No console behind the window on Windows.
 #![windows_subsystem = "windows"]
@@ -6,9 +6,13 @@
 #![forbid(unsafe_code)]
 
 use eframe::egui;
-use rsc::ui;
+use zetaserial::{former_name, ui};
 
 fn main() -> eframe::Result {
+    // Before the window: eframe reads its place as it opens.
+    if let Err(error) = former_name::bring(ui::APP_ID) {
+        eprintln!("the settings kept under the name RSC are read where they are: {error}");
+    }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(ui::TITLE)
@@ -17,7 +21,7 @@ fn main() -> eframe::Result {
             .with_inner_size([1100.0, 720.0])
             .with_min_inner_size(ui::MIN_SIZE),
         #[cfg(target_os = "linux")]
-        event_loop_builder: rsc::display::through_x11().then(|| -> eframe::EventLoopBuilderHook {
+        event_loop_builder: zetaserial::display::through_x11().then(|| -> eframe::EventLoopBuilderHook {
             Box::new(|builder| {
                 winit::platform::x11::EventLoopBuilderExtX11::with_x11(builder);
             })

@@ -1,6 +1,6 @@
-//! RSC's record of licences, made from cargo's own list of what each system's program carries:
+//! zetaSerial's record of licences, made from cargo's own list of what each system's program carries:
 //!
-//!   RSC_LICENCES=write cargo test --test licences write_the_record
+//!   ZETASERIAL_LICENCES=write cargo test --test licences write_the_record
 //!
 //! writes assets/licences, under WSL, where cargo's cache holds the packages of the four systems.
 //! With the rest of the suite, a check that the record the program carries is that of this
@@ -12,8 +12,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use rsc::licences::{self, Component, Notices, Text};
 use serde_json::Value;
+use zetaserial::licences::{self, Component, Notices, Text};
 
 /// Each system: its target, and its name in the record.
 const TARGETS: [(&str, &str); 4] = [
@@ -148,7 +148,7 @@ fn found(package: &Value) -> Result<Found, String> {
     Ok(Found { source: format!("https://crates.io/crates/{name}/{version}"), name, version, licence, repository, texts })
 }
 
-/// What cargo says, run on RSC for a target.
+/// What cargo says, run on zetaSerial for a target.
 fn cargo(target: &str, command: &[&str]) -> Result<String, String> {
     let output = Command::new(option_env!("CARGO").unwrap_or("cargo"))
         .args(command)
@@ -166,10 +166,10 @@ fn cargo(target: &str, command: &[&str]) -> Result<String, String> {
 /// The packages a target's program is built with, by name and version: `cargo tree` along the
 /// dependencies of the program only, not those that build it or test it, nor the macros of the
 /// compiler and what they need. Not `cargo metadata`, which counts what a feature asked by a test's
-/// dependency brings: wgpu and 40 other packages, through egui_kittest, that rsc.exe does not hold.
+/// dependency brings: wgpu and 40 other packages, through egui_kittest, that zetaserial.exe does not hold.
 fn carried(target: &str) -> Result<BTreeSet<(String, String)>, String> {
     let tree = cargo(target, &["tree", "--target", target, "--edges", "normal,no-proc-macro", "--prefix", "none", "--format", "{p}"])?;
-    // "egui v0.36.2", "num-traits v0.2.19 (*)" for one already shown, RSC itself first.
+    // "egui v0.36.2", "num-traits v0.2.19 (*)" for one already shown, zetaSerial itself first.
     Ok(tree
         .lines()
         .skip(1)
@@ -180,7 +180,7 @@ fn carried(target: &str) -> Result<BTreeSet<(String, String)>, String> {
         .collect())
 }
 
-/// What the program carries for a target: the packages RSC is built with there, each with what
+/// What the program carries for a target: the packages zetaSerial is built with there, each with what
 /// cargo knows of it, then the icons' font and Rust's standard library.
 fn made_for(target: &str) -> Result<Vec<Found>, String> {
     let names = carried(target)?;
@@ -295,7 +295,11 @@ fn the_record_carried_is_that_of_this_systems_dependencies() {
     let (target, system) = this_system();
     let made = made_for(target).unwrap_or_else(|error| panic!("{error}"));
     let problems = differences(licences::bundled(), system, &made);
-    assert!(problems.is_empty(), "{}\nMake the record again, under WSL: RSC_LICENCES=write cargo test --test licences write_the_record", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "{}\nMake the record again, under WSL: ZETASERIAL_LICENCES=write cargo test --test licences write_the_record",
+        problems.join("\n")
+    );
     let file = read_text(&root().join("assets").join("licences").join("THIRD-PARTY-LICENSES.txt")).unwrap_or_else(|error| panic!("{error}"));
     assert!(file == licences::bundled().text().trim_matches('\n'), "THIRD-PARTY-LICENSES.txt is not the record's text: make the record again");
 }
@@ -326,10 +330,10 @@ fn a_record_spoilt_on_purpose_is_found_out() {
     assert_eq!(differences(&changed, system, &made), [format!("serialport {version}: not as in the record")]);
 }
 
-/// Writes the record, when asked: RSC_LICENCES=write.
+/// Writes the record, when asked: ZETASERIAL_LICENCES=write.
 #[test]
 fn write_the_record() {
-    if std::env::var("RSC_LICENCES").as_deref() != Ok("write") {
+    if std::env::var("ZETASERIAL_LICENCES").as_deref() != Ok("write") {
         return;
     }
     let per_system: Vec<(&str, Vec<Found>)> =

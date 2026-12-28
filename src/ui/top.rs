@@ -84,7 +84,7 @@ fn state_line(ui: &mut egui::Ui, (tone, color): (Tone, egui::Color32), pieces: &
 /// accent, a link to the release's page. Its name holds the version it shows (WCAG 2.5.3), and no
 /// glyph of the arrow.
 fn update_sign(ui: &mut egui::Ui, palette: &Palette, latest: &str) -> egui::Response {
-    let name = tr!("RSC {latest} est disponible : ouvrir la page de la version", "RSC {latest} is available: open the release's page");
+    let name = tr!("zetaSerial {latest} est disponible : ouvrir la page de la version", "zetaSerial {latest} is available: open the release's page");
     let sign = ui.add(
         egui::Button::new((RichText::new(latest).color(palette.on_primary).strong(), icons::ARROW_UP.text(14.0).color(palette.on_primary)))
             .fill(palette.accent)

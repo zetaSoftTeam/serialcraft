@@ -63,7 +63,7 @@ case "$call" in
     "git ls-files"*) cat files; exit ;;
     *" --version" | pwsh*Get-Module*) cat "says/$name"; exit ;;
     "python3 -I -c"*) exit ;;
-    pwsh*) call="pwsh $RSC_CHECK" ;;
+    pwsh*) call="pwsh $ZETASERIAL_CHECK" ;;
 esac
 echo "$call" >>calls
 [ "$name" = cargo ] && echo "$CARGO_TARGET_DIR" >>folders
@@ -94,7 +94,7 @@ struct Outcome {
 
 impl Bench {
     fn new(test: &str) -> Self {
-        let folder = std::env::temp_dir().join("rsc-tests").join(format!("verify-{test}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join("zetaserial-tests").join(format!("verify-{test}-{}", std::process::id()));
         if folder.exists() {
             fs::remove_dir_all(&folder).expect("what an earlier run left, removed");
         }
@@ -357,7 +357,7 @@ fn each_copy_of_the_repository_builds_in_a_folder_of_its_own() {
         folder.strip_prefix(home).unwrap_or_else(|| panic!("{folder} is not under {home}")).to_owned()
     };
     let first = name(&one);
-    let number = first.strip_prefix("/.cache/rsc/target-").unwrap_or_else(|| panic!("{first}"));
+    let number = first.strip_prefix("/.cache/zetaserial/target-").unwrap_or_else(|| panic!("{first}"));
     assert!(!number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()), "{first}");
     assert_eq!(name(&one), first, "the same copy keeps its folder");
     assert_ne!(name(&other), first, "another copy has another folder");

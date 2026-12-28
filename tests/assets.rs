@@ -1,5 +1,5 @@
-//! RSC's icon on each system, checked in its form: rsc.ico for Windows (build.rs puts it in rsc.exe),
-//! the PNGs and the .desktop file for Linux (build.sh --install), rsc.icns for macOS (RSC.app), the
+//! zetaSerial's icon on each system, checked in its form: zetaserial.ico for Windows (build.rs puts it in zetaserial.exe),
+//! the PNGs and the .desktop file for Linux (build.sh --install), zetaserial.icns for macOS (zetaSerial.app), the
 //! margin a macOS icon keeps around its tile, and what macOS draws from it at each size. Each check is shown to fail on a file spoilt on purpose.
 
 use std::collections::BTreeMap;
@@ -76,7 +76,7 @@ fn icns_of(images: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
 /// width of its PNG. iconutil gives each image the size its type has for Apple.
 #[cfg(target_os = "macos")]
 fn iconutil_widths(icns: &[u8], name: &str) -> BTreeMap<String, u32> {
-    let folder = std::env::temp_dir().join("rsc-tests").join("iconutil");
+    let folder = std::env::temp_dir().join("zetaserial-tests").join("iconutil");
     std::fs::create_dir_all(&folder).expect("a folder for iconutil");
     let (file, iconset) = (folder.join(format!("{name}.icns")), folder.join(format!("{name}.iconset")));
     std::fs::write(&file, icns).expect("the .icns written");
@@ -112,7 +112,7 @@ function run(args) {
 #[cfg(target_os = "macos")]
 fn drawn_by_macos(icns: &[u8], sides: &[u32]) -> Vec<eframe::egui::IconData> {
     let name = format!("icon-{}", std::process::id());
-    let folder = std::env::temp_dir().join("rsc-tests").join(&name);
+    let folder = std::env::temp_dir().join("zetaserial-tests").join(&name);
     let contents = folder.join("Icon.app").join("Contents");
     for part in ["MacOS", "Resources"] {
         std::fs::create_dir_all(contents.join(part)).expect("an application");
@@ -132,7 +132,7 @@ fn drawn_by_macos(icns: &[u8], sides: &[u32]) -> Vec<eframe::egui::IconData> {
     icons
 }
 
-/// What is wrong in a drawing of RSC's logo. Its gradient goes from orange to violet and its signal is
+/// What is wrong in a drawing of zetaSerial's logo. Its gradient goes from orange to violet and its signal is
 /// white: nowhere is there more green than red, but for a few levels of rounding. Its tile reaches its
 /// margin: an eighth of the side in, on the middle row, is the gradient, not a grey plate under a
 /// smaller logo.
@@ -188,8 +188,8 @@ fn desktop_keys(text: &str) -> Result<BTreeMap<String, String>, String> {
 
 #[test]
 fn the_windows_icon_holds_every_size() {
-    assert_eq!(ico_sizes(&asset("rsc.ico")), Ok(SIZES.to_vec()));
-    let mut spoilt = asset("rsc.ico");
+    assert_eq!(ico_sizes(&asset("zetaserial.ico")), Ok(SIZES.to_vec()));
+    let mut spoilt = asset("zetaserial.ico");
     spoilt[6] = 20;
     assert!(ico_sizes(&spoilt).is_err(), "a size that is not the image's is seen");
 }
@@ -197,17 +197,17 @@ fn the_windows_icon_holds_every_size() {
 #[test]
 fn the_linux_icons_are_pngs_of_their_size() {
     for size in SIZES {
-        assert_eq!(png_size(&asset(&format!("linux/rsc-{size}.png"))), Ok((size, size)), "rsc-{size}.png");
+        assert_eq!(png_size(&asset(&format!("linux/zetaserial-{size}.png"))), Ok((size, size)), "zetaserial-{size}.png");
     }
     assert!(png_size(b"GIF89a, not a PNG at all").is_err());
 }
 
 #[test]
 fn the_macos_icon_holds_the_sizes_of_its_types() {
-    let entries = icns_entries(&asset("rsc.icns")).expect("rsc.icns reads");
+    let entries = icns_entries(&asset("zetaserial.icns")).expect("zetaserial.icns reads");
     let expected = [("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024), ("ic12", 64), ("ic13", 256), ("ic14", 512)];
     assert_eq!(entries, expected.iter().map(|(kind, size)| ((*kind).to_owned(), *size)).collect());
-    let mut spoilt = asset("rsc.icns");
+    let mut spoilt = asset("zetaserial.icns");
     spoilt.truncate(spoilt.len() - 10);
     assert!(icns_entries(&spoilt).is_err(), "a file cut short is seen");
 }
@@ -224,14 +224,14 @@ fn apple_s_iconutil_finds_each_image_of_the_macos_icon_at_its_size() {
         ("ic14", "icon_256x256@2x.png"),
         ("ic10", "icon_512x512@2x.png"),
     ];
-    let ours = icns_entries(&asset("rsc.icns")).expect("rsc.icns reads");
-    let apple = iconutil_widths(&asset("rsc.icns"), "rsc");
+    let ours = icns_entries(&asset("zetaserial.icns")).expect("zetaserial.icns reads");
+    let apple = iconutil_widths(&asset("zetaserial.icns"), "zetaserial");
     assert_eq!(apple.len(), names.len(), "{apple:?}");
     for (kind, name) in names {
         assert_eq!(apple.get(name), ours.get(kind), "{kind}, which iconutil names {name}");
     }
     // A 64-pixel image in icp6 comes out at 48: an image at the wrong size is seen.
-    let mut images = icns_images(&asset("rsc.icns")).expect("rsc.icns reads");
+    let mut images = icns_images(&asset("zetaserial.icns")).expect("zetaserial.icns reads");
     let bigger = images["ic12"].clone();
     images.insert("icp6".into(), bigger);
     assert_eq!(iconutil_widths(&icns_of(&images), "spoilt").get("icon_48x48.png"), Some(&48), "brought down to 48");
@@ -242,7 +242,7 @@ fn apple_s_iconutil_finds_each_image_of_the_macos_icon_at_its_size() {
 #[cfg(target_os = "macos")]
 fn macos_draws_the_whole_logo_at_every_size() {
     let sides = [16, 20, 24, 32, 48, 64, 128];
-    let mut icons = drawn_by_macos(&asset("rsc.icns"), &sides);
+    let mut icons = drawn_by_macos(&asset("zetaserial.icns"), &sides);
     let faults: Vec<_> = sides.iter().zip(&icons).filter_map(|(side, icon)| logo_fault(icon).map(|fault| (side, fault))).collect();
     assert!(faults.is_empty(), "{faults:?}");
     // A grey edge, then a green pixel: each is seen.
@@ -255,25 +255,28 @@ fn macos_draws_the_whole_logo_at_every_size() {
 
 #[test]
 fn the_macos_icon_leaves_apple_s_margin_around_its_tile() {
-    for (kind, png) in icns_images(&asset("rsc.icns")).expect("rsc.icns reads") {
+    for (kind, png) in icns_images(&asset("zetaserial.icns")).expect("zetaserial.icns reads") {
         let (tile, side) = tile_width(&png).unwrap_or_else(|error| panic!("{kind}: {error}"));
         assert!(tile.abs_diff(apple_tile(side)) <= 1, "{kind}: a tile of {tile} pixels in {side}, {} on Apple's grid", apple_tile(side));
     }
-    // The window's icon under macOS, which the Dock shows while RSC runs.
-    let (tile, side) = tile_width(&asset("rsc-macos-512.png")).expect("rsc-macos-512.png reads");
+    // The window's icon under macOS, which the Dock shows while zetaSerial runs.
+    let (tile, side) = tile_width(&asset("zetaserial-macos-512.png")).expect("zetaserial-macos-512.png reads");
     assert_eq!((tile.abs_diff(apple_tile(side)) <= 1, side), (true, 512), "a tile of {tile} pixels in {side}");
     // The icon of Windows and Linux keeps its whole tile, which is refused here.
-    let (tile, side) = tile_width(&asset("linux/rsc-256.png")).expect("linux/rsc-256.png reads");
+    let (tile, side) = tile_width(&asset("linux/zetaserial-256.png")).expect("linux/zetaserial-256.png reads");
     assert_eq!((tile, side), (240, 256), "the icon of Windows and Linux fills its square");
     assert!(tile.abs_diff(apple_tile(side)) > 1, "a tile without Apple's margin is seen");
 }
 
 #[test]
 fn the_desktop_file_names_the_icon_and_the_window() {
-    let keys = desktop_keys(&String::from_utf8(asset("rsc.desktop")).unwrap()).expect("rsc.desktop reads");
-    assert_eq!((keys["Type"].as_str(), keys["Name"].as_str(), keys["Icon"].as_str()), ("Application", "RSC", "rsc"));
+    let keys = desktop_keys(&String::from_utf8(asset("zetaserial.desktop")).unwrap()).expect("zetaserial.desktop reads");
+    assert_eq!((keys["Type"].as_str(), keys["Name"].as_str(), keys["Icon"].as_str()), ("Application", "zetaSerial", "zetaserial"));
     // The window's app id (ui::APP_ID): the desktop finds its icon by it.
-    assert_eq!(keys["StartupWMClass"], rsc::ui::APP_ID);
+    assert_eq!(keys["StartupWMClass"], zetaserial::ui::APP_ID);
     assert!(keys["Categories"].ends_with(';'));
-    assert!(desktop_keys("[Desktop Entry]\nType=Application\nName=RSC\nExec=rsc\nStartupWMClass=rsc\nCategories=Development;\n").is_err(), "no Icon is seen");
+    assert!(
+        desktop_keys("[Desktop Entry]\nType=Application\nName=zetaSerial\nExec=zetaserial\nStartupWMClass=zetaserial\nCategories=Development;\n").is_err(),
+        "no Icon is seen"
+    );
 }

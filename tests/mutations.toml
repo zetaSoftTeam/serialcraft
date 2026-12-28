@@ -1,4 +1,4 @@
-# Mutations of RSC: each changes one exact text of the code, and the test it names must then fail.
+# Mutations of zetaSerial: each changes one exact text of the code, and the test it names must then fail.
 # They change the files changed most often, where a fault costs the most, and put back the faults
 # already fixed. They run by hand, before a release and after a change of these files or of their
 # tests, on a copy of the repository: for each one, `old` is replaced by `new` in `file`, `test` is
@@ -495,7 +495,7 @@ test = 'cargo test --locked --test verify a_check_that_fails_fails_the_gate'
 id = 'C6'
 file = 'scripts/verify.sh'
 old = 'pwd -P | cksum'
-new = 'echo rsc | cksum'
+new = 'echo zetaserial | cksum'
 test = 'cargo test --locked --test verify each_copy_of_the_repository'
 
 # The settings opened to name a device say that they edit the general profile
@@ -564,7 +564,7 @@ test = 'cargo test --locked --lib an_empty_console_says_what_to_do_next'
 
 # Under Linux, "System" stays dark on a light desktop
 [[mutation]]
-id = 'T1'
+id = 'Y1'
 file = 'src/ui/theme.rs'
 old = 'Some(Shade::Light) => egui::ThemePreference::Light,'
 new = 'Some(Shade::Light) => egui::ThemePreference::System,'
@@ -572,7 +572,7 @@ test = 'cargo test --locked --lib the_system_theme_is_the_desktop_s_and_follows_
 
 # The desktop's theme is read once, its changes are not followed
 [[mutation]]
-id = 'T2'
+id = 'Y2'
 file = 'src/ui/mod.rs'
 old = 'self.shade = self.desktop.try_iter().last().or(self.shade);'
 new = 'self.shade = self.shade.or_else(|| self.desktop.try_iter().last());'
@@ -580,7 +580,7 @@ test = 'cargo test --locked --lib the_system_theme_is_the_desktop_s_and_follows_
 
 # A desktop without a preference is read as dark
 [[mutation]]
-id = 'T3'
+id = 'Y3'
 file = 'src/desktop.rs'
 old = 'if scheme == 1 { Self::Dark }'
 new = 'if scheme <= 1 { Self::Dark }'
@@ -588,7 +588,7 @@ test = 'cargo test --locked --lib only_dark_asked_for_is_dark'
 
 # Under Windows, the start of an identifier made by the system is read as a serial number
 [[mutation]]
-id = 'P1'
+id = 'Z4'
 file = 'src/ports.rs'
 old = '!(windows && serial.chars().count() == 1)'
 new = '!(windows && serial.is_empty())'
@@ -601,3 +601,35 @@ file = 'src/ui/settings_window/application.rs'
 old = 'scroll.floating_allocated_width = scroll.bar_width;'
 new = 'scroll.floating_allocated_width = 0.0;'
 test = 'cargo test --locked --lib the_scroll_bar_of_a_licence_hides_no_line'
+
+# The settings kept under the former name write over the new ones at each start
+[[mutation]]
+id = 'Z1'
+file = 'src/former_name.rs'
+old = 'if to.exists() || !from.exists() {'
+new = 'if !from.exists() {'
+test = 'cargo test --locked --lib settings_already_there_are_never_written_over'
+
+# Settings that could not be copied are lost from view
+[[mutation]]
+id = 'Z2'
+file = 'src/former_name.rs'
+old = 'if !ours.exists() && kept.exists() { kept } else { ours }'
+new = 'if ours.exists() && kept.exists() { kept } else { ours }'
+test = 'cargo test --locked --lib settings_that_cannot_be_copied_are_read_where_they_are'
+
+# Installing removes any program called rsc
+[[mutation]]
+id = 'Z3'
+file = 'assets/linux/install.sh'
+old = 'if grep -qxF "Exec=$bin/rsc" "$apps/rsc.desktop" 2>/dev/null; then'
+new = 'if true; then'
+test = 'cargo test --locked --test scripts installing_takes_the_former_name_away'
+
+# The path of the settings goes under the "Close" button
+[[mutation]]
+id = 'Z5'
+file = 'src/ui/settings_window/mod.rs'
+old = 'ui.set_max_width(room);'
+new = 'ui.set_max_width(room + SHORT);'
+test = 'cargo test --locked --lib the_path_of_the_settings_ends_before_the_close_button'

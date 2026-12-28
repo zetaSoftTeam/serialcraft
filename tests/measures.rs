@@ -2,7 +2,7 @@
 //!
 //!     cargo test --release --test measures -- --ignored --nocapture --test-threads=1
 //!
-//! Each measure writes its raw values as CSV into RSC_MEASURES (build/measures by default), with
+//! Each measure writes its raw values as CSV into ZETASERIAL_MEASURES (build/measures by default), with
 //! semicolons and decimal commas, and prints the median, the quartiles, the least and the most. The
 //! first run of each series is a warm-up: kept with warmup=1, left out of the figures. Nothing here
 //! asserts a time; each measure checks first that it counts what it says.
@@ -17,9 +17,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use rsc::console::Console;
-use rsc::plot::Plot;
-use rsc::terminal::Terminal;
+use zetaserial::console::Console;
+use zetaserial::plot::Plot;
+use zetaserial::terminal::Terminal;
 
 struct Counting;
 
@@ -94,7 +94,8 @@ fn time(piece: usize) -> chrono::NaiveDateTime {
 }
 
 fn folder() -> PathBuf {
-    let folder = std::env::var_os("RSC_MEASURES").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("measures"), PathBuf::from);
+    let folder =
+        std::env::var_os("ZETASERIAL_MEASURES").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("measures"), PathBuf::from);
     fs::create_dir_all(&folder).expect("the measures' folder");
     folder
 }
@@ -223,7 +224,7 @@ fn the_memory_a_line_and_a_point_take() {
 }
 
 /// What the thread of each tab pays every second to see the ports come and go
-/// (`rsc::ports::available`, the machine's real ports).
+/// (`zetaserial::ports::available`, the machine's real ports).
 #[test]
 #[ignore = "a measure: run by hand in an optimized build"]
 fn the_ports_are_listed_in_little_time() {
@@ -233,7 +234,7 @@ fn the_ports_are_listed_in_little_time() {
     let mut found = 0;
     for _ in 0..=CALLS {
         let start = Instant::now();
-        found = rsc::ports::available().len();
+        found = zetaserial::ports::available().len();
         times.push(start.elapsed());
     }
     let mut csv = String::from("call;warmup;ports;milliseconds\n");

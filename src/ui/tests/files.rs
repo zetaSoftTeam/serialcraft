@@ -55,7 +55,7 @@ fn a_settings_file_without_a_copy_is_never_written_over() {
     }
 }
 
-/// A file RSC has no right to read is not a missing one: its place is not taken.
+/// A file zetaSerial has no right to read is not a missing one: its place is not taken.
 #[cfg(unix)]
 #[test]
 fn a_settings_file_that_does_not_open_is_never_written_over() {
@@ -81,7 +81,7 @@ fn the_about_section_lists_the_components_and_shows_their_licence() {
     harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
     harness.run();
     harness.get_by_label(&format!(
-        "RSC est fait de {count} composants libres. Leurs licences demandent que leurs mentions accompagnent chaque copie : les voici, avec leurs textes."
+        "zetaSerial est fait de {count} composants libres. Leurs licences demandent que leurs mentions accompagnent chaque copie : les voici, avec leurs textes."
     ));
     harness.get_by_label(&format!("{count} sur {count}"));
     let egui = notices.components.iter().find(|component| component.name == "egui").expect("egui");
@@ -121,7 +121,7 @@ fn the_components_are_searched_by_their_licence_too() {
 }
 
 #[test]
-fn the_about_section_gives_rsc_s_own_licence() {
+fn the_about_section_gives_zetaserial_s_own_licence() {
     let fake = FakePorts::default();
     let mut harness = harness(&fake, Settings::default(), "about-own");
     harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
@@ -129,7 +129,7 @@ fn the_about_section_gives_rsc_s_own_licence() {
     harness.get_by_label(&format!("© {} {} · Eclipse Public License 2.0 (EPL-2.0)", crate::licences::YEAR, crate::licences::HOLDER));
     harness.get_by_label("Source : https://github.com/zetaSoftTeam/rsc");
     assert!(harness.query_by_label_contains("Exhibit A").is_none(), "folded at first");
-    harness.get_by_label("Lire la licence de RSC").click();
+    harness.get_by_label("Lire la licence de zetaSerial").click();
     harness.run();
     harness.get_by_label_contains("Exhibit A - Form of Secondary Licenses Notice");
 }
@@ -238,14 +238,14 @@ fn checking_for_updates_asks_at_a_click_and_says_what_it_found() {
     harness.get_by_label("Vérifier les mises à jour").click();
     harness.run();
     give.send(Outcome::UpToDate { latest: "0.1.1".into() }).unwrap();
-    until_the_update_says(&mut harness, "RSC est à jour : la dernière version publiée est 0.1.1.");
+    until_the_update_says(&mut harness, "zetaSerial est à jour : la dernière version publiée est 0.1.1.");
     assert_eq!(asked.load(Ordering::SeqCst), 1, "one request for the two clicks");
     assert!(harness.query_by_label("Page de la version").is_none(), "no page when up to date");
     // A newer version, and its page at a click.
     harness.get_by_label("Vérifier les mises à jour").click();
     harness.run();
     give.send(Outcome::Newer { latest: "0.2.1".into() }).unwrap();
-    until_the_update_says(&mut harness, "RSC 0.2.1 est disponible.");
+    until_the_update_says(&mut harness, "zetaSerial 0.2.1 est disponible.");
     harness.get_by_label("Page de la version").click();
     harness.step();
     assert_eq!(opened(&harness), [PAGE]);
@@ -391,7 +391,7 @@ fn a_file_name_is_made_of_the_tab_name() {
     assert_eq!(file_stem("COM23"), "COM23");
     assert_eq!(file_stem("Carte Nano / rev D"), "Carte-Nano---rev-D");
     assert_eq!(file_stem(r"\\.\COM23"), "COM23");
-    assert_eq!(file_stem("///"), "rsc");
+    assert_eq!(file_stem("///"), "zetaserial");
 }
 
 #[test]

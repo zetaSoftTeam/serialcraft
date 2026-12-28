@@ -252,7 +252,7 @@ pub fn text_lines(ui: &mut egui::Ui, area: &Response, lines: impl IntoIterator<I
 }
 
 /// Where a row of the settings keeps its label's id while its controls are added.
-const ROW_LABEL: &str = "rsc-row-label";
+const ROW_LABEL: &str = "zetaserial-row-label";
 
 /// The label of the row being added: its controls take their name from it.
 pub fn set_row_label(ui: &egui::Ui, label: Option<egui::Id>) {

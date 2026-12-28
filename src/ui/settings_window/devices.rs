@@ -57,8 +57,8 @@ fn name_device(ui: &mut egui::Ui, window: &mut Window, settings: &mut Settings, 
         }
         (None, Some(usb)) if settings.device_of(&usb).is_none() => {
             let hint = t!(
-                "L'appareil USB branché sur le port de l'onglet. Nommé, RSC le reconnaît sur tout port, avec le profil que l'onglet utilise.",
-                "The USB device on the tab's port. Named, RSC knows it on any port, with the profile the tab uses."
+                "L'appareil USB branché sur le port de l'onglet. Nommé, zetaSerial le reconnaît sur tout port, avec le profil que l'onglet utilise.",
+                "The USB device on the tab's port. Named, zetaSerial knows it on any port, with the profile the tab uses."
             );
             plain_row(ui, t!("Appareil de l'onglet", "Device of the tab"), hint, |ui| {
                 let make = t!("Nommer cet appareil", "Name this device");
@@ -156,8 +156,8 @@ fn device_card(ui: &mut egui::Ui, window: &mut Window, device: &Device, profiles
             },
         );
         let hint = t!(
-            "Le profil que RSC prend pour cet appareil, sur tout port. Général : les choix par défaut.",
-            "The profile RSC takes for this device, on any port. General: the default choices."
+            "Le profil que zetaSerial prend pour cet appareil, sur tout port. Général : les choix par défaut.",
+            "The profile zetaSerial takes for this device, on any port. General: the default choices."
         );
         plain_row(ui, t!("Profil", "Profile"), hint, |ui| {
             let general = t!("Général", "General");

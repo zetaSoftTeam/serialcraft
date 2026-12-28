@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=zetaSerial
+GenericName=Serial console
+GenericName[fr]=Console série
+Comment=Talk to serial devices
+Comment[fr]=Dialoguer avec des périphériques série
+Exec=zetaserial
+Icon=zetaserial
+Terminal=false
+Categories=Development;Electronics;
+StartupWMClass=zetaserial

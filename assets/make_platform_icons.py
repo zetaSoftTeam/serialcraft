@@ -1,13 +1,13 @@
-"""RSC's icons for Linux, taken from rsc.ico (which make_icons.py draws), with Python alone:
+"""zetaSerial's icons for Linux, taken from zetaserial.ico (which make_icons.py draws), with Python alone:
 
     python make_platform_icons.py
 
-- linux/rsc-<size>.png, 16 to 256 pixels: the icons a .desktop file names (build.sh --install puts
-  them in ~/.local/share/icons/hicolor/<size>x<size>/apps/rsc.png).
+- linux/zetaserial-<size>.png, 16 to 256 pixels: the icons a .desktop file names (build.sh --install puts
+  them in ~/.local/share/icons/hicolor/<size>x<size>/apps/zetaserial.png).
 
-The icon of RSC.app under macOS, rsc.icns, is drawn by make_icons.py on Apple's grid.
+The icon of zetaSerial.app under macOS, zetaserial.icns, is drawn by make_icons.py on Apple's grid.
 
-Each image of rsc.ico is a PNG already: they are copied as they are, nothing is drawn again.
+Each image of zetaserial.ico is a PNG already: they are copied as they are, nothing is drawn again.
 """
 
 import struct
@@ -32,12 +32,12 @@ def ico_images(path):
 
 
 def main():
-    images = ico_images(HERE / "rsc.ico")
+    images = ico_images(HERE / "zetaserial.ico")
     folder = HERE / "linux"
     folder.mkdir(exist_ok=True)
     for size, image in sorted(images.items()):
-        (folder / f"rsc-{size}.png").write_bytes(image)
-    print(f"linux/rsc-{{{','.join(str(size) for size in sorted(images))}}}.png")
+        (folder / f"zetaserial-{size}.png").write_bytes(image)
+    print(f"linux/zetaserial-{{{','.join(str(size) for size in sorted(images))}}}.png")
 
 
 if __name__ == "__main__":

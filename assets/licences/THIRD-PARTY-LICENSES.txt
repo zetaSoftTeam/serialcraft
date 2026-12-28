@@ -1,6 +1,6 @@
-RSC 0.2.1: third-party licences
+zetaSerial 0.2.1: third-party licences
 
-RSC is made with the components below. Their licences ask that these notices go with
+zetaSerial is made with the components below. Their licences ask that these notices go with
 every copy of the program. For each component: its licence as it declares it, where its
 source is, the systems whose program carries it, and its licence texts below.
 

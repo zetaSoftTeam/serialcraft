@@ -1,12 +1,12 @@
 //! The screen of the terminal mode against tmux's, on real programs recorded by
 //! tests/terminal/record.sh: bash and its line editing, vi, less, nano, a whiptail menu, curses in
-//! 256 colours. What each program wrote, replayed into RSC's screen in small reads, gives the same
+//! 256 colours. What each program wrote, replayed into zetaSerial's screen in small reads, gives the same
 //! characters, colours, cursor and screen as tmux gave. The comparison is shown to fail on screens
 //! spoilt on purpose.
 
 use std::path::PathBuf;
 
-use rsc::terminal::Terminal;
+use zetaserial::terminal::Terminal;
 
 const PROGRAMS: [&str; 6] = ["shell", "vi", "less", "nano", "menu", "colours"];
 const ROWS: u16 = 24;
@@ -79,14 +79,14 @@ fn state(text: &[u8]) -> ((u16, u16), bool) {
     ((numbers[1], numbers[0]), numbers[2] == 1)
 }
 
-/// How RSC's screen differs from tmux's, a few cells at most.
+/// How zetaSerial's screen differs from tmux's, a few cells at most.
 fn differences(ours: &Terminal, theirs: &Terminal) -> Vec<String> {
     let (ours, theirs) = (looks(ours), looks(theirs));
     let mut found = Vec::new();
     for (row, (our_row, their_row)) in ours.iter().zip(&theirs).enumerate() {
         for (col, (our, their)) in our_row.iter().zip(their_row).enumerate() {
             if our != their && found.len() < 8 {
-                found.push(format!("row {row}, column {col}: RSC {our:?}, tmux {their:?}"));
+                found.push(format!("row {row}, column {col}: zetaSerial {our:?}, tmux {their:?}"));
             }
         }
     }
@@ -94,7 +94,7 @@ fn differences(ours: &Terminal, theirs: &Terminal) -> Vec<String> {
 }
 
 #[test]
-fn real_programs_draw_on_rsc_s_screen_as_on_tmux_s() {
+fn real_programs_draw_on_zetaserial_s_screen_as_on_tmux_s() {
     for name in PROGRAMS {
         let theirs = reference(&file(name, "colors"));
         let ((row, col), alternate) = state(&file(name, "state"));

@@ -1,4 +1,4 @@
-# Walks RSC's real window (the program as built, drawn by glow) at its least size, then through the
+# Walks zetaSerial's real window (the program as built, drawn by glow) at its least size, then through the
 # "Profiles" and "Devices" sections of the settings, the menu of the profile's pill, the "About"
 # section and the terminal mode, as a person would, through the accessibility of Windows (UI
 # Automation): the mouse does not move, and each button is found by its name. The window is
@@ -8,7 +8,7 @@
 #   .\scripts\window-check.ps1 -Port COM29 -Theme dark     one theme
 #
 # The port must carry a USB device without a name: the pill gives the tab a profile, then the
-# device is named and keeps it. The port is listed, never opened. RSC runs on a settings file of its
+# device is named and keeps it. The port is listed, never opened. zetaSerial runs on a settings file of its
 # own: a tab on that port, a profile "GPS 9600" in the library, and a named device that is not
 # plugged in, "Balise GPS", given it. The user's settings are not read.
 # eframe writes app.ron in the user's data folder: it is copied first and put back if a run changed
@@ -22,13 +22,13 @@
 param(
     [Parameter(Mandatory = $true)][string]$Port,
     [string[]]$Theme = @("light", "dark"),
-    [string]$Exe = (Join-Path $PSScriptRoot "..\build\rsc.exe"),
+    [string]$Exe = (Join-Path $PSScriptRoot "..\build\zetaserial.exe"),
     [string]$Out = (Join-Path $PSScriptRoot "..\build\captures")
 )
 
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path $Exe)) { throw "No ${Exe}: run .\build.ps1 first." }
-if (Get-Process -Name "rsc" -ErrorAction SilentlyContinue) { throw "RSC is running: close it first, app.ron is shared." }
+if (Get-Process -Name "zetaserial" -ErrorAction SilentlyContinue) { throw "zetaSerial is running: close it first, app.ron is shared." }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -Namespace Check -Name Win -MemberDefinition @'
@@ -124,7 +124,7 @@ function Find-Button-Starting($root, [string]$start, [string]$but) {
 # What a field of a window to save shows, found by its automation id: the file name typed, or the
 # kind of file chosen. The accessibility gives these fields only their label ("Type :"); each is a
 # native window of Windows (an edit box, a list box), whose text a message reads (WM_GETTEXT).
-# Found on a window to save opened by PowerShell itself, without RSC (18/11/2026).
+# Found on a window to save opened by PowerShell itself, without zetaSerial (18/11/2026).
 function Read-Field($dialog, [string]$id) {
     $condition = New-Object System.Windows.Automation.PropertyCondition -ArgumentList $Element::AutomationIdProperty, $id
     $field = $dialog.FindFirst($Scope::Descendants, $condition)
@@ -172,12 +172,12 @@ function Capture([IntPtr]$hwnd, [string]$file) {
     Write-Host "  -> $file"
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) "rsc-window-check"
+$work = Join-Path ([IO.Path]::GetTempPath()) "zetaserial-window-check"
 New-Item -ItemType Directory -Force $work | Out-Null
 New-Item -ItemType Directory -Force $Out | Out-Null
 # Whole: .NET, which writes the captures, does not follow the folder of PowerShell.
 $Out = (Resolve-Path -LiteralPath $Out).ProviderPath
-$appRon = Join-Path $env:APPDATA "rsc\data\app.ron"
+$appRon = Join-Path $env:APPDATA "zetaserial\data\app.ron"
 $appRonKept = Join-Path $work "app.ron"
 $hadAppRon = Test-Path $appRon
 if ($hadAppRon) { Copy-Item $appRon $appRonKept -Force }
@@ -186,9 +186,9 @@ try {
     foreach ($look in $Theme) {
         Write-Host "== $look"
         $settings = Join-Path $work "settings-$look.json"
-        # As RSC writes it: "general" always, even empty.
+        # As zetaSerial writes it: "general" always, even empty.
         ('{"general":{},"theme":"' + $look + '","tabs":[{"port":"' + $Port + '"}],"profiles":[{"name":"' + $library + '","values":{"baud_rate":9600}}],"devices":[{"name":"Balise GPS","usb":{"vid":1659,"pid":8963},"last_port":"COM7","profile":"' + $library + '"}]}') | Set-Content -Encoding ascii $settings
-        $env:RSC_SETTINGS = $settings
+        $env:ZETASERIAL_SETTINGS = $settings
         # The error output redirected: started without the shell, so without Windows' warning for a
         # program on a network path.
         $process = Start-Process -FilePath $Exe -RedirectStandardError (Join-Path $work "err-$look.txt") -PassThru
@@ -196,8 +196,8 @@ try {
             $clock = [Diagnostics.Stopwatch]::StartNew()
             while ($true) {
                 $process.Refresh()
-                if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "RSC") { break }
-                if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of RSC within 30 s" }
+                if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "zetaSerial") { break }
+                if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of zetaSerial within 30 s" }
                 Start-Sleep -Milliseconds 50
             }
             $hwnd = $process.MainWindowHandle
@@ -207,7 +207,7 @@ try {
             $shot = { param($step) Capture $hwnd (Join-Path $Out "window-$look-$step.png") }
 
             & $shot "1-fenetre"
-            # The window at RSC's least size (MIN_SIZE in src/ui/mod.rs: 900 x 430 points), as a person
+            # The window at zetaSerial's least size (MIN_SIZE in src/ui/mod.rs: 900 x 430 points), as a person
             # makes it by dragging its border to the end. Set here by its size: SetWindowPos does not
             # ask the window its least size, and made it 0 x 0 when asked for 1 x 1 (19/11/2026). The
             # controls from the top to the bottom must stand in it, from the tab to the actions; then
@@ -273,7 +273,7 @@ try {
             Click (Find-Named $window $serialport)
             & $shot "7-licence"
 
-            # The window to save the notices is modal: RSC waits for it to close. Windows may take
+            # The window to save the notices is modal: zetaSerial waits for it to close. Windows may take
             # long to open it: not there within 10 s, once in three runs (27/12/2026).
             Click (Find-Named $window $save)
             $dialogCondition = New-Object System.Windows.Automation.AndCondition -ArgumentList `
@@ -314,7 +314,7 @@ try {
                 $process.WaitForExit(10000) | Out-Null
             }
         }
-        # The device named, as RSC wrote it: with the profile its tab used.
+        # The device named, as zetaSerial wrote it: with the profile its tab used.
         $written = Get-Content -Raw -Encoding UTF8 $settings | ConvertFrom-Json
         $named = @($written.devices | Where-Object { $_.name -ne "Balise GPS" })
         foreach ($made in $named) {
@@ -324,7 +324,7 @@ try {
     }
 }
 finally {
-    Remove-Item Env:\RSC_SETTINGS -ErrorAction SilentlyContinue
+    Remove-Item Env:\ZETASERIAL_SETTINGS -ErrorAction SilentlyContinue
     if ($hadAppRon -and ((Get-FileHash $appRon).Hash -ne (Get-FileHash $appRonKept).Hash)) {
         Copy-Item $appRonKept $appRon -Force
         Write-Host "app.ron changed by the runs: put back as it was."

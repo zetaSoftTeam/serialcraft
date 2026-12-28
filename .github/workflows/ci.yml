@@ -1,6 +1,6 @@
-# The gate, scripts/verify.sh, on the three systems RSC is made for: the searches, rustfmt,
+# The gate, scripts/verify.sh, on the three systems zetaSerial is made for: the searches, rustfmt,
 # clippy with no warning, the ratchet, the practices, the whole test suite; under Linux, the linters and the
-# formatters of the scripts too. And the packages RSC is built with against the RustSec advisories.
+# formatters of the scripts too. And the packages zetaSerial is built with against the RustSec advisories.
 name: CI
 
 on:
@@ -33,7 +33,7 @@ jobs:
           # The whole history: tests/practices.rs reads the commits.
           fetch-depth: 0
 
-      # The Rust RSC is checked with on the developer's machine.
+      # The Rust zetaSerial is checked with on the developer's machine.
       - name: Rust 1.100.0, clippy and rustfmt
         shell: bash
         run: |

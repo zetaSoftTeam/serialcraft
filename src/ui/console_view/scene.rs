@@ -7,7 +7,7 @@ use super::Look;
 use crate::console::{Console, Kind, Position, Wrap};
 
 /// The lines in view given to screen readers, as painted and as copied, each where its rows in view
-/// show; a line sent and a word of RSC say what they are, as « > » and « # » show it.
+/// show; a line sent and a word of zetaSerial say what they are, as « > » and « # » show it.
 pub(super) fn read(ui: &mut egui::Ui, response: &egui::Response, scene: &Scene) {
     let Scene { console, wrap, look, .. } = *scene;
     let clip = ui.clip_rect();
@@ -27,7 +27,7 @@ pub(super) fn read(ui: &mut egui::Ui, response: &egui::Response, scene: &Scene) 
         let what = match line.kind {
             Kind::Received => None,
             Kind::Sent => Some(t!("envoyé", "sent")),
-            Kind::Notice => Some(t!("message de RSC", "message from RSC")),
+            Kind::Notice => Some(t!("message de zetaSerial", "message from zetaSerial")),
         };
         (response.id.with(("line", console.first() + index as u64)), rect, line.display(look.shown), what)
     });

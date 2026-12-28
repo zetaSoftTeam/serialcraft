@@ -294,7 +294,7 @@ impl App {
         }
     }
 
-    /// A line of RSC's own in the console of the tab in front.
+    /// A line of zetaSerial's own in the console of the tab in front.
     pub(super) fn say(&mut self, text: &str, now: Time) {
         let active = self.active();
         self.sessions[active].console.notice(text, now);

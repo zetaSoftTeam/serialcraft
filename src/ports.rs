@@ -16,7 +16,7 @@ pub struct UsbId {
     pub serial: Option<String>,
 }
 
-/// The serial number of a device kept in the settings: one that is not one, written by RSC 0.2.1 or
+/// The serial number of a device kept in the settings: one that is not one, written by zetaSerial 0.2.1 or
 /// earlier under Windows, is forgotten, or the device would no longer be recognised.
 fn kept_serial<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
     Ok(real_serial(Option::deserialize(deserializer)?, cfg!(windows)))

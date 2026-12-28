@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Builds RSC in release and copies it into build/. Linux and macOS; the Windows counterpart is
-# build.ps1, whose rsc.exe carries its icon.
+# Builds zetaSerial in release and copies it into build/. Linux and macOS; the Windows counterpart is
+# build.ps1, whose zetaserial.exe carries its icon.
 #
-#   ./build.sh                build for this machine: build/linux-x86/rsc or build/linux-arm64/rsc
-#                             under Linux, build/macos/RSC.app under macOS (with its icon)
+#   ./build.sh                build for this machine: build/linux-x86/zetaserial or build/linux-arm64/zetaserial
+#                             under Linux, build/macos/zetaSerial.app under macOS (with its icon)
 #   ./build.sh --run          then start it
 #   ./build.sh --install      Linux: then install it for this user, its icon in the menus and on its
-#                             window: ~/.local/bin/rsc, ~/.local/share/applications/rsc.desktop,
-#                             ~/.local/share/icons/hicolor/<size>/apps/rsc.png
+#                             window: ~/.local/bin/zetaserial, ~/.local/share/applications/zetaserial.desktop,
+#                             ~/.local/share/icons/hicolor/<size>/apps/zetaserial.png
 #   ./build.sh --uninstall    Linux: take those files away again (nothing is built)
 #   ./build.sh --linux-arm64  for a 64-bit ARM Linux (Raspberry Pi OS 64-bit, Debian 11 and later),
-#                             into build/linux-arm64/rsc, from a Linux x86-64 machine
+#                             into build/linux-arm64/zetaserial, from a Linux x86-64 machine
 #   ./build.sh --linux-x86    for a 64-bit x86 Linux older than this machine's (Ubuntu 20.04, Debian
-#                             11 and later), into build/linux-x86/rsc: the one to hand out
+#                             11 and later), into build/linux-x86/zetaserial: the one to hand out
 #
 # These two builds need: rustup target add aarch64-unknown-linux-gnu (ARM only), cargo install
 # cargo-zigbuild, and zig (`pip install ziglang` in a venv; ZIG names its binary).
@@ -46,7 +46,7 @@ done
 if [ "$#" -gt 1 ]; then usage; fi
 
 system="$(uname -s)"
-# Where --install puts RSC, and the sizes of its icons (assets/linux, from make_platform_icons.py).
+# Where --install puts zetaSerial, and the sizes of its icons (assets/linux, from make_platform_icons.py).
 bin="$HOME/.local/bin"
 apps="$HOME/.local/share/applications"
 icons="$HOME/.local/share/icons/hicolor"
@@ -59,9 +59,9 @@ if "$install" || "$uninstall"; then
 fi
 
 if "$uninstall"; then
-    rm -f "$bin/rsc" "$apps/rsc.desktop"
-    for size in $sizes; do rm -f "$icons/${size}x${size}/apps/rsc.png"; done
-    echo "RSC removed from $bin, $apps and $icons"
+    rm -f "$bin/zetaserial" "$apps/zetaserial.desktop"
+    for size in $sizes; do rm -f "$icons/${size}x${size}/apps/zetaserial.png"; done
+    echo "zetaSerial removed from $bin, $apps and $icons"
     exit 0
 fi
 
@@ -83,8 +83,8 @@ if [ -n "$zig_target" ]; then
     if [ -n "${ZIG:-}" ]; then export CARGO_ZIGBUILD_ZIG_PATH="$ZIG"; fi
     cargo zigbuild --release --manifest-path "$here/Cargo.toml" --target "$target.2.31"
     mkdir -p "$out"
-    cp "$CARGO_TARGET_DIR/$target/release/rsc" "$out/rsc"
-    echo "-> $out/rsc"
+    cp "$CARGO_TARGET_DIR/$target/release/zetaserial" "$out/zetaserial"
+    echo "-> $out/zetaserial"
     exit 0
 fi
 
@@ -99,22 +99,22 @@ mkdir -p "$out"
 
 if [ "$system" = Darwin ]; then
     # An application of its own: its icon in the Finder and the Dock, its name in the menu bar.
-    app="$out/RSC.app"
+    app="$out/zetaSerial.app"
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    cp "$CARGO_TARGET_DIR/release/rsc" "$app/Contents/MacOS/rsc"
-    cp "$here/assets/rsc.icns" "$app/Contents/Resources/rsc.icns"
+    cp "$CARGO_TARGET_DIR/release/zetaserial" "$app/Contents/MacOS/zetaserial"
+    cp "$here/assets/zetaserial.icns" "$app/Contents/Resources/zetaserial.icns"
     version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/Cargo.toml" | head -n 1)"
     cat >"$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>RSC</string>
-    <key>CFBundleDisplayName</key><string>RSC</string>
-    <key>CFBundleIdentifier</key><string>io.github.jferdelyi.rsc</string>
-    <key>CFBundleExecutable</key><string>rsc</string>
-    <key>CFBundleIconFile</key><string>rsc</string>
+    <key>CFBundleName</key><string>zetaSerial</string>
+    <key>CFBundleDisplayName</key><string>zetaSerial</string>
+    <key>CFBundleIdentifier</key><string>fr.zetasoft.zetaserial</string>
+    <key>CFBundleExecutable</key><string>zetaserial</string>
+    <key>CFBundleIconFile</key><string>zetaserial</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
     <key>CFBundleVersion</key><string>$version</string>
@@ -131,21 +131,28 @@ PLIST
     exit 0
 fi
 
-cp "$CARGO_TARGET_DIR/release/rsc" "$out/rsc"
-echo "-> $out/rsc"
+cp "$CARGO_TARGET_DIR/release/zetaserial" "$out/zetaserial"
+echo "-> $out/zetaserial"
 
 if "$install"; then
-    install -Dm755 "$out/rsc" "$bin/rsc"
+    # What an installation under the former name, RSC, left (0.2.1 and earlier). Only when its entry
+    # names this program: another one may be called rsc.
+    if grep -qxF "Exec=$bin/rsc" "$apps/rsc.desktop" 2>/dev/null; then
+        rm -f "$bin/rsc" "$apps/rsc.desktop"
+        for size in $sizes; do rm -f "$icons/${size}x${size}/apps/rsc.png"; done
+        echo "RSC, its former name, removed; its settings are kept."
+    fi
+    install -Dm755 "$out/zetaserial" "$bin/zetaserial"
     # Its full path: ~/.local/bin is not always on the menus' PATH.
-    sed "s|^Exec=.*|Exec=$bin/rsc|" "$here/assets/rsc.desktop" >"$CARGO_TARGET_DIR/rsc.desktop"
-    install -Dm644 "$CARGO_TARGET_DIR/rsc.desktop" "$apps/rsc.desktop"
-    for size in $sizes; do install -Dm644 "$here/assets/linux/rsc-$size.png" "$icons/${size}x${size}/apps/rsc.png"; done
+    sed "s|^Exec=.*|Exec=$bin/zetaserial|" "$here/assets/zetaserial.desktop" >"$CARGO_TARGET_DIR/zetaserial.desktop"
+    install -Dm644 "$CARGO_TARGET_DIR/zetaserial.desktop" "$apps/zetaserial.desktop"
+    for size in $sizes; do install -Dm644 "$here/assets/linux/zetaserial-$size.png" "$icons/${size}x${size}/apps/zetaserial.png"; done
     # The menus see it at once where these are installed; at the next session otherwise.
     if command -v update-desktop-database >/dev/null; then update-desktop-database "$apps" || true; fi
     if command -v gtk-update-icon-cache >/dev/null; then gtk-update-icon-cache -q -t "$icons" || true; fi
-    echo "RSC installed: $bin/rsc, $apps/rsc.desktop, $icons/<size>/apps/rsc.png"
+    echo "zetaSerial installed: $bin/zetaserial, $apps/zetaserial.desktop, $icons/<size>/apps/zetaserial.png"
 fi
 
 if "$run"; then
-    "$out/rsc" &
+    "$out/zetaserial" &
 fi

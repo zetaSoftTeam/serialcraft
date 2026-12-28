@@ -1,9 +1,9 @@
-//! RSC on a real board, a Leonardo, an ESP32 or a Nucleo, flashed with its test program
-//! (tests/arduino/rsc_test, flashed by tests/arduino/flash.sh or flash.ps1), run by hand:
+//! zetaSerial on a real board, a Leonardo, an ESP32 or a Nucleo, flashed with its test program
+//! (tests/arduino/zetaserial_test, flashed by tests/arduino/flash.sh or flash.ps1), run by hand:
 //!
-//!     RSC_ARDUINO=COM10 cargo test --test arduino -- --ignored --nocapture --test-threads=1
+//!     ZETASERIAL_ARDUINO=COM10 cargo test --test arduino -- --ignored --nocapture --test-threads=1
 //!
-//! Through RSC's own link thread, terminal screen and line console: the program's console edited
+//! Through zetaSerial's own link thread, terminal screen and line console: the program's console edited
 //! and recalled, the size of the screen asked through a real link, a menu in a frame of the
 //! line-drawing set led by the arrows, measures stopped by Ctrl+C and read as curves, and the
 //! flow of a real USB link, every line of it counted.
@@ -11,11 +11,11 @@
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use rsc::console::Console;
-use rsc::link::{Command, Event, Link};
-use rsc::plot::Plot;
-use rsc::settings::LinkSettings;
-use rsc::terminal::{self, Key, Modes, Modifiers, Terminal};
+use zetaserial::console::Console;
+use zetaserial::link::{Command, Event, Link};
+use zetaserial::plot::Plot;
+use zetaserial::settings::LinkSettings;
+use zetaserial::terminal::{self, Key, Modes, Modifiers, Terminal};
 
 /// No step waits longer than this.
 const DEADLINE: Duration = Duration::from_secs(10);
@@ -23,7 +23,7 @@ const DEADLINE: Duration = Duration::from_secs(10);
 /// One test at a time: they share the board.
 static THE_BOARD: Mutex<()> = Mutex::new(());
 
-/// The board as RSC holds it: its link, its terminal screen of 80 by 24, its line console.
+/// The board as zetaSerial holds it: its link, its terminal screen of 80 by 24, its line console.
 struct Board {
     link: Link,
     terminal: Terminal,
@@ -31,10 +31,10 @@ struct Board {
 }
 
 impl Board {
-    /// The board of RSC_ARDUINO, open at a prompt; none when the variable is not set.
+    /// The board of ZETASERIAL_ARDUINO, open at a prompt; none when the variable is not set.
     fn open() -> Option<Self> {
-        let Ok(port) = std::env::var("RSC_ARDUINO") else {
-            eprintln!("RSC_ARDUINO not set: nothing to do");
+        let Ok(port) = std::env::var("ZETASERIAL_ARDUINO") else {
+            eprintln!("ZETASERIAL_ARDUINO not set: nothing to do");
             return None;
         };
         let link = Link::system(|| {});
@@ -105,7 +105,7 @@ impl Board {
     }
 
     fn text(&self) -> String {
-        self.console.text(rsc::console::Shown::default())
+        self.console.text(zetaserial::console::Shown::default())
     }
 
     /// Whether the cell where `text` begins on the screen is in inverse.
@@ -133,7 +133,7 @@ impl Drop for Board {
 }
 
 #[test]
-#[ignore = "needs the board: RSC_ARDUINO=<port>"]
+#[ignore = "needs the board: ZETASERIAL_ARDUINO=<port>"]
 fn the_board_s_console_menu_and_size_on_the_terminal_screen() {
     let _alone = THE_BOARD.lock().unwrap_or_else(PoisonError::into_inner);
     let Some(mut board) = Board::open() else {
@@ -150,7 +150,7 @@ fn the_board_s_console_menu_and_size_on_the_terminal_screen() {
     board.press(Key::Enter);
     board.until("the help again", |board| board.text().matches("Commands:").count() == 2);
 
-    // The size of the screen, asked by the board, answered by RSC through the real link.
+    // The size of the screen, asked by the board, answered by zetaSerial through the real link.
     board.typed("size");
     board.press(Key::Enter);
     board.until("the size", |board| board.screen().contains("Size reported: 80×24"));
@@ -171,7 +171,7 @@ fn the_board_s_console_menu_and_size_on_the_terminal_screen() {
 }
 
 #[test]
-#[ignore = "needs the board: RSC_ARDUINO=<port>"]
+#[ignore = "needs the board: ZETASERIAL_ARDUINO=<port>"]
 fn the_board_s_measures_and_flow_through_the_line_console() {
     let _alone = THE_BOARD.lock().unwrap_or_else(PoisonError::into_inner);
     let Some(mut board) = Board::open() else {

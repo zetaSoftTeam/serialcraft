@@ -1,6 +1,6 @@
-# Developing RSC
+# Developing zetaSerial
 
-How RSC is built, tested, measured and published. For what RSC does, see the [user guide](guide.md).
+How zetaSerial is built, tested, measured and published. For what zetaSerial does, see the [user guide](guide.md).
 
 - [Build and install](#build-and-install)
 - [Releases](#releases)
@@ -11,34 +11,34 @@ How RSC is built, tested, measured and published. For what RSC does, see the [us
 
 ## Build and install
 
-RSC is built from its sources with Rust (1.100 or later).
+zetaSerial is built from its sources with Rust (1.100 or later).
 
 | System | Command | Result | Build folder |
 |---|---|---|---|
-| Windows (Rust and the Visual Studio Build Tools) | `.\build.ps1`, `.\build.ps1 -Run` to start it, `.\build.ps1 -Install` to install it | `build\rsc.exe`, with its icon | `%LOCALAPPDATA%\rsc\target` |
-| Linux x86 | `./build.sh`, or `./build.sh --run` | `build/linux-x86/rsc`, for the glibc of the machine that built it | `~/.cache/rsc/target-<number>` |
-| Linux x86, to hand out | `./build.sh --linux-x86` | `build/linux-x86/rsc`, for glibc 2.31 and later (Ubuntu 20.04, Debian 11 and later) | same |
-| Linux arm64, from Linux x86 | `./build.sh --linux-arm64` | `build/linux-arm64/rsc`, for glibc 2.31 and later | same |
-| macOS | `./build.sh`, or `./build.sh --run` | `build/macos/RSC.app`, with its icon, signed ad hoc | same |
+| Windows (Rust and the Visual Studio Build Tools) | `.\build.ps1`, `.\build.ps1 -Run` to start it, `.\build.ps1 -Install` to install it | `build\zetaserial.exe`, with its icon | `%LOCALAPPDATA%\zetaserial\target` |
+| Linux x86 | `./build.sh`, or `./build.sh --run` | `build/linux-x86/zetaserial`, for the glibc of the machine that built it | `~/.cache/zetaserial/target-<number>` |
+| Linux x86, to hand out | `./build.sh --linux-x86` | `build/linux-x86/zetaserial`, for glibc 2.31 and later (Ubuntu 20.04, Debian 11 and later) | same |
+| Linux arm64, from Linux x86 | `./build.sh --linux-arm64` | `build/linux-arm64/zetaserial`, for glibc 2.31 and later | same |
+| macOS | `./build.sh`, or `./build.sh --run` | `build/macos/zetaSerial.app`, with its icon, signed ad hoc | same |
 
 - **The builds with zig** (`--linux-x86`, `--linux-arm64`) need `cargo-zigbuild` and zig (variable `ZIG`), and for arm64 `rustup target add aarch64-unknown-linux-gnu`.
 - **The build folder** under Linux and macOS is the copy's own, its number drawn from the copy's path: `bash scripts/verify.sh --build-folder` prints it. The gate builds there too, unless `CARGO_TARGET_DIR` names another folder. To be removed with a copy no longer used.
-- **The release build** optimises the whole program at once (LTO): a smaller executable, for a rebuild of about a minute (62 s after a change of RSC's code, on an Apple M1 Pro, on 2026-12-03).
-- **`build.ps1`** refuses to replace `build\rsc.exe`, to install or to uninstall while RSC is open.
+- **The release build** optimises the whole program at once (LTO): a smaller executable, for a rebuild of about a minute (62 s after a change of zetaSerial's code, on an Apple M1 Pro, on 2026-12-03).
+- **`build.ps1`** refuses to replace `build\zetaserial.exe`, to install or to uninstall while zetaSerial is open.
 
 **Installing from source**
 
-- **Windows**: `.\build.ps1 -Install` installs RSC for the user, `%LOCALAPPDATA%\Programs\RSC\rsc.exe`, with its shortcut in the Start menu. `.\build.ps1 -Uninstall` removes them.
-- **Linux**: `./build.sh --install` installs RSC for the user, with its entry and icon in the menus: `~/.local/bin/rsc`, `~/.local/share/applications/rsc.desktop`, `~/.local/share/icons/hicolor/<size>/apps/rsc.png`. `./build.sh --uninstall` removes them. A release archive does the same with its own `install.sh`.
-- **macOS**: `RSC.app` is the application, its icon included; move it to Applications.
+- **Windows**: `.\build.ps1 -Install` installs zetaSerial for the user, `%LOCALAPPDATA%\Programs\zetaSerial\zetaserial.exe`, with its shortcut in the Start menu. `.\build.ps1 -Uninstall` removes them.
+- **Linux**: `./build.sh --install` installs zetaSerial for the user, with its entry and icon in the menus: `~/.local/bin/zetaserial`, `~/.local/share/applications/zetaserial.desktop`, `~/.local/share/icons/hicolor/<size>/apps/zetaserial.png`. `./build.sh --uninstall` removes them. A release archive does the same with its own `install.sh`.
+- **macOS**: `zetaSerial.app` is the application, its icon included; move it to Applications.
 
 ## Releases
 
-A tag `v<version>`, the version of `Cargo.toml`, publishes a release: `.github/workflows/release.yml` builds RSC on each system, archives it with `LICENSE` and the components' notices, then publishes the archives with their SHA-256 (`SHA256SUMS.txt`) and an attestation of where they were built (`gh attestation verify <archive> --repo zetaSoftTeam/rsc`). The archives of 0.1.0 were built before the repository moved here: `--owner jferdelyi` in place of `--repo`. `RSC.app` is signed ad hoc, which costs nothing; the executables are not signed with a paid certificate. Run by hand (Run workflow, in the Actions tab), the same workflow builds the archives and keeps them with the run, without publishing anything.
+A tag `v<version>`, the version of `Cargo.toml`, publishes a release: `.github/workflows/release.yml` builds zetaSerial on each system, archives it with `LICENSE` and the components' notices, then publishes the archives with their SHA-256 (`SHA256SUMS.txt`) and an attestation of where they were built (`gh attestation verify <archive> --repo zetaSoftTeam/rsc`). The archives of 0.1.0 were built before the repository moved here: `--owner jferdelyi` in place of `--repo`. `zetaSerial.app` is signed ad hoc, which costs nothing; the executables are not signed with a paid certificate. Run by hand (Run workflow, in the Actions tab), the same workflow builds the archives and keeps them with the run, without publishing anything.
 
 ```bash
-git tag -a v0.2.0 -m "RSC 0.2.0"
-git push origin v0.2.0
+git tag -a v0.3.0 -m "zetaSerial 0.3.0"
+git push origin v0.3.0
 ```
 
 ## Development
@@ -49,26 +49,26 @@ bash scripts/verify.sh --search-only                                  # its chec
 cargo clippy --all-targets      # no warning tolerated: lints in deny
 cargo test                      # the whole suite
 cargo audit                     # the packages against the RustSec advisories: a vulnerability fails, an unmaintained package warns
-RSC_CAPTURES=1 cargo test captures                                    # the window, light and dark, in build/captures
-RSC_SCREENSHOTS=1 cargo test --lib readme_screenshots                 # the README's screenshots, in English, in docs/screenshots
-RSC_LICENCES=write cargo test --test licences write_the_record       # make the licence record again, for every system: run `cargo fetch` first
-RSC_PORT=COM3 cargo test --test real_port -- --ignored --nocapture    # a real port: opens it, reads 3 s, closes it
-RSC_PORT=COM3 cargo test --lib real_device -- --ignored --nocapture   # the window on a copy of your settings: the current tab connects with its profile, reads 5 s, disconnects
-RSC_ARDUINO=COM3 cargo test --test arduino -- --ignored --nocapture --test-threads=1  # an Arduino running the test program: console, size, menu, readings, throughput
+ZETASERIAL_CAPTURES=1 cargo test captures                                    # the window, light and dark, in build/captures
+ZETASERIAL_SCREENSHOTS=1 cargo test --lib readme_screenshots                 # the README's screenshots, in English, in docs/screenshots
+ZETASERIAL_LICENCES=write cargo test --test licences write_the_record       # make the licence record again, for every system: run `cargo fetch` first
+ZETASERIAL_PORT=COM3 cargo test --test real_port -- --ignored --nocapture    # a real port: opens it, reads 3 s, closes it
+ZETASERIAL_PORT=COM3 cargo test --lib real_device -- --ignored --nocapture   # the window on a copy of your settings: the current tab connects with its profile, reads 5 s, disconnects
+ZETASERIAL_ARDUINO=COM3 cargo test --test arduino -- --ignored --nocapture --test-threads=1  # an Arduino running the test program: console, size, menu, readings, throughput
 tests/terminal/record.sh                                              # record real programs again in tmux (under Linux)
 cargo test --release --test measures -- --ignored --nocapture --test-threads=1       # measurements: console, plot, terminal, memory, list of the ports
-RSC_RUNS=5 cargo test --release --lib measure_frames -- --ignored --nocapture --test-threads=1  # measurements: time of a frame (15 runs without RSC_RUNS)
+ZETASERIAL_RUNS=5 cargo test --release --lib measure_frames -- --ignored --nocapture --test-threads=1  # measurements: time of a frame (15 runs without ZETASERIAL_RUNS)
 cargo test --release --lib frame_time_of_the_curves -- --ignored --nocapture                   # measurements: one frame of the plot, 5 curves of 100,000 points
 cargo test --lib audit -- --ignored --nocapture --test-threads 1                                # accessibility (WCAG 2.2 AA): contrast, accessibility tree, keyboard, 200%; on a machine with a GPU
 ```
 
-**Where the tests are.** Rust keeps two kinds of tests, and RSC follows its rule:
-- **Unit tests, in `src/`**, next to the code they test, in modules marked `#[cfg(test)]`: `cargo test` builds them, the program you run never holds them. They see inside the library, which the window's tests and the accessibility audit need: they build the window on ports played in memory, `FakePorts` (`src/link/fake.rs`, compiled for the tests only), where a test puts what the device sends and reads what RSC wrote. `src/ui/tests/window.rs`, for one, starts with `FakePorts::with(&["COM7"])`.
-- **Integration tests, in `tests/`**: each file is a program of its own that sees only RSC's public interface, as another program using the library would, or the files of the repository: the licences, the icons, the scripts, the terminal against tmux ([`tests/terminal/README.md`](../tests/terminal/README.md)), real pseudo-terminals, a real port, the Arduino, the measures.
+**Where the tests are.** Rust keeps two kinds of tests, and zetaSerial follows its rule:
+- **Unit tests, in `src/`**, next to the code they test, in modules marked `#[cfg(test)]`: `cargo test` builds them, the program you run never holds them. They see inside the library, which the window's tests and the accessibility audit need: they build the window on ports played in memory, `FakePorts` (`src/link/fake.rs`, compiled for the tests only), where a test puts what the device sends and reads what zetaSerial wrote. `src/ui/tests/window.rs`, for one, starts with `FakePorts::with(&["COM7"])`.
+- **Integration tests, in `tests/`**: each file is a program of its own that sees only zetaSerial's public interface, as another program using the library would, or the files of the repository: the licences, the icons, the scripts, the terminal against tmux ([`tests/terminal/README.md`](../tests/terminal/README.md)), real pseudo-terminals, a real port, the Arduino, the measures.
 
 - **Under Linux, the tests of the desktop's theme** (`src/desktop.rs`) start a D-Bus daemon of their own: they need `dbus-daemon` (the package of that name on Debian and Ubuntu, there on most desktops).
-- **Measurements in Rust** write their CSV into `RSC_MEASURES`, otherwise into `build/measures`.
-- **The accessibility audit** (`src/ui/audit/`, one file per criterion: contrast, names and targets, keyboard, 200%, colour and drags, screen readers; and one for the window's surface, without a frame) measures the window against WCAG 2.2 AA in the test harness, without judging. The contrast of each pair of colours drawn, light and dark; the accessibility tree of each screen (role, name, size of the targets); Tab from end to end, the focused image compared with the same one without focus; the keys that could leave the terminal's screen; each screen at 200%. Its tables and captures go into `RSC_AUDIT`, otherwise into `build/audit`. `looks` captures the screens at 100%, light and dark, and the focus outline. Ordinary tests of the same files keep what it had corrected:
+- **Measurements in Rust** write their CSV into `ZETASERIAL_MEASURES`, otherwise into `build/measures`.
+- **The accessibility audit** (`src/ui/audit/`, one file per criterion: contrast, names and targets, keyboard, 200%, colour and drags, screen readers; and one for the window's surface, without a frame) measures the window against WCAG 2.2 AA in the test harness, without judging. The contrast of each pair of colours drawn, light and dark; the accessibility tree of each screen (role, name, size of the targets); Tab from end to end, the focused image compared with the same one without focus; the keys that could leave the terminal's screen; each screen at 200%. Its tables and captures go into `ZETASERIAL_AUDIT`, otherwise into `build/audit`. `looks` captures the screens at 100%, light and dark, and the focus outline. Ordinary tests of the same files keep what it had corrected:
   - the focus outline, the order of Tab, leaving the terminal's screen, the separation with the keyboard, the settings that keep the keyboard, a name for each control, the pill's whole name, the contrast of each pair of colours;
   - at the size by default, the list of the settings' sections whole, without scrolling;
   - at the least size: the whole status line, right of the tabs if need be, each section of the settings reached, the section chosen in view, the line of shortcuts and the cards of a profile and of a device whole, the curves and the **Display** choice, the window that holds on a Full HD screen at 200% and on a 1366 × 768 laptop at 150%, the first start maximised on a screen too low;
@@ -78,21 +78,21 @@ cargo test --lib audit -- --ignored --nocapture --test-threads 1                
 
   What the audit does not see: what a real screen reader says (Narrator, NVDA). `scripts\device-check.ps1 -Curves` reads the real window's tree through UI Automation, as Narrator does, and listens to Windows' announcements, saying nothing aloud.
 - **A script edited from Windows** (on `\\wsl.localhost`) loses its right to be run, and `./build.sh` then answers "Permission denied". `tests/scripts.rs` sees it under Linux and macOS and gives the command that repairs it (`chmod +x <script>`). The same test has each shell read its scripts without running them (`bash -n`, `sh -n`).
-- **`.\scripts\measure.ps1`** (Windows) measures the start and the rest of `build\rsc.exe`, with temporary settings (27 starts by default; `-Starts` and `-Rests` for fewer), and writes its CSV into `build\measures` or into the folder of `-Out`. `-Tabs 4` opens RSC on 4 tabs without a port; `-Terminal` puts them in terminal mode; `-Exe` measures another executable, an earlier version for instance.
-- **`./scripts/measure.sh`** (macOS and Linux) measures the same on the program `./build.sh` made, with the same options written `--starts`, `--rests`, `--settle`, `--window`, `--tabs`, `--exe`, `--terminal`, `--out`. Under macOS, a small Swift program, compiled on the spot (the Command Line Tools are needed), watches the list of the windows for RSC's, without any permission. Under Linux, the start is measured on X11 only, with `xdotool` (RSC then runs without `WAYLAND_DISPLAY`); otherwise only the rest is. Its memory columns are `private_mb` (macOS: the footprint; Linux: the private pages) and `resident_mb` (RSS): they do not compare with Windows' `private_mb` and `working_set_mb`.
-- **`.\scripts\window-check.ps1 -Port COM3`** (Windows) goes through the real window of `build\rsc.exe` as a person would, through Windows accessibility, without moving the mouse: the least size, the Profiles and Devices sections, a profile of the library chosen through the pill on an unnamed USB port, the device named, About, a licence, the window that saves the notices (its type checked as `*.txt`, then cancelled), and the terminal's line of shortcuts. It captures the window at each stage in `build\captures\window-<theme>-*.png`, except the save window, which shows your folders. Temporary settings; the port is listed, never opened; `-Theme dark` for a single theme.
-- **The test program for Arduino** (`tests/arduino/rsc_test/rsc_test.ino`, one program for an Arduino Leonardo, an ESP32 and an ST Nucleo): a small console `test>` that handles its own echo, Backspace, the up arrow and Ctrl+C. Its commands exercise RSC on a real device:
+- **`.\scripts\measure.ps1`** (Windows) measures the start and the rest of `build\zetaserial.exe`, with temporary settings (27 starts by default; `-Starts` and `-Rests` for fewer), and writes its CSV into `build\measures` or into the folder of `-Out`. `-Tabs 4` opens zetaSerial on 4 tabs without a port; `-Terminal` puts them in terminal mode; `-Exe` measures another executable, an earlier version for instance.
+- **`./scripts/measure.sh`** (macOS and Linux) measures the same on the program `./build.sh` made, with the same options written `--starts`, `--rests`, `--settle`, `--window`, `--tabs`, `--exe`, `--terminal`, `--out`. Under macOS, a small Swift program, compiled on the spot (the Command Line Tools are needed), watches the list of the windows for zetaSerial's, without any permission. Under Linux, the start is measured on X11 only, with `xdotool` (zetaSerial then runs without `WAYLAND_DISPLAY`); otherwise only the rest is. Its memory columns are `private_mb` (macOS: the footprint; Linux: the private pages) and `resident_mb` (RSS): they do not compare with Windows' `private_mb` and `working_set_mb`.
+- **`.\scripts\window-check.ps1 -Port COM3`** (Windows) goes through the real window of `build\zetaserial.exe` as a person would, through Windows accessibility, without moving the mouse: the least size, the Profiles and Devices sections, a profile of the library chosen through the pill on an unnamed USB port, the device named, About, a licence, the window that saves the notices (its type checked as `*.txt`, then cancelled), and the terminal's line of shortcuts. It captures the window at each stage in `build\captures\window-<theme>-*.png`, except the save window, which shows your folders. Temporary settings; the port is listed, never opened; `-Theme dark` for a single theme.
+- **The test program for Arduino** (`tests/arduino/zetaserial_test/zetaserial_test.ino`, one program for an Arduino Leonardo, an ESP32 and an ST Nucleo): a small console `test>` that handles its own echo, Backspace, the up arrow and Ctrl+C. Its commands exercise zetaSerial on a real device:
   - `help` and `version`: the console and line editing;
-  - `size`: the device asks the screen's size (`ESC [ 6 n`, `ESC [ 18 t`) and shows RSC's answers; in line mode, it says no terminal answered;
+  - `size`: the device asks the screen's size (`ESC [ 6 n`, `ESC [ 18 t`) and shows zetaSerial's answers; in line mode, it says no terminal answered;
   - `menu`: a menu on the alternate screen, in a frame of DEC's set, the chosen line in reverse, driven with the arrows, Enter and Escape;
   - `colours`: the 16 colours, the cube of 256, direct colours; `journal`: coloured lines like ESP-IDF's;
   - `measures`: `temp=21.50 pressure=1013.2 count=42` every 100 ms, until Ctrl+C, Enter or `q`;
   - `flow`: 3 s of numbered lines as fast as USB takes them, then their count and the throughput.
-- **`tests\arduino\flash.ps1 -Port COM3`** (Windows) builds and flashes this program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\rsc-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
+- **`tests\arduino\flash.ps1 -Port COM3`** (Windows) builds and flashes this program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\zetaserial-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
   Its tools are set up once, by hand, in PowerShell (`flash.sh` does it by itself). arduino-cli 1.6.1, whose SHA-256 must be `AF2575009A30A0E7963985322857C8EC2439F8ED026C06F293219EE314F99D87`:
 
   ```powershell
-  $tools = Join-Path $env:LOCALAPPDATA "rsc-arduino"
+  $tools = Join-Path $env:LOCALAPPDATA "zetaserial-arduino"
   $name = "arduino-cli_1.6.1_Windows_64bit.zip"
   $zip = Join-Path $tools "staging\$name"
   New-Item -ItemType Directory -Force (Join-Path $tools "staging") | Out-Null
@@ -125,8 +125,8 @@ cargo test --lib audit -- --ignored --nocapture --test-threads 1                
   $serial.Open(); $serial.Close(); Start-Sleep -Seconds 2
   & $avrdude -C $conf -p atmega32u4 -c avr109 -P COM8 -b 57600 -U "flash:w:${program}:i"
   ```
-- **`tests/arduino/flash.sh --port /dev/cu.usbmodem1101`** (macOS and Linux; `/dev/ttyACM0` or so under Linux) does the same: the same `--board`, the same `--keep <file.hex>`, the same refusal. It takes arduino-cli from `~/.cache/rsc-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/rsc-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders. `--board` brings the core of its board the first time: `esp32:esp32` 3.3.12 (several GB installed) or `STMicroelectronics:stm32` 3.1.0 (about 360 MB downloaded). `--build-only` compiles the program without a board, to check the tools first. On a Mac with Apple silicon, the Arduino tools need Rosetta 2; under Linux, opening the port needs the group `dialout`.
-- **`.\scripts\device-check.ps1 -Port COM3`** (Windows): the real window of `build\rsc.exe` on an Arduino running the test program, with Windows' real keyboard. Temporary settings (one tab on this port, in terminal mode); it clicks **Connect** through accessibility, brings the window to the front, then types `size`, `menu`, down arrow, Enter, `colours`, `measures` and Ctrl+C. Before each key, it checks RSC's window is in front, and stops otherwise. Type nothing during its 20 s or so. Captures in `build\captures\device-*.png`. With `-Curves`, the curves on and `pressure` in the lower chart, then what a screen reader receives, read through UI Automation: the terminal screen's rows, the status line, the console's lines; last, it closes the port while listening to Windows' announcements.
+- **`tests/arduino/flash.sh --port /dev/cu.usbmodem1101`** (macOS and Linux; `/dev/ttyACM0` or so under Linux) does the same: the same `--board`, the same `--keep <file.hex>`, the same refusal. It takes arduino-cli from `~/.cache/zetaserial-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/zetaserial-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders. `--board` brings the core of its board the first time: `esp32:esp32` 3.3.12 (several GB installed) or `STMicroelectronics:stm32` 3.1.0 (about 360 MB downloaded). `--build-only` compiles the program without a board, to check the tools first. On a Mac with Apple silicon, the Arduino tools need Rosetta 2; under Linux, opening the port needs the group `dialout`.
+- **`.\scripts\device-check.ps1 -Port COM3`** (Windows): the real window of `build\zetaserial.exe` on an Arduino running the test program, with Windows' real keyboard. Temporary settings (one tab on this port, in terminal mode); it clicks **Connect** through accessibility, brings the window to the front, then types `size`, `menu`, down arrow, Enter, `colours`, `measures` and Ctrl+C. Before each key, it checks zetaSerial's window is in front, and stops otherwise. Type nothing during its 20 s or so. Captures in `build\captures\device-*.png`. With `-Curves`, the curves on and `pressure` in the lower chart, then what a screen reader receives, read through UI Automation: the terminal screen's rows, the status line, the console's lines; last, it closes the port while listening to Windows' announcements.
 - **The logo and the icons**: how they are drawn is in [`assets/README.md`](../assets/README.md).
 
 ## Performance
@@ -136,7 +136,7 @@ Measured on 2026-11-19 on a single build, on an AMD Ryzen AI 7 350 under Windows
 | Measurement | Result |
 |---|---|
 | Executable | 11.6 MB under Windows, 17.0 MB under Linux x86, 15.0 MB under Linux arm64, 0.7 MB of which for the licence notices; measured before the check for updates. Under macOS arm64, with it: 10.9 MB (2026-12-03) |
-| Start to RSC's window | 111.1 ms (107.5 to 115.2) |
+| Start to zetaSerial's window | 111.1 ms (107.5 to 115.2) |
 | Rest, one tab without a port, line mode | 8.6 ms of processor per second (5.5 to 8.6); 102.7 MB of private memory |
 | Rest, one tab without a port, terminal mode | 7.8 ms of processor per second (7.8 to 12.5); 102.7 MB of private memory |
 | Rest, 4 tabs without a port (2026-11-17, not measured again) | 15.6 ms of processor per second, 127 MB of private memory |
@@ -180,10 +180,10 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | File | Role |
 |---|---|
 | `Cargo.toml`, `Cargo.lock` | the package, its own root; versions pinned, lints in deny, LTO in release |
-| `LICENSE` | RSC's licence: the Eclipse Public License 2.0 |
-| `build.rs` | under Windows, the icon and the properties of `rsc.exe` |
-| `build.ps1`, `build.sh` | release build and copy into `build/`; under Windows and Linux, install and uninstall; under macOS, `RSC.app`; Linux x86 and arm64 for glibc 2.31 (`--linux-x86`, `--linux-arm64`) |
-| `scripts/measure.ps1`, `scripts/measure.sh` | RSC's start and rest, on one or several tabs, as CSV: `measure.ps1` under Windows, `measure.sh` under macOS and Linux |
+| `LICENSE` | zetaSerial's licence: the Eclipse Public License 2.0 |
+| `build.rs` | under Windows, the icon and the properties of `zetaserial.exe` |
+| `build.ps1`, `build.sh` | release build and copy into `build/`; under Windows and Linux, install and uninstall; under macOS, `zetaSerial.app`; Linux x86 and arm64 for glibc 2.31 (`--linux-x86`, `--linux-arm64`) |
+| `scripts/measure.ps1`, `scripts/measure.sh` | zetaSerial's start and rest, on one or several tabs, as CSV: `measure.ps1` under Windows, `measure.sh` under macOS and Linux |
 | `scripts/verify.sh` | the gate: searches (dashes, invisible characters, secrets, paths of a machine, line ends), the linters of the scripts (ruff, shellcheck, PSScriptAnalyzer) and of the Arduino program (clang-tidy), the formatters (rustfmt, ruff, shfmt, PSScriptAnalyzer, clang-format), whether each mutation still applies, clippy, the ratchet, the practices, the tests, the RustSec advisories; its logs in `build/verify` |
 | `scripts/window-check.ps1` | under Windows, the real window walked through accessibility, with its captures |
 | `scripts/device-check.ps1` | under Windows, the real window on an Arduino running the test program, with the real keyboard, with its captures |
@@ -193,6 +193,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/desktop.rs` | under Linux, the desktop's theme, asked of its settings service (the XDG portal) and followed when it changes: the window library does not give it |
 | `src/i18n.rs` | `t!` and `tr!`: each text in French and in English |
 | `src/settings/` | general profile, library of profiles, named devices, tabs; safe reading and writing of the file (`mod.rs`); the values of a setting (`values.rs`), said plainly (`describe.rs`); the list of a profile's settings (`profile.rs`); the files of earlier versions converted (`legacy.rs`); a file copied beside itself before another takes its place (`aside.rs`); its tests by theme (`tests/`) |
+| `src/former_name.rs` | the settings and the window's place kept under RSC, the name up to 0.2.1, taken over at the first start |
 | `src/ports.rs` | the system's ports, their product and USB identity; finding a device again |
 | `src/link/` | the ports' threads: what the window uses, commands, events and a tab's end of the thread (`mod.rs`); the single thread that lists the ports for all tabs (`watch.rs`); the thread that owns a tab's port: open, read, write, close (`worker.rs`); the machine's real ports (`system.rs`); ports played in memory for the tests (`fake.rs`); its tests (`tests.rs`) |
 | `src/console/` | the text received (`mod.rs`); a line and what it shows (`line.rs`); the bytes received made into lines, UTF-8 and sequences cut between two reads, ANSI colours (`decode.rs`); the folding of long lines as it goes (`wrap.rs`); its tests by theme (`tests/`) |
@@ -201,7 +202,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/send.rs` | the line to send: line ending, escapes, hexadecimal, history |
 | `src/journal.rs` | the log, written as it goes |
 | `src/licences.rs` | the licence record the program carries, and its whole text |
-| `src/update.rs` | whether a newer RSC is out: the request to GitHub, its answer read, the versions compared |
+| `src/update.rs` | whether a newer zetaSerial is out: the request to GitHub, its answer read, the versions compared |
 | `src/ui/mod.rs` | the window: its public parts, a tab's state (`Session`), `App`, its making, its step (`tick`) and its drawing from top to bottom, the link with eframe |
 | `src/ui/session.rs` | a tab's link: its port's events, open, close, reconnect, send a line, the lines given to the plot and the log; add and close a tab; save the settings |
 | `src/ui/files.rs` | the files: the save window and its types, export or copy the console, the log, the readings' CSV, send a file |
@@ -221,8 +222,8 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/ui/audit/` | the window's accessibility audit (WCAG 2.2 AA), one file per criterion, as ignored tests run by hand, and the tests that keep what it had corrected; the screens and common helpers in `mod.rs` |
 | `tests/pty.rs` | a real serial terminal of the system (a pair of pseudo-terminals), Linux and macOS; a real bash and vi on the terminal's screen, from end to end |
 | `tests/terminal.rs`, `tests/terminal/` | the terminal's screen compared with tmux's, cell by cell, on real programs (bash, vi, less, nano, a whiptail menu, curses in 256 colours); `record.sh` records them, under Linux |
-| `tests/real_port.rs` | a real port named by `RSC_PORT`, run by hand |
-| `tests/arduino.rs`, `tests/arduino/` | the board on the port `RSC_ARDUINO` names, run by hand: the link's thread, the terminal's screen and RSC's console on the test program; `rsc_test/` is that program, `lint/` what the gate's linter reads it with, `flash.ps1` (Windows) and `flash.sh` (macOS, Linux) flash it |
+| `tests/real_port.rs` | a real port named by `ZETASERIAL_PORT`, run by hand |
+| `tests/arduino.rs`, `tests/arduino/` | the board on the port `ZETASERIAL_ARDUINO` names, run by hand: the link's thread, the terminal's screen and zetaSerial's console on the test program; `zetaserial_test/` is that program, `lint/` what the gate's linter reads it with, `flash.ps1` (Windows) and `flash.sh` (macOS, Linux) flash it |
 | `tests/measures.rs` | the measurements of the console, the plot and the list of the ports, with an allocator that counts memory, run by hand |
 | `tests/assets.rs` | the form of each system's icons and of the `.desktop` file; under macOS, the icon the system draws at each size |
 | `tests/licences.rs` | the licence record: making it, and checking it follows the machine's dependencies |
@@ -256,7 +257,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | ureq | 3.5.2 | **Check for updates**: one HTTPS request to GitHub, at start and at a click, through rustls and its ring cryptography, Mozilla's roots built in (webpki-roots), without OpenSSL or gzip |
 | winit (Linux) | 0.30.13 | under Wayland, the title bar the window draws itself; under WSL, the choice of X11 |
 | zbus (Linux) | 5.19.0 | the desktop's theme, asked over D-Bus; eframe and rfd bring it already |
-| winresource (Windows, build) | 0.1.31 | the icon of `rsc.exe` |
+| winresource (Windows, build) | 0.1.31 | the icon of `zetaserial.exe` |
 | egui_kittest, ab_glyph (tests) | 0.36.2, 0.2.33 | the window driven without a screen; the fonts' tables |
 | Lucide | 1.74.0 | the icons' font (ISC, and MIT for what comes from Feather) |
 
@@ -271,7 +272,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 
 The components' notices go with each copy:
 
-- **RSC carries them in itself**: Settings, About. Each component, its licence, where its source code is, and its texts. **Save the notices…** writes, into a file to join to a copy (`RSC-LICENSES.txt`), RSC's licence then all these notices. The components' alone are also in `assets/licences/THIRD-PARTY-LICENSES.txt`.
+- **zetaSerial carries them in itself**: Settings, About. Each component, its licence, where its source code is, and its texts. **Save the notices…** writes, into a file to join to a copy (`zetaSerial-LICENSES.txt`), zetaSerial's licence then all these notices. The components' alone are also in `assets/licences/THIRD-PARTY-LICENSES.txt`.
 - **The record** is `assets/licences/licences.json`, made by `tests/licences.rs`:
   - the list of each target comes from `cargo tree`, along the program's dependencies only (not `cargo metadata`, which would count `wgpu`, turned on by a dependency of the tests);
   - the texts come from each package's licence files, in cargo's cache;
@@ -279,5 +280,5 @@ The components' notices go with each copy:
 - **After an update of the packages**, the test suite fails until the record is made again. Make it again on a machine whose cargo cache has the packages of the four targets (`cargo fetch --locked` if some are missing):
 
 ```bash
-RSC_LICENCES=write cargo test --test licences write_the_record
+ZETASERIAL_LICENCES=write cargo test --test licences write_the_record
 ```

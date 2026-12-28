@@ -1,5 +1,5 @@
-# RSC's real window on a real Arduino running RSC's test program (tests/arduino/rsc_test), driven
-# by Windows' real keyboard: the keys go through the system and winit to RSC, and from RSC to the
+# zetaSerial's real window on a real Arduino running zetaSerial's test program (tests/arduino/zetaserial_test), driven
+# by Windows' real keyboard: the keys go through the system and winit to zetaSerial, and from zetaSerial to the
 # board. The one path the tests' harness does not take. Windows only.
 #
 #   .\scripts\device-check.ps1 -Port COM10            the console, its size, a menu, colours, measures
@@ -12,10 +12,10 @@
 # listened to: the state line must be heard. The descriptions (FullDescription) and the live setting
 # are not read: Windows PowerShell's UI Automation does not support them.
 #
-# The port must carry an Arduino (USB vendor 2341): any other is refused. RSC runs on a settings file
+# The port must carry an Arduino (USB vendor 2341): any other is refused. zetaSerial runs on a settings file
 # of its own: a tab on that port, in the terminal mode; with -Curves, the curves on, pressure in the
 # chart below. It is connected through the accessibility of Windows; then the keys are typed with
-# RSC's window in front, checked before each key: if another window took the front, the run stops.
+# zetaSerial's window in front, checked before each key: if another window took the front, the run stops.
 # Do not type meanwhile (some 20 s). The window is captured at each step into
 # build\captures\device-*.png. eframe's app.ron is put back as it was.
 #
@@ -24,13 +24,13 @@
 param(
     [Parameter(Mandatory = $true)][string]$Port,
     [switch]$Curves,
-    [string]$Exe = (Join-Path $PSScriptRoot "..\build\rsc.exe"),
+    [string]$Exe = (Join-Path $PSScriptRoot "..\build\zetaserial.exe"),
     [string]$Out = (Join-Path $PSScriptRoot "..\build\captures")
 )
 
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path $Exe)) { throw "No ${Exe}: run .\build.ps1 first." }
-if (Get-Process -Name "rsc" -ErrorAction SilentlyContinue) { throw "RSC is running: close it first, app.ron is shared." }
+if (Get-Process -Name "zetaserial" -ErrorAction SilentlyContinue) { throw "zetaSerial is running: close it first, app.ron is shared." }
 
 $usb = $null
 foreach ($entity in Get-CimInstance Win32_PnPEntity) {
@@ -126,7 +126,7 @@ function Capture([IntPtr]$hwnd, [string]$file) {
     Write-Host "  -> $file"
 }
 
-# RSC's window brought in front. Windows lets a program in the background do it only while its input
+# zetaSerial's window brought in front. Windows lets a program in the background do it only while its input
 # is joined to the one of the window in front. No mouse, no key: if it fails, the run stops there.
 function Show-Front([IntPtr]$hwnd) {
     $front = [Device.Win]::GetForegroundWindow()
@@ -142,7 +142,7 @@ function Show-Front([IntPtr]$hwnd) {
         if ($joined) { [Device.Win]::AttachThreadInput($mine, $theirs, $false) | Out-Null }
     }
     Start-Sleep -Milliseconds 500
-    if ([Device.Win]::GetForegroundWindow() -ne $hwnd) { throw "RSC's window could not be brought in front: nothing typed." }
+    if ([Device.Win]::GetForegroundWindow() -ne $hwnd) { throw "zetaSerial's window could not be brought in front: nothing typed." }
 }
 
 # A button pressed through the accessibility: Invoke, or Select for a choice among a few.
@@ -154,17 +154,17 @@ function Press($element) {
     throw "Cannot press '$($element.Current.Name)'"
 }
 
-# Keys typed by Windows' keyboard, RSC's window in front or nothing typed at all.
+# Keys typed by Windows' keyboard, zetaSerial's window in front or nothing typed at all.
 function Send-Key([IntPtr]$hwnd, [string]$keys, [int]$wait = 800) {
-    if ([Device.Win]::GetForegroundWindow() -ne $hwnd) { throw "RSC's window is not in front: nothing typed." }
+    if ([Device.Win]::GetForegroundWindow() -ne $hwnd) { throw "zetaSerial's window is not in front: nothing typed." }
     [System.Windows.Forms.SendKeys]::SendWait($keys)
     Write-Host "  typed: $keys"
     Start-Sleep -Milliseconds $wait
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) "rsc-device-check"
+$work = Join-Path ([IO.Path]::GetTempPath()) "zetaserial-device-check"
 New-Item -ItemType Directory -Force $work, $Out | Out-Null
-$appRon = Join-Path $env:APPDATA "rsc\data\app.ron"
+$appRon = Join-Path $env:APPDATA "zetaserial\data\app.ron"
 $appRonKept = Join-Path $work "app.ron"
 $hadAppRon = Test-Path $appRon
 if ($hadAppRon) { Copy-Item $appRon $appRonKept -Force }
@@ -173,14 +173,14 @@ try {
     $settings = Join-Path $work "settings.json"
     $general = if ($Curves) { '{"terminal":true,"plot":true,"plot_below":["pressure"]}' } else { '{"terminal":true}' }
     ('{"general":' + $general + ',"tabs":[{"port":"' + $Port + '"}]}') | Set-Content -Encoding ascii $settings
-    $env:RSC_SETTINGS = $settings
+    $env:ZETASERIAL_SETTINGS = $settings
     $process = Start-Process -FilePath $Exe -RedirectStandardError (Join-Path $work "err.txt") -PassThru
     try {
         $clock = [Diagnostics.Stopwatch]::StartNew()
         while ($true) {
             $process.Refresh()
-            if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "RSC") { break }
-            if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of RSC within 30 s" }
+            if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "zetaSerial") { break }
+            if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of zetaSerial within 30 s" }
             Start-Sleep -Milliseconds 50
         }
         $hwnd = $process.MainWindowHandle
@@ -192,7 +192,7 @@ try {
         $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Find-Named $window $disconnect | Out-Null
         Write-Host "  connected to $Port"
-        # RSC in front: the keys typed go to it. (The accessibility's SetFocus refuses RSC's window:
+        # zetaSerial in front: the keys typed go to it. (The accessibility's SetFocus refuses zetaSerial's window:
         # "the target element cannot receive the focus".)
         Show-Front $hwnd
 
@@ -266,7 +266,7 @@ try {
     }
 }
 finally {
-    Remove-Item Env:\RSC_SETTINGS -ErrorAction SilentlyContinue
+    Remove-Item Env:\ZETASERIAL_SETTINGS -ErrorAction SilentlyContinue
     if ($hadAppRon -and ((Get-FileHash $appRon).Hash -ne (Get-FileHash $appRonKept).Hash)) {
         Copy-Item $appRonKept $appRon -Force
         Write-Host "app.ron changed by the run: put back as it was."

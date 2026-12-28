@@ -144,7 +144,7 @@ fn a_file_that_does_not_open_is_not_taken_for_no_file() {
 /// key that serde_json reads as JSON within JSON when its `raw_value` feature is on, which went past
 /// its limit of depth before 1.0.157 (RUSTSEC-2026-0650).
 #[test]
-fn a_file_nested_too_deep_does_not_stop_rsc() {
+fn a_file_nested_too_deep_does_not_stop_zetaserial() {
     let folder = test_folder("nested");
     let path = folder.join("settings.json");
     fs::write(&path, "[".repeat(100_000)).unwrap();
