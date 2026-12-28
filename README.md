@@ -72,6 +72,8 @@ SerialCraft started from what PuTTY does for a serial port, and is built around 
 - a profile is one click away, on the pill of the bar; a named device takes its profile on any port;
 - the log of a session starts and stops with one button, written as it goes.
 
+It also owes to Arduino's serial monitor and plotter (open it and read, the same format of readings, without the IDE), to Windows Terminal (copy and paste) and to tmux (the reference its terminal is checked against). SerialCraft is independent: it holds none of their code and is not affiliated with them.
+
 ## Build from source
 
 With [Rust](https://rustup.rs) 1.100 or later:
