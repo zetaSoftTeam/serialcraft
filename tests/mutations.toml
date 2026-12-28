@@ -432,6 +432,30 @@ old = 'X11_LIBRARIES.iter().all('
 new = 'X11_LIBRARIES.iter().any('
 test = 'cargo test --locked --lib under_wsl_wayland_stays_when_x11_could_not_open'
 
+# A window closed maximized is made so while hidden: under Windows, it flickers as it opens
+[[mutation]]
+id = 'X3'
+file = 'src/display.rs'
+old = '(window.with_maximized(false), maximized)'
+new = '(window, maximized)'
+test = 'cargo test --locked --lib a_window_to_maximize_is_made_at_its_size'
+
+# Through X11, it is made so while hidden: it can come back not maximized
+[[mutation]]
+id = 'X5'
+file = 'src/display.rs'
+old = 'system == "windows" || (system == "linux" && x11)'
+new = 'system == "windows" || (system == "linux" && !x11)'
+test = 'cargo test --locked --lib a_window_is_maximized_once_shown'
+
+# Made at its size, it is never maximized
+[[mutation]]
+id = 'X4'
+file = 'src/ui/mod.rs'
+old = 'if std::mem::take(&mut self.maximize) {'
+new = 'if false && std::mem::take(&mut self.maximize) {'
+test = 'cargo test --locked --lib a_window_closed_maximized_asks_to_be_once'
+
 # Nothing is heard while a file goes out: a disconnect waits behind the whole file
 [[mutation]]
 id = 'L1'

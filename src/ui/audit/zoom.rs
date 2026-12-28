@@ -348,6 +348,12 @@ fn the_window_fits_a_1366_768_screen_at_150_percent() {
     assert!(least.x <= 1366.0 / 1.5 - 1.0 && least.y <= 768.0 / 1.5 - 48.0 - 30.0 - 1.0, "{least:?}");
 }
 
+/// Whether the last frame asked the system to maximize the window.
+fn asks_to_be_maximized(harness: &Harness<App>) -> bool {
+    let window = harness.output().viewport_output.get(&egui::ViewportId::ROOT);
+    window.is_some_and(|output| output.commands.contains(&egui::ViewportCommand::Maximized(true)))
+}
+
 /// On a screen too low for the window with its title bar and the taskbar, SerialCraft asks at its start to
 /// be maximized: the system then gives it the room the taskbar leaves. eframe brings the size of the
 /// start (1100 × 720) down to the whole screen only, 910 × 512 on a 1366 × 768 at 150 %: 78 points
@@ -371,14 +377,28 @@ fn the_first_start_fits_a_small_screen() {
         let mut asked = false;
         for _ in 0..3 {
             harness.step();
-            asked |= harness
-                .output()
-                .viewport_output
-                .get(&egui::ViewportId::ROOT)
-                .is_some_and(|output| output.commands.contains(&egui::ViewportCommand::Maximized(true)));
+            asked |= asks_to_be_maximized(&harness);
         }
         assert_eq!(asked, maximized, "a screen of {screen:?}, a window of {window:?}: maximized");
     }
+}
+
+/// A window closed maximized opens at its size, where the system needs it (`display`), then asks to be
+/// maximized: once, with its first image, and whatever the room on the screen.
+#[test]
+fn a_window_closed_maximized_asks_to_be_once() {
+    let (mut harness, _fake) = open(Screen::Line, Theme::Light, WINDOW, 1.0, false);
+    harness.state_mut().maximize = true;
+    let viewport = harness.input_mut().viewports.get_mut(&egui::ViewportId::ROOT).expect("the window");
+    viewport.monitor_size = Some(egui::vec2(1536.0, 960.0));
+    viewport.inner_rect = Some(Rect::from_min_size(Pos2::ZERO, WINDOW));
+    let asked: Vec<bool> = (0..4)
+        .map(|_| {
+            harness.step();
+            asks_to_be_maximized(&harness)
+        })
+        .collect();
+    assert_eq!(asked, [true, false, false, false]);
 }
 
 /// Every chart shows two marks at least on its vertical axis, in full colour, whatever the range of

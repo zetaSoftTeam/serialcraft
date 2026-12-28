@@ -31,7 +31,7 @@ Proposed first, with its reason; the commit says so.
 
 ## What the gate does not check
 
-- The real window and a real device: `scripts/window-check.ps1`, `scripts/device-check.ps1` and `tests/arduino.rs` run by hand. The tests drive the window without a screen, on ports played in memory.
+- The real window and a real device: `scripts/window-check.ps1`, `scripts/window-check.sh`, `scripts/device-check.ps1` and `tests/arduino.rs` run by hand. The tests drive the window without a screen, on ports played in memory.
 - Whether the tests catch each mutation of `tests/mutations.toml`: they run by hand, before a release and after a change of the files they mutate. The gate only checks that each still applies.
 - What a screen reader says, and the speed: the audit and the measurements run by hand.
 - Linux arm64 on a real machine: the tests and the window ran in an Ubuntu container on 27 December 2026, never on a Raspberry Pi.

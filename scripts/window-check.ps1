@@ -6,6 +6,10 @@
 #
 #   .\scripts\window-check.ps1 -Port COM29                 light, then dark
 #   .\scripts\window-check.ps1 -Port COM29 -Theme dark     one theme
+#   .\scripts\window-check.ps1 -Opening                    the opening alone, without any port
+#
+# First its opening, as after a window closed maximized: shown once, with its content, and maximized.
+# Windows says each time a window is shown or hidden: hidden while it opens, it would flicker.
 #
 # The port must carry a USB device without a name: the pill gives the tab a profile, then the
 # device is named and keeps it. The port is listed, never opened. SerialCraft runs on a settings file of its
@@ -20,13 +24,15 @@
 # buttons, in French, are made of character codes.
 
 param(
-    [Parameter(Mandatory = $true)][string]$Port,
+    [string]$Port,
+    [switch]$Opening,
     [string[]]$Theme = @("light", "dark"),
     [string]$Exe = (Join-Path $PSScriptRoot "..\build\serialcraft.exe"),
     [string]$Out = (Join-Path $PSScriptRoot "..\build\captures")
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Port -and -not $Opening) { throw "-Port COM<n>, or -Opening for the opening alone." }
 if (-not (Test-Path $Exe)) { throw "No ${Exe}: run .\build.ps1 first." }
 if (Get-Process -Name "serialcraft" -ErrorAction SilentlyContinue) { throw "SerialCraft is running: close it first, app.ron is shared." }
 
@@ -43,6 +49,58 @@ Add-Type -Namespace Check -Name Win -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
 [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hwnd, ref POINT point);
 [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
+[DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr hwnd);
+'@
+# What Windows says of the windows, shown or hidden, between Start and Stop. Its events wait for the
+# thread that asked for them: none is missed, however short.
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Threading;
+namespace Check {
+    public class Change { public IntPtr Window; public bool Shown; public int Time; }
+    public static class Changes {
+        delegate void Said(IntPtr hook, uint kind, IntPtr hwnd, int part, int child, uint thread, uint time);
+        [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr Hwnd; public uint Kind; public IntPtr W, L; public uint Time; public int X, Y; }
+        [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint first, uint last, IntPtr module, Said said, uint process, uint thread, uint flags);
+        [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+        [DllImport("user32.dll")] static extern int GetMessage(out MSG message, IntPtr hwnd, uint first, uint last);
+        [DllImport("user32.dll")] static extern bool PostThreadMessage(uint thread, uint kind, IntPtr w, IntPtr l);
+        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+        const uint SHOW = 0x8002, HIDE = 0x8003, QUIT = 0x0012;
+        static readonly List<Change> changes = new List<Change>();
+        static Said said;
+        static Thread thread;
+        static uint id;
+        static bool heard;
+        public static bool Start() {
+            changes.Clear();
+            ManualResetEvent ready = new ManualResetEvent(false);
+            said = delegate(IntPtr hook, uint kind, IntPtr hwnd, int part, int child, uint from, uint time) {
+                if (part == 0 && child == 0) { changes.Add(new Change { Window = hwnd, Shown = kind == SHOW, Time = unchecked((int)time) }); }
+            };
+            thread = new Thread(delegate() {
+                id = GetCurrentThreadId();
+                IntPtr hook = SetWinEventHook(SHOW, HIDE, IntPtr.Zero, said, 0, 0, 0);
+                heard = hook != IntPtr.Zero;
+                ready.Set();
+                MSG message;
+                while (heard && GetMessage(out message, IntPtr.Zero, 0, 0) > 0) { }
+                if (heard) { UnhookWinEvent(hook); }
+            });
+            thread.IsBackground = true;
+            thread.Start();
+            ready.WaitOne();
+            return heard;
+        }
+        public static Change[] Stop() {
+            PostThreadMessage(id, QUIT, IntPtr.Zero, IntPtr.Zero);
+            thread.Join();
+            return changes.ToArray();
+        }
+    }
+}
 '@
 # The window's real pixels, whatever the display's scale.
 [Check.Win]::SetProcessDPIAware() | Out-Null
@@ -172,6 +230,48 @@ function Capture([IntPtr]$hwnd, [string]$file) {
     Write-Host "  -> $file"
 }
 
+# The window of $process, once it shows.
+function Wait-Window($process) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        $process.Refresh()
+        if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "SerialCraft") { return $process.MainWindowHandle }
+        if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of SerialCraft within 30 s" }
+        Start-Sleep -Milliseconds 50
+    }
+}
+
+# SerialCraft opened as after a window closed maximized: its place, as eframe writes it in app.ron.
+function Test-Opening {
+    $place = '(inner_position_pixels:Some((x:108.0,y:131.0)),outer_position_pixels:Some((x:100.0,y:100.0)),fullscreen:false,maximized:true,inner_size_points:Some((x:1100.0,y:720.0)))'
+    New-Item -ItemType Directory -Force (Split-Path $appRon) | Out-Null
+    ('{"window":"' + $place + '"}') | Set-Content -Encoding ascii $appRon
+    $env:SERIALCRAFT_SETTINGS = Join-Path $work "settings-opening.json"
+    '{"general":{},"check_at_start":false}' | Set-Content -Encoding ascii $env:SERIALCRAFT_SETTINGS
+    if (-not [Check.Changes]::Start()) { throw "Windows does not say when a window is shown" }
+    $start = [Environment]::TickCount
+    $process = Start-Process -FilePath $Exe -RedirectStandardError (Join-Path $work "err-opening.txt") -PassThru
+    try {
+        $hwnd = Wait-Window $process
+        # Past the first image, and Windows' animation.
+        Start-Sleep -Seconds 2
+        $maximized = [Check.Win]::IsZoomed($hwnd)
+    }
+    finally {
+        $changes = @([Check.Changes]::Stop())
+        if (-not $process.HasExited) {
+            Stop-Process -Id $process.Id -Force
+            $process.WaitForExit(10000) | Out-Null
+        }
+    }
+    $ours = @($changes | Where-Object { $_.Window -eq $hwnd })
+    $said = ($ours | ForEach-Object { "{0} at {1} ms" -f $(if ($_.Shown) { "shown" } else { "hidden" }), ($_.Time - $start) }) -join ", "
+    Write-Host "  the opening of a maximized window: $said; maximized: $maximized"
+    if (@($ours | Where-Object { $_.Shown }).Count -eq 0) { throw "Windows said nothing of the window: nothing is checked" }
+    if (@($ours | Where-Object { -not $_.Shown }).Count -ne 0) { throw "The window is hidden while it opens: it flickers" }
+    if (-not $maximized) { throw "A window closed maximized does not open so" }
+}
+
 $work = Join-Path ([IO.Path]::GetTempPath()) "serialcraft-window-check"
 New-Item -ItemType Directory -Force $work | Out-Null
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -183,7 +283,10 @@ $hadAppRon = Test-Path $appRon
 if ($hadAppRon) { Copy-Item $appRon $appRonKept -Force }
 
 try {
+    Test-Opening
+    if ($hadAppRon) { Copy-Item $appRonKept $appRon -Force } else { Remove-Item $appRon }
     foreach ($look in $Theme) {
+        if ($Opening) { break }
         Write-Host "== $look"
         $settings = Join-Path $work "settings-$look.json"
         # As SerialCraft writes it: "general" always, even empty.
@@ -193,14 +296,7 @@ try {
         # program on a network path.
         $process = Start-Process -FilePath $Exe -RedirectStandardError (Join-Path $work "err-$look.txt") -PassThru
         try {
-            $clock = [Diagnostics.Stopwatch]::StartNew()
-            while ($true) {
-                $process.Refresh()
-                if ($process.MainWindowHandle -ne [IntPtr]::Zero -and (Title $process.MainWindowHandle) -eq "SerialCraft") { break }
-                if ($process.HasExited -or $clock.Elapsed.TotalSeconds -gt 30) { throw "No window of SerialCraft within 30 s" }
-                Start-Sleep -Milliseconds 50
-            }
-            $hwnd = $process.MainWindowHandle
+            $hwnd = Wait-Window $process
             # The ports listed, the first frames drawn.
             Start-Sleep -Seconds 3
             $window = $Element::FromHandle($hwnd)

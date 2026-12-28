@@ -271,6 +271,8 @@ pub struct App {
     pill_problem: Option<String>,
     /// The keyboard moves the focus (Tab), so the focus ring shows; a press of the pointer ends it.
     keyboard: bool,
+    /// To be maximized as soon as it shows: it was closed so.
+    maximize: bool,
     /// The window's size was held against the screen's, once at the start.
     screen_checked: bool,
     clock: fn() -> Time,
@@ -319,6 +321,7 @@ impl App {
             pill_name: String::new(),
             pill_problem: None,
             keyboard: false,
+            maximize: false,
             screen_checked: false,
             clock,
         };
@@ -334,9 +337,10 @@ impl App {
         app
     }
 
-    /// The window on the machine's ports, its settings in the usual file.
-    pub fn system(cc: &eframe::CreationContext) -> Self {
-        Self::new(&cc.egui_ctx, settings_path(), Machine::system(), now)
+    /// The window on the machine's ports, its settings in the usual file. `maximize`: it is to be
+    /// maximized as soon as it shows.
+    pub fn system(cc: &eframe::CreationContext, maximize: bool) -> Self {
+        Self { maximize, ..Self::new(&cc.egui_ctx, settings_path(), Machine::system(), now) }
     }
 
     fn active(&self) -> usize {
@@ -349,6 +353,11 @@ impl App {
     /// maximized: the system then gives it the room the taskbar leaves (a 1366 × 768 laptop at 150 %,
     /// 19/11/2026). Once, as soon as the system tells the screen's size.
     fn fit_the_screen(&mut self, ctx: &egui::Context) {
+        // eframe does what is asked during the first frame once it is drawn and the window shown.
+        if std::mem::take(&mut self.maximize) {
+            self.screen_checked = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+        }
         if self.screen_checked {
             return;
         }

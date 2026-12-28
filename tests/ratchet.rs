@@ -17,7 +17,7 @@ const BUDGET: usize = 600;
 const IN_A_CYCLE: usize = 0;
 
 /// The lines of the code, tests apart, in a block of `BLOCK` found again in another place.
-const REPEATED: usize = 40;
+const REPEATED: usize = 24;
 
 /// The size of a block, in lines that carry logic.
 const BLOCK: usize = 6;

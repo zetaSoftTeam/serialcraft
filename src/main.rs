@@ -5,14 +5,20 @@
 // No unsafe code, as in the library.
 #![forbid(unsafe_code)]
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use eframe::egui;
-use serialcraft::{former_name, ui};
+use serialcraft::{display, former_name, ui};
 
 fn main() -> eframe::Result {
     // Before the window: eframe reads its place as it opens.
     if let Err(error) = former_name::bring(ui::APP_ID) {
         eprintln!("the settings kept under a former name are read where they are: {error}");
     }
+    // Known as the window is made, from its place kept; read as the application opens.
+    let maximize = Rc::new(Cell::new(false));
+    let asked = Rc::clone(&maximize);
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(ui::TITLE)
@@ -21,12 +27,19 @@ fn main() -> eframe::Result {
             .with_inner_size([1100.0, 720.0])
             .with_min_inner_size(ui::MIN_SIZE),
         #[cfg(target_os = "linux")]
-        event_loop_builder: serialcraft::display::through_x11().then(|| -> eframe::EventLoopBuilderHook {
+        event_loop_builder: display::through_x11().then(|| -> eframe::EventLoopBuilderHook {
             Box::new(|builder| {
                 winit::platform::x11::EventLoopBuilderExtX11::with_x11(builder);
             })
         }),
+        window_builder: display::maximized_once_shown().then(|| -> eframe::WindowBuilderHook {
+            Box::new(move |window| {
+                let (window, maximized) = display::not_yet_maximized(window);
+                asked.set(maximized);
+                window
+            })
+        }),
         ..Default::default()
     };
-    eframe::run_native(ui::APP_ID, options, Box::new(|cc| Ok(Box::new(ui::App::system(cc)))))
+    eframe::run_native(ui::APP_ID, options, Box::new(move |cc| Ok(Box::new(ui::App::system(cc, maximize.get())))))
 }
