@@ -7,11 +7,11 @@ use std::time::Duration;
 use serde::Deserialize;
 
 /// The latest release of zetaSerial, as GitHub's API gives it: drafts and pre-releases left out.
-pub const LATEST: &str = "https://api.github.com/repos/zetaSoftTeam/rsc/releases/latest";
+pub const LATEST: &str = "https://api.github.com/repos/zetaSoftTeam/zetaserial/releases/latest";
 
 /// The page of the latest release, where a newer version is downloaded. Written here, never taken
 /// from the answer: zetaSerial opens no address that the network gave it.
-pub const PAGE: &str = "https://github.com/zetaSoftTeam/rsc/releases/latest";
+pub const PAGE: &str = "https://github.com/zetaSoftTeam/zetaserial/releases/latest";
 
 /// The longest wait for GitHub, from the request to the end of its answer.
 pub const DEADLINE: Duration = Duration::from_secs(10);

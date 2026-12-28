@@ -4,8 +4,8 @@
 
 **A desktop serial console for boards, sensors and modems: several ports at once, profiles, curves and a full terminal mode.**
 
-[![CI](https://github.com/zetaSoftTeam/rsc/actions/workflows/ci.yml/badge.svg)](https://github.com/zetaSoftTeam/rsc/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/zetaSoftTeam/rsc)](https://github.com/zetaSoftTeam/rsc/releases/latest)
+[![CI](https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml/badge.svg)](https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/zetaSoftTeam/zetaserial)](https://github.com/zetaSoftTeam/zetaserial/releases/latest)
 ![Licence: EPL-2.0](https://img.shields.io/badge/licence-EPL--2.0-blue)
 ![Windows, macOS, Linux](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational)
 
@@ -17,7 +17,7 @@ zetaSerial was named RSC up to version 0.2.1. At its first start, it takes over 
 
 ## Download
 
-Take the archive of your system from the [latest release](https://github.com/zetaSoftTeam/rsc/releases/latest):
+Take the archive of your system from the [latest release](https://github.com/zetaSoftTeam/zetaserial/releases/latest):
 
 | System | Archive | Then |
 |---|---|---|
@@ -26,7 +26,7 @@ Take the archive of your system from the [latest release](https://github.com/zet
 | Linux, x86-64 | `zetaserial-<version>-linux-x86_64.tar.gz` | extract it and run `./install.sh`: zetaSerial is in your menus |
 | Linux, arm64 (Raspberry Pi OS 64-bit) | `zetaserial-<version>-linux-arm64.tar.gz` | the same |
 
-zetaSerial's executables are not signed with a paid certificate: the first time, Windows SmartScreen or [macOS](https://support.apple.com/guide/mac-help/mh40616/mac) may say their publisher is unknown. Each release publishes the SHA-256 of its archives (`SHA256SUMS.txt`) and an attestation that they were built here, from the tagged sources: `gh attestation verify <archive> --repo zetaSoftTeam/rsc`.
+zetaSerial's executables are not signed with a paid certificate: the first time, Windows SmartScreen or [macOS](https://support.apple.com/guide/mac-help/mh40616/mac) may say their publisher is unknown. Each release publishes the SHA-256 of its archives (`SHA256SUMS.txt`) and an attestation that they were built here, from the tagged sources: `gh attestation verify <archive> --repo zetaSoftTeam/zetaserial`.
 
 The archives up to 0.2.1 bear the former name, `rsc-<version>-…`, with `rsc.exe` and `RSC.app` in them. To move from one of them: under Linux, `./install.sh` takes the former program away; under Windows and macOS, delete it yourself.
 
@@ -83,7 +83,7 @@ It adds ideas of its own: several ports at once, one per tab; a plot of the read
 - [Contributing](CONTRIBUTING.md): the rules of the code, and the gate to pass before a commit.
 - [Security policy](SECURITY.md): the versions followed, and how to report a vulnerability in private.
 
-Something does not work? [Open an issue](https://github.com/zetaSoftTeam/rsc/issues/new/choose), with zetaSerial's version, your system and the device. A vulnerability goes through the security policy instead.
+Something does not work? [Open an issue](https://github.com/zetaSoftTeam/zetaserial/issues/new/choose), with zetaSerial's version, your system and the device. A vulnerability goes through the security policy instead.
 
 ## Platforms
 
@@ -92,7 +92,7 @@ Something does not work? [Open an issue](https://github.com/zetaSoftTeam/rsc/iss
 | Windows 11, x86-64 | tested: test suite, the real window, real devices |
 | Linux x86-64 | tested: test suite, the real window; under WSL, install `libxkbcommon-x11` (`libxkbcommon-x11-0` on Debian and Ubuntu): without it, [a defect of WSL's display](https://github.com/microsoft/wslg/issues/1386) can close the window as it starts |
 | macOS, Apple silicon | test suite; `zetaSerial.app` built and started |
-| Linux arm64 | built, never run |
+| Linux arm64 | test suite and the real window in an Ubuntu 24.04 container; never run on a Raspberry Pi |
 
 ## Licence
 

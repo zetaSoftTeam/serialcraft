@@ -10,7 +10,7 @@ description = "zetaSerial, a desktop serial terminal: pick a port, set the link,
 # Eclipse Public License 2.0, with no Secondary License: LICENSE.
 license = "EPL-2.0"
 # Where its source code is: the window's "About" section and zetaSerial's own notice say it.
-repository = "https://github.com/zetaSoftTeam/rsc"
+repository = "https://github.com/zetaSoftTeam/zetaserial"
 
 # Its own root: it is not a member of any workspace.
 [workspace]

@@ -2,7 +2,7 @@
 
 ## Versions followed
 
-Security fixes go into the [latest release](https://github.com/zetaSoftTeam/rsc/releases/latest) of zetaSerial, and earlier versions get none: update to the latest one.
+Security fixes go into the [latest release](https://github.com/zetaSoftTeam/zetaserial/releases/latest) of zetaSerial, and earlier versions get none: update to the latest one.
 
 ## Reporting a vulnerability
 

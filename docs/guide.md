@@ -122,7 +122,7 @@ The files of earlier versions are recognised by the keys only they wrote; a file
 
 ## Security
 
-zetaSerial connects to the network for one thing only: to know whether a newer version is out. At each start, and when you click **Check for updates** in About, it sends one request to GitHub, `https://api.github.com/repos/zetaSoftTeam/rsc/releases/latest`, over HTTPS, with zetaSerial's version as its user agent: GitHub sees your address and that version, nothing else leaves. The switch **Check for updates at start**, in About, turns the check at start off: zetaSerial then asks only at your click.
+zetaSerial connects to the network for one thing only: to know whether a newer version is out. At each start, and when you click **Check for updates** in About, it sends one request to GitHub, `https://api.github.com/repos/zetaSoftTeam/zetaserial/releases/latest`, over HTTPS, with zetaSerial's version as its user agent: GitHub sees your address and that version, nothing else leaves. The switch **Check for updates at start**, in About, turns the check at start off: zetaSerial then asks only at your click.
 
 When a newer version is out, a sign with its number shows at the left of zetaSoft's logo, at the top right of the window; About says it too. The sign opens the release's page in your browser: zetaSerial downloads nothing itself. A check at start that fails says nothing; a check you asked for says why, with the system's technical detail on a line of its own.
 

@@ -34,7 +34,7 @@ zetaSerial is built from its sources with Rust (1.100 or later).
 
 ## Releases
 
-A tag `v<version>`, the version of `Cargo.toml`, publishes a release: `.github/workflows/release.yml` builds zetaSerial on each system, archives it with `LICENSE` and the components' notices, then publishes the archives with their SHA-256 (`SHA256SUMS.txt`) and an attestation of where they were built (`gh attestation verify <archive> --repo zetaSoftTeam/rsc`). The archives of 0.1.0 were built before the repository moved here: `--owner jferdelyi` in place of `--repo`. `zetaSerial.app` is signed ad hoc, which costs nothing; the executables are not signed with a paid certificate. Run by hand (Run workflow, in the Actions tab), the same workflow builds the archives and keeps them with the run, without publishing anything.
+A tag `v<version>`, the version of `Cargo.toml`, publishes a release: `.github/workflows/release.yml` builds zetaSerial on each system, archives it with `LICENSE` and the components' notices, then publishes the archives with their SHA-256 (`SHA256SUMS.txt`) and an attestation of where they were built (`gh attestation verify <archive> --repo zetaSoftTeam/zetaserial`). The archives of RSC, up to 0.2.1, were built under the repository's former names: `--owner zetaSoftTeam` in place of `--repo`, and `--owner jferdelyi` for 0.1.0. `zetaSerial.app` is signed ad hoc, which costs nothing; the executables are not signed with a paid certificate. Run by hand (Run workflow, in the Actions tab), the same workflow builds the archives and keeps them with the run, without publishing anything.
 
 ```bash
 git tag -a v0.3.0 -m "zetaSerial 0.3.0"
