@@ -7,7 +7,7 @@ What RSC carries besides its code: its logo and icons, the icons' font, the lice
 | `rsc.svg` | RSC's logo: a serial connector drawn by hand, a signal on it, on a gradient tile |
 | `rsc-256.png` | the window's icon under Windows and Linux, drawn from the logo |
 | `rsc.ico` | the Windows executable's icon (16 to 256 pixels), put into `rsc.exe` by `build.rs` |
-| `rsc.icns` | the icon of `RSC.app` under macOS, 16 to 1024 pixels, on Apple's grid: the tile 824 pixels in a square of 1024, a soft shadow under it |
+| `rsc.icns` | the icon of `RSC.app` under macOS, 64 to 1024 pixels (macOS draws the smaller ones from these: it spoils those a file gives it), on Apple's grid: the tile 824 pixels in a square of 1024, a soft shadow under it |
 | `rsc-macos-512.png` | the window's icon under macOS, on the same grid: the Dock shows it while RSC runs |
 | `linux/rsc-<size>.png` | the Linux icons, 16 to 256 pixels, that `rsc.desktop` names |
 | `rsc.desktop` | RSC's entry in the Linux menus |

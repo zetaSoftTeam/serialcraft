@@ -1,6 +1,6 @@
 //! RSC's icon on each system, checked in its form: rsc.ico for Windows (build.rs puts it in rsc.exe),
-//! the PNGs and the .desktop file for Linux (build.sh --install), rsc.icns for macOS (RSC.app), and the
-//! margin a macOS icon keeps around its tile. Each check is shown to fail on a file spoilt on purpose.
+//! the PNGs and the .desktop file for Linux (build.sh --install), rsc.icns for macOS (RSC.app), the
+//! margin a macOS icon keeps around its tile, and what macOS draws from it at each size. Each check is shown to fail on a file spoilt on purpose.
 
 use std::collections::BTreeMap;
 
@@ -92,6 +92,62 @@ fn iconutil_widths(icns: &[u8], name: &str) -> BTreeMap<String, u32> {
     images.collect()
 }
 
+/// Draws an application's icon as the system gives it, on a screen that is not retina, into
+/// `<folder>/<side>.png` for each side: the arguments are the application, the folder and the sides.
+#[cfg(target_os = "macos")]
+const DRAW_ICON: &str = r"
+ObjC.import('AppKit');
+function run(args) {
+    const icon = $.NSWorkspace.sharedWorkspace.iconForFile(args[0]);
+    for (const side of args.slice(2).map(Number)) {
+        const image = $.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(null, side, side, 8, 4, true, false, $.NSDeviceRGBColorSpace, 0, 0);
+        $.NSGraphicsContext.setCurrentContext($.NSGraphicsContext.graphicsContextWithBitmapImageRep(image));
+        icon.drawInRect($.NSMakeRect(0, 0, side, side));
+        image.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $({})).writeToFileAtomically(args[1] + '/' + side + '.png', true);
+    }
+}";
+
+/// The icons macOS draws, a side each, for an application that carries this .icns. The application is a
+/// new one at each run: the system keeps the icons it has already drawn.
+#[cfg(target_os = "macos")]
+fn drawn_by_macos(icns: &[u8], sides: &[u32]) -> Vec<eframe::egui::IconData> {
+    let name = format!("icon-{}", std::process::id());
+    let folder = std::env::temp_dir().join("rsc-tests").join(&name);
+    let contents = folder.join("Icon.app").join("Contents");
+    for part in ["MacOS", "Resources"] {
+        std::fs::create_dir_all(contents.join(part)).expect("an application");
+    }
+    let keys = [("CFBundleExecutable", "icon"), ("CFBundleIconFile", "icon"), ("CFBundleIdentifier", &name), ("CFBundlePackageType", "APPL")];
+    let keys: String = keys.iter().map(|(key, value)| format!("<key>{key}</key><string>{value}</string>")).collect();
+    std::fs::write(contents.join("Info.plist"), format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>{keys}</dict></plist>"))
+        .expect("its Info.plist");
+    std::fs::copy("/usr/bin/true", contents.join("MacOS").join("icon")).expect("its executable");
+    std::fs::write(contents.join("Resources").join("icon.icns"), icns).expect("its icon");
+    let mut script = std::process::Command::new("osascript");
+    script.args(["-l", "JavaScript", "-e", DRAW_ICON]).arg(folder.join("Icon.app")).arg(&folder).args(sides.iter().map(u32::to_string));
+    assert!(script.status().expect("osascript runs").success(), "macOS draws the icon");
+    let read = |side: &u32| std::fs::read(folder.join(format!("{side}.png"))).expect("an icon drawn");
+    let icons = sides.iter().map(|side| eframe::icon_data::from_png_bytes(&read(side)).expect("a PNG")).collect();
+    std::fs::remove_dir_all(&folder).expect("the application removed");
+    icons
+}
+
+/// What is wrong in a drawing of RSC's logo. Its gradient goes from orange to violet and its signal is
+/// white: nowhere is there more green than red, but for a few levels of rounding. Its tile reaches its
+/// margin: an eighth of the side in, on the middle row, is the gradient, not a grey plate under a
+/// smaller logo.
+#[cfg(target_os = "macos")]
+fn logo_fault(icon: &eframe::egui::IconData) -> Option<String> {
+    let noise = icon.rgba.chunks(4).filter(|pixel| pixel[3] > 128 && pixel[1] > pixel[0].saturating_add(16)).count();
+    if noise > 0 {
+        return Some(format!("{noise} pixels of noise"));
+    }
+    let at = ((icon.height / 2 * icon.width + icon.width / 8) * 4) as usize;
+    let edge = &icon.rgba[at..at + 4];
+    let spread = edge[..3].iter().max().unwrap() - edge[..3].iter().min().unwrap();
+    (edge[3] < 128 || spread < 60).then(|| format!("no gradient at the tile's edge: {edge:?}"))
+}
+
 /// The width of an icon's tile across its middle row (the pixels more opaque than not, so not a soft
 /// shadow), and the icon's own width.
 fn tile_width(png: &[u8]) -> Result<(u32, u32), String> {
@@ -149,19 +205,7 @@ fn the_linux_icons_are_pngs_of_their_size() {
 #[test]
 fn the_macos_icon_holds_the_sizes_of_its_types() {
     let entries = icns_entries(&asset("rsc.icns")).expect("rsc.icns reads");
-    let expected = [
-        ("ic07", 128),
-        ("ic08", 256),
-        ("ic09", 512),
-        ("ic10", 1024),
-        ("ic11", 32),
-        ("ic12", 64),
-        ("ic13", 256),
-        ("ic14", 512),
-        ("icp4", 16),
-        ("icp5", 32),
-        ("icp6", 48),
-    ];
+    let expected = [("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024), ("ic12", 64), ("ic13", 256), ("ic14", 512)];
     assert_eq!(entries, expected.iter().map(|(kind, size)| ((*kind).to_owned(), *size)).collect());
     let mut spoilt = asset("rsc.icns");
     spoilt.truncate(spoilt.len() - 10);
@@ -172,10 +216,6 @@ fn the_macos_icon_holds_the_sizes_of_its_types() {
 #[cfg(target_os = "macos")]
 fn apple_s_iconutil_finds_each_image_of_the_macos_icon_at_its_size() {
     let names = [
-        ("icp4", "icon_16x16.png"),
-        ("icp5", "icon_32x32.png"),
-        ("ic11", "icon_16x16@2x.png"),
-        ("icp6", "icon_48x48.png"),
         ("ic12", "icon_32x32@2x.png"),
         ("ic07", "icon_128x128.png"),
         ("ic08", "icon_256x256.png"),
@@ -196,6 +236,21 @@ fn apple_s_iconutil_finds_each_image_of_the_macos_icon_at_its_size() {
     images.insert("icp6".into(), bigger);
     assert_eq!(iconutil_widths(&icns_of(&images), "spoilt").get("icon_48x48.png"), Some(&48), "brought down to 48");
     assert_eq!(icns_entries(&icns_of(&images)).expect("the spoilt icns reads").get("icp6"), Some(&64));
+}
+
+#[test]
+#[cfg(target_os = "macos")]
+fn macos_draws_the_whole_logo_at_every_size() {
+    let sides = [16, 20, 24, 32, 48, 64, 128];
+    let mut icons = drawn_by_macos(&asset("rsc.icns"), &sides);
+    let faults: Vec<_> = sides.iter().zip(&icons).filter_map(|(side, icon)| logo_fault(icon).map(|fault| (side, fault))).collect();
+    assert!(faults.is_empty(), "{faults:?}");
+    // A grey edge, then a green pixel: each is seen.
+    let at = (16 * 32 + 4) * 4;
+    icons[3].rgba[at..at + 4].copy_from_slice(&[210, 210, 210, 255]);
+    assert!(logo_fault(&icons[3]).is_some_and(|fault| fault.starts_with("no gradient")));
+    icons[3].rgba[at..at + 4].copy_from_slice(&[40, 200, 40, 255]);
+    assert_eq!(logo_fault(&icons[3]).as_deref(), Some("1 pixels of noise"));
 }
 
 #[test]

@@ -2,7 +2,7 @@
 connector drawn by hand, a little crooked, its outline and a signal on it in white, on a tile in the
 signal's gradient, with a soft shadow.
 
-Under macOS, the same logo on Apple's grid: rsc.icns (the icon of RSC.app, 16 to 1024 pixels) and
+Under macOS, the same logo on Apple's grid: rsc.icns (the icon of RSC.app, 64 to 1024 pixels) and
 rsc-macos-512.png (the window's icon there, which the Dock shows while RSC runs).
 
     python make_icons.py
@@ -48,11 +48,10 @@ MACOS_SHADOW_DROP = 10
 MACOS_SHADOW_BLUR = 16
 MACOS_SHADOW_OPACITY = 0.2
 # The types of an .icns image by its size; the @2x ones are the size below on a retina screen.
-# icp6 is 48 pixels: Apple's iconutil reads it so, and brings a bigger image down to 48.
+# None under 64 pixels: on a screen that is not retina, macOS 27 draws a small PNG of an application as
+# noise (icp4, icp5, icp6, ic11), and a small ARGB image (ic04, ic05) shrunk on a grey plate. Without
+# them, it brings the 64-pixel image down itself, and the logo is whole.
 ICNS_TYPES = {
-    16: [b"icp4"],
-    32: [b"icp5", b"ic11"],
-    48: [b"icp6"],
     64: [b"ic12"],
     128: [b"ic07"],
     256: [b"ic08", b"ic13"],

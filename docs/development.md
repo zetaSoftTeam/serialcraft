@@ -188,7 +188,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `tests/real_port.rs` | a real port named by `RSC_PORT`, run by hand |
 | `tests/arduino.rs`, `tests/arduino/` | the board on the port `RSC_ARDUINO` names, run by hand: the link's thread, the terminal's screen and RSC's console on the test program; `rsc_test/` is that program, `lint/` what the gate's linter reads it with, `flash.ps1` (Windows) and `flash.sh` (macOS, Linux) flash it |
 | `tests/measures.rs` | the measurements of the console, the plot and the list of the ports, with an allocator that counts memory, run by hand |
-| `tests/assets.rs` | the form of each system's icons and of the `.desktop` file |
+| `tests/assets.rs` | the form of each system's icons and of the `.desktop` file; under macOS, the icon the system draws at each size |
 | `tests/licences.rs` | the licence record: making it, and checking it follows the machine's dependencies |
 | `tests/ratchet.rs` | the figures that never get worse: 600 lines a file at most, no module of `src/` in a cycle, the lines found twice; a figure that goes down is lowered there in the same commit. It lists the files with git: in an archive of the sources, without the repository, it fails |
 | `tests/practices.rs` | what the commits and the files must show: the kind of each commit, a test with a feature, a test and a mutation with a fix, no test removed or ignored in silence, no draw without a seed in a test, the actions of the CI pinned; an exception is a line of the commit's message, `No-test:`, `No-mutation:` or `Tests-removed:`, with its reason. It reads the history with git: in a shallow clone or an archive of the sources, it fails |
