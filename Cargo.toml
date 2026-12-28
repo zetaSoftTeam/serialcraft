@@ -4,7 +4,7 @@
 name = "zetaserial"
 version = "0.3.0"
 edition = "2024"
-# The oldest Rust zetaSerial is built with: the one of this machine, older ones not tried.
+# The Rust the CI builds zetaSerial with; older ones are not tried.
 rust-version = "1.100"
 description = "zetaSerial, a desktop serial terminal: pick a port, set the link, read what the device sends as text or bytes, send it lines or files, keep a library of profiles and name USB devices, found on any port with their profile, several ports at once"
 # Eclipse Public License 2.0, with no Secondary License: LICENSE.

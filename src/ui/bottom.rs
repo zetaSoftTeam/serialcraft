@@ -236,7 +236,7 @@ impl App {
     }
 
     /// What the middle of the window shows, the curves on. On a window too low for the two,
-    /// « Les deux » is closed, and the one shown is chosen (WCAG 1.4.4).
+    /// **Both** is closed, and the one shown is chosen (WCAG 1.4.4).
     fn display_choice(&mut self, ui: &mut egui::Ui, i: usize) {
         let session = &mut self.sessions[i];
         let room = session.room_for_both;

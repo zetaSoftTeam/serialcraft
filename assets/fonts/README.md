@@ -1,8 +1,8 @@
-# Polices
+# Fonts
 
-| Fichier | Rôle | Provenance |
+| File | Role | Where it comes from |
 |---|---|---|
-| `lucide.ttf` | les icônes de la fenêtre (boutons, navigation des réglages) | paquet npm `lucide-static` 1.74.0, fichier `font/lucide.ttf`, tel quel |
-| `LICENSE-lucide.txt` | sa licence : ISC, et MIT pour les icônes reprises de Feather | le fichier `LICENSE` du même paquet, tel quel |
+| `lucide.ttf` | the window's icons (buttons, the sections of the settings) | npm package `lucide-static` 1.74.0, file `font/lucide.ttf`, as it is |
+| `LICENSE-lucide.txt` | its licence: ISC, and MIT for the icons taken from Feather | the `LICENSE` file of the same package, as it is |
 
-Les icônes s'appellent par leur nom dans `src/ui/icons.rs`, avec le point de code que donne `font/codepoints.json` du même paquet. Pour changer de version : reprendre ces deux fichiers d'un même paquet, puis relancer les tests, qui vérifient que chaque icône utilisée est dans la police.
+The icons are called by name in `src/ui/icons.rs`, with the code point that `font/codepoints.json` of the same package gives. To change version, take these two files from one package, then run the tests: they check that each icon used is in the font.

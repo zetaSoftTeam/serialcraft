@@ -1,19 +1,27 @@
-<a href="https://zetasoft.fr/"><img src="assets/zetasoft-96.png" width="48" height="48" align="right" alt="zetaSoft, zetasoft.fr"></a>
+<p align="center"><img src="assets/zetaserial-256.png" width="96" height="96" alt="zetaSerial's icon"></p>
 
-# zetaSerial · Serial console
+<h1 align="center">zetaSerial</h1>
 
-**A desktop serial console for boards, sensors and modems: several ports at once, profiles, curves and a full terminal mode.**
+<p align="center"><strong>A desktop serial console for boards, sensors and modems:<br>several ports at once, profiles, curves and a full terminal mode.</strong></p>
 
-[![CI](https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml/badge.svg)](https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/zetaSoftTeam/zetaserial)](https://github.com/zetaSoftTeam/zetaserial/releases/latest)
-![Licence: EPL-2.0](https://img.shields.io/badge/licence-EPL--2.0-blue)
-![Windows, macOS, Linux](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational)
+<p align="center">
+  <a href="#download">Download</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="docs/guide.md">User guide</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://zetasoft.fr/">zetaSoft</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml"><img src="https://github.com/zetaSoftTeam/zetaserial/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/zetaSoftTeam/zetaserial/releases/latest"><img src="https://img.shields.io/github/v/release/zetaSoftTeam/zetaserial" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-EPL--2.0-blue" alt="Licence: EPL-2.0"></a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Windows, macOS, Linux">
+</p>
 
 ![zetaSerial showing a board's start-up log in colour, a line sent and its answer](docs/screenshots/console-dark.png)
 
-zetaSerial is a desktop serial terminal for Windows, macOS and Linux. Pick a port, read what the device sends, send it lines or files, watch its readings as curves, or use it as a full terminal. Several ports at once, nothing to set up to begin.
-
-zetaSerial was named RSC up to version 0.2.1. At its first start, it takes over the settings kept under that name.
+Pick a port, read what the device sends, send it lines or files, watch its readings as curves, or use it as a full terminal. Nothing to set up to begin.
 
 ## Download
 
@@ -28,32 +36,22 @@ Take the archive of your system from the [latest release](https://github.com/zet
 
 zetaSerial's executables are not signed with a paid certificate: the first time, Windows SmartScreen or [macOS](https://support.apple.com/guide/mac-help/mh40616/mac) may say their publisher is unknown. Each release publishes the SHA-256 of its archives (`SHA256SUMS.txt`) and an attestation that they were built here, from the tagged sources: `gh attestation verify <archive> --repo zetaSoftTeam/zetaserial`.
 
-The archives up to 0.2.1 bear the former name, `rsc-<version>-…`, with `rsc.exe` and `RSC.app` in them. To move from one of them: under Linux, `./install.sh` takes the former program away; under Windows and macOS, delete it yourself.
-
 Under Linux, serial ports belong to a group: `sudo usermod -aG dialout $USER` (`uucp` on Arch), then log out and in again.
 
-## Build from source
-
-With [Rust](https://rustup.rs) 1.100 or later:
-
-| System | Command | Result |
-|---|---|---|
-| Windows | `.\build.ps1 -Install` | zetaSerial installed for you, in the Start menu |
-| macOS | `./build.sh` | `build/macos/zetaSerial.app` |
-| Linux | `./build.sh --install` | zetaSerial installed for you, in your menus |
+**You had RSC?** It is zetaSerial's former name, up to 0.2.1. zetaSerial takes over its settings at its first start. Under Linux, `./install.sh` takes RSC away; under Windows and macOS, delete it yourself.
 
 ## Getting started
 
 1. Plug the device in, pick it in the first list of the bar, set the baud rate, then **Connect**. What the device sends shows in the console.
 2. Type a line at the bottom, then Enter; the up and down arrows bring back the lines already sent.
-3. For other settings, click the **General profile** pill in the bar: create a profile from it, and give it to the device with **Name this device…**. zetaSerial finds the device again on any port, with its profile.
+3. For other settings, click the **General profile** pill in the bar: create a profile from it, and give it to the device with **Name this device…** in the same menu: zetaSerial then finds the device again on any port, with its profile.
 
 ## Features
 
 - **Several ports at once**, one per tab; a USB device you name is found again on any port.
-- **A console** in colour or in hexadecimal, with timestamps, copy, export and a log written as it goes.
+- **A console** in colour or in hexadecimal, with timestamps, a minimap, copy, export and a log written as it goes.
 - **A plot** of the readings a device writes (`temp=21.5 hum=40`, the Arduino plotter's format): curves in one or two charts, exported as CSV.
-- **A full terminal mode**: shells, vi, menus, 256 and direct colours, line drawing.
+- **A full terminal mode**: shells, vi, menus, 256 and direct colours, line drawing. Its screen is checked against tmux's on six recorded programs.
 - **A library of profiles**, each with all its link and display values.
 - **Keyboard and screen readers**: checked against WCAG 2.2 AA by automated tests.
 - **French or English**, light or dark.
@@ -68,13 +66,21 @@ With [Rust](https://rustup.rs) 1.100 or later:
 
 ## Why zetaSerial
 
-zetaSerial started from what PuTTY does for a serial port, the session written to a file included, and is built around boards that come and go:
+zetaSerial started from what PuTTY does for a serial port, and is built around boards that come and go:
 
 - a port that goes away closes nothing: the tab says so and, by default, opens it again as soon as the device is back;
 - a profile is one click away, on the pill of the bar; a named device takes its profile on any port;
 - the log of a session starts and stops with one button, written as it goes.
 
-It adds ideas of its own: several ports at once, one per tab; a plot of the readings a device writes, in the Arduino plotter's format, under the console; a console in hexadecimal, with a minimap; and a full terminal mode, its screen checked against tmux's on six recorded programs (bash, vi, less, nano, a menu, 256 colours).
+## Build from source
+
+With [Rust](https://rustup.rs) 1.100 or later:
+
+| System | Command | Result |
+|---|---|---|
+| Windows | `.\build.ps1 -Install` | zetaSerial installed for you, in the Start menu |
+| macOS | `./build.sh` | `build/macos/zetaSerial.app` |
+| Linux | `./build.sh --install` | zetaSerial installed for you, in your menus |
 
 ## Documentation
 
@@ -91,9 +97,9 @@ Something does not work? [Open an issue](https://github.com/zetaSoftTeam/zetaser
 |---|---|
 | Windows 11, x86-64 | tested: test suite, the real window, real devices |
 | Linux x86-64 | tested: test suite, the real window; under WSL, install `libxkbcommon-x11` (`libxkbcommon-x11-0` on Debian and Ubuntu): without it, [a defect of WSL's display](https://github.com/microsoft/wslg/issues/1386) can close the window as it starts |
-| macOS, Apple silicon | test suite; `zetaSerial.app` built and started |
+| macOS, Apple silicon | tested: test suite, the serial link on real boards; `zetaSerial.app` built and started |
 | Linux arm64 | test suite and the real window in an Ubuntu 24.04 container; never run on a Raspberry Pi |
 
 ## Licence
 
-zetaSerial © 2026 Jean-François Erdelyi, under the [Eclipse Public License 2.0](LICENSE). The licences of the components it is made of are in zetaSerial itself (Settings, About) and in each archive. zetaSoft's logo, in zetaSerial's window, in About and at the top of this page, is not covered by that licence: it belongs to Jean-François Erdelyi EI.
+zetaSerial © 2026 Jean-François Erdelyi, under the [Eclipse Public License 2.0](LICENSE). The licences of the components it is made of are in zetaSerial itself (Settings, About) and in each archive. zetaSoft's logo, in zetaSerial's window and in About, is not covered by that licence: it belongs to Jean-François Erdelyi EI.

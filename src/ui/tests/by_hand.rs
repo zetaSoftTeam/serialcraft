@@ -399,31 +399,38 @@ fn readme_screenshots() {
         harness.run();
         harness.render().unwrap().save(folder.join(file)).unwrap();
     };
-    // A board starting.
+    // A line of the board, `millis` after the connection: the console dates it then.
+    let says = |harness: &mut Harness<'static, App>, fake: &FakePorts, millis: i64, line: &str| {
+        SET_MILLIS.set(millis);
+        let before = harness.state().sessions[0].console.lines().len();
+        fake.device_sends(format!("{line}\r\n").as_bytes());
+        until(harness, line, |app| app.sessions[0].console.lines().len() > before);
+    };
+    // A board starting, each line at the time its own log gives.
     let boot = |harness: &mut Harness<'static, App>, fake: &FakePorts| {
-        for line in [
-            "\x1b[0;32mI (312) boot: ESP-IDF v5.3 2nd stage bootloader\x1b[0m",
-            "\x1b[0;32mI (598) main: firmware 0.4.2, board rev D\x1b[0m",
-            "\x1b[0;32mI (640) sensor: SHT40 found at 0x44\x1b[0m",
-            "\x1b[0;32mI (721) wifi: connecting to the access point\x1b[0m",
-            "\x1b[0;33mW (847) wifi: no access point saved, retrying in 5 s\x1b[0m",
-            "\x1b[0;32mI (1204) mqtt: connected to the broker\x1b[0m",
-            "ready, type help",
+        for (millis, line) in [
+            (312, "\x1b[0;32mI (312) boot: ESP-IDF v5.3 2nd stage bootloader\x1b[0m"),
+            (598, "\x1b[0;32mI (598) main: firmware 0.4.2, board rev D\x1b[0m"),
+            (640, "\x1b[0;32mI (640) sensor: SHT40 found at 0x44\x1b[0m"),
+            (721, "\x1b[0;32mI (721) wifi: connecting to the access point\x1b[0m"),
+            (1847, "\x1b[0;33mW (1847) wifi: weak signal, -78 dBm\x1b[0m"),
+            (2204, "\x1b[0;32mI (2204) mqtt: connected to the broker\x1b[0m"),
+            (2210, "ready, type help"),
         ] {
-            fake.device_sends(format!("{line}\r\n").as_bytes());
+            says(harness, fake, millis, line);
         }
-        until(harness, "boot lines", |app| console_text(app, 0).contains("type help"));
     };
     // The console: a board starting, then a line sent and its answer.
     for (theme, name) in [(settings::Theme::Dark, "dark"), (settings::Theme::Light, "light")] {
-        let (mut harness, fake) = window(settings(theme, false, false), &format!("console-{name}"), 640.0, clock);
+        SET_MILLIS.set(0);
+        let (mut harness, fake) = window(settings(theme, false, false), &format!("console-{name}"), 640.0, set_clock);
         boot(&mut harness, &fake);
+        SET_MILLIS.set(9_460);
         harness.state_mut().sessions[0].input = "read sensors".into();
         harness.get_by_label("Send").click();
         until(&mut harness, "the line sent", |app| console_text(app, 0).contains("read sensors"));
-        fake.device_sends("temp 21.6 °C · hum 44 % · 1013.2 hPa\r\n".as_bytes());
-        fake.device_sends(b"\x1b[0;31mE (22410) i2c: timeout on 0x44\x1b[0m\r\n");
-        until(&mut harness, "answer", |app| console_text(app, 0).contains("timeout on 0x44"));
+        says(&mut harness, &fake, 9_482, "temp 21.6 °C · hum 44 % · 1013.2 hPa");
+        says(&mut harness, &fake, 22_410, "\x1b[0;31mE (22410) i2c: timeout on 0x44\x1b[0m");
         shot(&mut harness, &format!("console-{name}.png"));
     }
     // The curves: two charts, hum and wind below on their own scale, along the numbers of the
@@ -467,11 +474,22 @@ fn readme_screenshots() {
     until(&mut harness, "drawn", |app| screen(app).contains("Log level"));
     shot(&mut harness, "terminal.png");
     // The profile pill's menu, on the named board.
-    let (mut harness, fake) = window(settings(settings::Theme::Dark, false, false), "pill", 640.0, clock);
+    SET_MILLIS.set(0);
+    let (mut harness, fake) = window(settings(settings::Theme::Dark, false, false), "pill", 640.0, set_clock);
     boot(&mut harness, &fake);
     harness.get_by_label("Profile ESP32 921600").click();
     harness.run();
     shot(&mut harness, "profile-menu.png");
+}
+
+thread_local! {
+    /// The milliseconds since the connection that `set_clock` gives.
+    static SET_MILLIS: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
+}
+
+/// A clock set by hand: the console of the captures shows lines that arrive one after the other.
+fn set_clock() -> Time {
+    crate::console::at(0, 0) + chrono::TimeDelta::milliseconds(SET_MILLIS.get())
 }
 
 /// A clock that runs, 25 ms at each look: the curves of the captures spread over time.

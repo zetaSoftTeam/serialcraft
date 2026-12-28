@@ -10,6 +10,8 @@ Everything zetaSerial's window does, part by part. To get zetaSerial and start, 
 
 ## The window
 
+### Tabs and connection
+
 - **Tabs**: one per port or named device, all open at once; **+** adds one, **×** closes one. The mark before the name tells the state by its shape as much as by its colour: a green disc, connected; a ring, closed; an orange three-quarter ring, connecting or waiting to reconnect; a red cross, an error. The tab's tooltip and screen readers say it in words. The same mark is used on the status line and on a named device's card (disc: plugged in; ring: not plugged in). At the far right of the row, zetaSoft's small logo opens https://zetasoft.fr/ in your browser.
 - **Connection bar**: the port or named device, the profile pill, the baud rate, then **Connect**.
   - The first list shows the named devices (plugged in or not), then the ports with no named device, and **Name this device…** when the tab's port carries an unnamed USB device.
@@ -23,27 +25,42 @@ Everything zetaSerial's window does, part by part. To get zetaSerial and start, 
     - **Edit in the settings…**, and on an unnamed USB port, **Name this device…**, which opens the Devices section with the name filled from the USB product;
   - the bar's baud rate, the switches **Timestamps**, **Hex view**, **Plot** and **Terminal**, the hex input, the line ending, and in the plot **Time | No.** and **Upper or lower**, change this profile. Their tooltip names the profile they change.
 - **Status line**: the port, the link (`115200 8N1`), the flow control, the last problem, the log running. At the right, switches: **Timestamps**, **Auto scroll**, **Hex view**, **Plot**, **Terminal**. On a narrow window, or with large text, the status line goes up at the right of the tabs, before the logo; if it does not hold there either (many tabs), the switches go on a row under it. The status line always stays whole.
-- **Size**: the window does not go below 900 × 430 points; with its title bar and the Windows 11 taskbar, it holds whole on a 1366 × 768 laptop at 150% and on a Full HD screen (1920 × 1080) at 200%. On a screen too low for its starting size, it starts maximised.
-- **Keyboard**: Tab goes through the window in reading order, Shift+Tab backwards. A blue outline surrounds the control reached; it goes at the first mouse click. Once open, the settings keep the keyboard and the mouse: the window behind does not answer until **Close** or ×. Each control has a name for screen readers; the profile pill gives its whole text there, even when the bar cuts it.
-- **Screen readers**: the console is a log whose every line in view is an element, its text as it shows and copies; a line sent says so, and so does a message from zetaSerial. The terminal's screen gives its written rows and the cursor's place. Each chart says, for each curve, its last value, then its minimum and maximum over the part shown (`temp: 22, from 20.75 to 22`), or that it is hidden, and whether it is paused. The status line is announced when it changes (connection, loss, reconnection, problem, log). The lines received are not announced, not to drown the reader: they are read by going into the console.
-- **Auto scroll**: the console follows its last lines. Going up (wheel, bar, minimap, Page Up, Home) stops following, and a line that arrives no longer moves the view; going back to the very bottom (End) follows again. Turning it on again brings the console to the bottom.
+
+### The console
+
 - **Console**: the device's ANSI colours, long lines folded, a minimap at the right (a click or a drag there moves the console). Dragging selects, a double click takes a word, a triple click a line; Ctrl+A, Ctrl+C, right click. With the keyboard, once the console is reached: Page Up and Page Down scroll it by a page (one line kept), Home and End go to its first and last line. What is typed in the console goes to the send line.
+- **Auto scroll**: the console follows its last lines. Going up (wheel, bar, minimap, Page Up, Home) stops following, and a line that arrives no longer moves the view; going back to the very bottom (End) follows again. Turning it on again brings the console to the bottom.
+- **Hexadecimal view**: it shows the bytes received as they are, line endings and ANSI sequences included; a long line folds without ever cutting a byte in two.
+
+### Sending
+
 - **Send line**, under its label **Line** (**Bytes** in hexadecimal), which stays while typing: Enter sends. **Hex input** reads the line as bytes (`48 65 6C`, `0x48,0x65`, `48656C`), with no line ending added; otherwise, the line ending of your choice: none, LF, CR, CR LF.
-- **Plot**: the **Plot** switch opens, under the console, the curves of the readings the device writes.
-  - A line made only of values becomes points, in the Arduino plotter's format: `21.5 40` (curves `1` and `2`), `temp=21.5 hum=40`, `temp: 21.5`. A line that holds an ordinary word, a log line for instance, makes none.
-  - **The horizontal axis**, **Time | No.**: the time since the first reading, or the reading number (1 for the first line of values, 2 for the next; log lines do not count). The number spreads out the readings a device sends in bursts, all dated the same instant.
-  - **The part shown**, up to the last reading: 10 s, 1 min, 5 min or all; along the numbers, 100, 1,000, 10,000 readings or all.
-  - **Two charts**: **Upper or lower** puts each curve in the upper or the lower chart. Each has its own vertical scale; they share the horizontal axis, which only the lower one graduates. Useful when the orders of magnitude differ: `temp=21.5 pressure=1013.2`, `pressure` in the lower chart.
-  - **The vertical scale** covers all the values of the curves shown over the part chosen, with a 5% margin. A curve hidden by a click on the legend no longer counts. Its marks go by steps of 1, 2 or 5 times a power of ten, at least 24 points apart: each chart shows at least two, at any height and over any range, in full colour.
-  - **The names**: each curve has its name at the end of its line, right of its last value when there is room, above it otherwise; it is recognised without its colour. The legend, at the top, on the side the curves' ends leave free, hides or shows a curve at a click.
-  - **Pause** stops adding; the wheel zooms and a drag moves, on the horizontal axis only and within the part chosen: the vertical scale does not move, nothing is cut. A double click goes back to the whole part. Without a mouse, four buttons beside **paused** do the same: **Earlier** and **Later** move the view by half its width, **Closer** and **Farther** narrow or widen it by half.
-  - **Export as CSV** writes the readings kept for a spreadsheet set to French (semicolon, decimal comma).
-  - The separation between the console and the plot can be dragged; reached by Tab, the up and down arrows move it by 5%; a click on it, or Enter, offers three heights for the plot: a quarter, a half, three quarters.
-  - **Display**, right of the actions when the plot is on: **Console** (or **Terminal**), **Plot** or **Both**. On a window too short for both (the console at 3 lines and a whole chart), **Both** is greyed and the middle shows the console, or the plot if chosen; **Both** comes back when the window grows again. When its charts do not hold in the room, the plot scrolls.
+
+### The plot
+
+**Plot**: the **Plot** switch opens, under the console, the curves of the readings the device writes.
+
+- A line made only of values becomes points, in the Arduino plotter's format: `21.5 40` (curves `1` and `2`), `temp=21.5 hum=40`, `temp: 21.5`. A line that holds an ordinary word, a log line for instance, makes none.
+- **The horizontal axis**, **Time | No.**: the time since the first reading, or the reading number (1 for the first line of values, 2 for the next; log lines do not count). The number spreads out the readings a device sends in bursts, all dated the same instant.
+- **The part shown**, up to the last reading: 10 s, 1 min, 5 min or all; along the numbers, 100, 1,000, 10,000 readings or all.
+- **Two charts**: **Upper or lower** puts each curve in the upper or the lower chart. Each has its own vertical scale; they share the horizontal axis, which only the lower one graduates. Useful when the orders of magnitude differ: `temp=21.5 pressure=1013.2`, `pressure` in the lower chart.
+- **The vertical scale** covers all the values of the curves shown over the part chosen, with a 5% margin. A curve hidden by a click on the legend no longer counts. Its marks go by steps of 1, 2 or 5 times a power of ten, at least 24 points apart: each chart shows at least two, at any height and over any range, in full colour.
+- **The names**: each curve has its name at the end of its line, right of its last value when there is room, above it otherwise; it is recognised without its colour. The legend, at the top, on the side the curves' ends leave free, hides or shows a curve at a click.
+- **Pause** stops adding; the wheel zooms and a drag moves, on the horizontal axis only and within the part chosen: the vertical scale does not move, nothing is cut. A double click goes back to the whole part. Without a mouse, four buttons beside **paused** do the same: **Earlier** and **Later** move the view by half its width, **Closer** and **Farther** narrow or widen it by half.
+- **Export as CSV** writes the readings kept for a spreadsheet set to French (semicolon, decimal comma).
+- The separation between the console and the plot can be dragged; reached by Tab, the up and down arrows move it by 5%; a click on it, or Enter, offers three heights for the plot: a quarter, a half, three quarters.
+- **Display**, right of the actions when the plot is on: **Console** (or **Terminal**), **Plot** or **Both**. On a window too short for both (the console at 3 lines and a whole chart), **Both** is greyed and the middle shows the console, or the plot if chosen; **Both** comes back when the window grows again. When its charts do not hold in the room, the plot scrolls.
+
+### Actions and files
+
 - **Actions**, as icons whose tooltip says what they do: settings, copy (the selection, or the whole console), export the console to a file, start or stop the log (a red mark while it runs), send a file (16 MB at most, one at a time: the status line tells the share sent, and **Disconnect** stops it), clear.
 - **Save**: the system's window offers the file's type first (**Log (*.log)** for the console and the log, **CSV (*.csv)** for the readings, **Text (*.txt)** for the licence notices), then **All files**. A name typed without an extension takes the one of the type offered.
 
-The hexadecimal view shows the bytes received as they are, line endings and ANSI sequences included; a long line folds without ever cutting a byte in two.
+### Size, keyboard and screen readers
+
+- **Size**: the window does not go below 900 × 430 points; with its title bar and the Windows 11 taskbar, it holds whole on a 1366 × 768 laptop at 150% and on a Full HD screen (1920 × 1080) at 200%. On a screen too low for its starting size, it starts maximised.
+- **Keyboard**: Tab goes through the window in reading order, Shift+Tab backwards. A blue outline surrounds the control reached; it goes at the first mouse click. Once open, the settings keep the keyboard and the mouse: the window behind does not answer until **Close** or ×. Each control has a name for screen readers; the profile pill gives its whole text there, even when the bar cuts it.
+- **Screen readers**: the console is a log whose every line in view is an element, its text as it shows and copies; a line sent says so, and so does a message from zetaSerial. The terminal's screen gives its written rows and the cursor's place. Each chart says, for each curve, its last value, then its minimum and maximum over the part shown (`temp: 22, from 20.75 to 22`), or that it is hidden, and whether it is paused. The status line is announced when it changes (connection, loss, reconnection, problem, log). The lines received are not announced, not to drown the reader: they are read by going into the console.
 
 ## The terminal mode
 

@@ -6,6 +6,7 @@ How zetaSerial is built, tested, measured and published. For what zetaSerial doe
 - [Releases](#releases)
 - [Development](#development)
 - [Performance](#performance)
+- [Vocabulary](#vocabulary)
 - [The files](#the-files)
 - [Dependencies and licences](#dependencies-and-licences)
 
@@ -43,6 +44,8 @@ git push origin v0.3.0
 
 ## Development
 
+### Commands
+
 ```bash
 bash scripts/verify.sh          # the gate, before every commit: PASS, FAIL or NOT RUN per check; the CI runs it on each system
 bash scripts/verify.sh --search-only                                  # its checks that build nothing, in a few seconds
@@ -62,72 +65,42 @@ cargo test --release --lib frame_time_of_the_curves -- --ignored --nocapture    
 cargo test --lib audit -- --ignored --nocapture --test-threads 1                                # accessibility (WCAG 2.2 AA): contrast, accessibility tree, keyboard, 200%; on a machine with a GPU
 ```
 
-**Where the tests are.** Rust keeps two kinds of tests, and zetaSerial follows its rule:
+### Where the tests are
+
+Rust keeps two kinds of tests, and zetaSerial follows its rule:
+
 - **Unit tests, in `src/`**, next to the code they test, in modules marked `#[cfg(test)]`: `cargo test` builds them, the program you run never holds them. They see inside the library, which the window's tests and the accessibility audit need: they build the window on ports played in memory, `FakePorts` (`src/link/fake.rs`, compiled for the tests only), where a test puts what the device sends and reads what zetaSerial wrote. `src/ui/tests/window.rs`, for one, starts with `FakePorts::with(&["COM7"])`.
-- **Integration tests, in `tests/`**: each file is a program of its own that sees only zetaSerial's public interface, as another program using the library would, or the files of the repository: the licences, the icons, the scripts, the terminal against tmux ([`tests/terminal/README.md`](../tests/terminal/README.md)), real pseudo-terminals, a real port, the Arduino, the measures.
+- **Integration tests, in `tests/`**: each file is a program of its own that sees only zetaSerial's public interface, as another program using the library would, or the files of the repository: the licences, the icons, the scripts, the terminal against tmux ([`tests/terminal/README.md`](../tests/terminal/README.md)), real pseudo-terminals, a real port, the Arduino ([`tests/arduino/README.md`](../tests/arduino/README.md)), the measures.
 
 - **Under Linux, the tests of the desktop's theme** (`src/desktop.rs`) start a D-Bus daemon of their own: they need `dbus-daemon` (the package of that name on Debian and Ubuntu, there on most desktops).
-- **Measurements in Rust** write their CSV into `ZETASERIAL_MEASURES`, otherwise into `build/measures`.
-- **The accessibility audit** (`src/ui/audit/`, one file per criterion: contrast, names and targets, keyboard, 200%, colour and drags, screen readers; and one for the window's surface, without a frame) measures the window against WCAG 2.2 AA in the test harness, without judging. The contrast of each pair of colours drawn, light and dark; the accessibility tree of each screen (role, name, size of the targets); Tab from end to end, the focused image compared with the same one without focus; the keys that could leave the terminal's screen; each screen at 200%. Its tables and captures go into `ZETASERIAL_AUDIT`, otherwise into `build/audit`. `looks` captures the screens at 100%, light and dark, and the focus outline. Ordinary tests of the same files keep what it had corrected:
-  - the focus outline, the order of Tab, leaving the terminal's screen, the separation with the keyboard, the settings that keep the keyboard, a name for each control, the pill's whole name, the contrast of each pair of colours;
-  - at the size by default, the list of the settings' sections whole, without scrolling;
-  - at the least size: the whole status line, right of the tabs if need be, each section of the settings reached, the section chosen in view, the line of shortcuts and the cards of a profile and of a device whole, the curves and the **Display** choice, the window that holds on a Full HD screen at 200% and on a 1366 × 768 laptop at 150%, the first start maximised on a screen too low;
-  - the vertical marks of each chart, over seven ranges of values, at both sizes, each written whole and apart from the others;
-  - without colour or drag: a tab's state by its mark and in words, the name at the end of each curve, apart from the legend, the separation at a click, the pause's buttons; the visible labels of the send line and of the search;
-  - for screen readers: the console's lines in view and its frame in the window, the rows of the terminal's screen and its cursor, the values of each chart, the status line announced, once per change; the console with the keyboard (Page Up, Page Down, Home, End).
-
-  What the audit does not see: what a real screen reader says (Narrator, NVDA). `scripts\device-check.ps1 -Curves` reads the real window's tree through UI Automation, as Narrator does, and listens to Windows' announcements, saying nothing aloud.
 - **A script edited from Windows** (on `\\wsl.localhost`) loses its right to be run, and `./build.sh` then answers "Permission denied". `tests/scripts.rs` sees it under Linux and macOS and gives the command that repairs it (`chmod +x <script>`). The same test has each shell read its scripts without running them (`bash -n`, `sh -n`).
+
+### The accessibility audit
+
+The accessibility audit (`src/ui/audit/`, one file per criterion: contrast, names and targets, keyboard, 200%, colour and drags, screen readers; and one for the window's surface, without a frame) measures the window against WCAG 2.2 AA in the test harness, without judging. The contrast of each pair of colours drawn, light and dark; the accessibility tree of each screen (role, name, size of the targets); Tab from end to end, the focused image compared with the same one without focus; the keys that could leave the terminal's screen; each screen at 200%. Its tables and captures go into `ZETASERIAL_AUDIT`, otherwise into `build/audit`. `looks` captures the screens at 100%, light and dark, and the focus outline. Ordinary tests of the same files keep what it had corrected:
+- the focus outline, the order of Tab, leaving the terminal's screen, the separation with the keyboard, the settings that keep the keyboard, a name for each control, the pill's whole name, the contrast of each pair of colours;
+- at the size by default, the list of the settings' sections whole, without scrolling;
+- at the least size: the whole status line, right of the tabs if need be, each section of the settings reached, the section chosen in view, the line of shortcuts and the cards of a profile and of a device whole, the curves and the **Display** choice, the window that holds on a Full HD screen at 200% and on a 1366 × 768 laptop at 150%, the first start maximised on a screen too low;
+- the vertical marks of each chart, over seven ranges of values, at both sizes, each written whole and apart from the others;
+- without colour or drag: a tab's state by its mark and in words, the name at the end of each curve, apart from the legend, the separation at a click, the pause's buttons; the visible labels of the send line and of the search;
+- for screen readers: the console's lines in view and its frame in the window, the rows of the terminal's screen and its cursor, the values of each chart, the status line announced, once per change; the console with the keyboard (Page Up, Page Down, Home, End).
+
+What the audit does not see: what a real screen reader says (Narrator, NVDA). `scripts\device-check.ps1 -Curves` reads the real window's tree through UI Automation, as Narrator does, and listens to Windows' announcements, saying nothing aloud.
+
+### The real window
+
+- **`.\scripts\window-check.ps1 -Port COM3`** (Windows) goes through the real window of `build\zetaserial.exe` as a person would, through Windows accessibility, without moving the mouse: the least size, the Profiles and Devices sections, a profile of the library chosen through the pill on an unnamed USB port, the device named, About, a licence, the window that saves the notices (its type checked as `*.txt`, then cancelled), and the terminal's line of shortcuts. It captures the window at each stage in `build\captures\window-<theme>-*.png`, except the save window, which shows your folders. Temporary settings; the port is listed, never opened; `-Theme dark` for a single theme.
+- **`.\scripts\device-check.ps1 -Port COM3`** (Windows): the real window of `build\zetaserial.exe` on an Arduino running the test program, with Windows' real keyboard. Temporary settings (one tab on this port, in terminal mode); it clicks **Connect** through accessibility, brings the window to the front, then types `size`, `menu`, down arrow, Enter, `colours`, `measures` and Ctrl+C. Before each key, it checks zetaSerial's window is in front, and stops otherwise. Type nothing during its 20 s or so. Captures in `build\captures\device-*.png`. With `-Curves`, the curves on and `pressure` in the lower chart, then what a screen reader receives, read through UI Automation: the terminal screen's rows, the status line, the console's lines; last, it closes the port while listening to Windows' announcements.
+
+### Measuring
+
+- **Measurements in Rust** write their CSV into `ZETASERIAL_MEASURES`, otherwise into `build/measures`.
 - **`.\scripts\measure.ps1`** (Windows) measures the start and the rest of `build\zetaserial.exe`, with temporary settings (27 starts by default; `-Starts` and `-Rests` for fewer), and writes its CSV into `build\measures` or into the folder of `-Out`. `-Tabs 4` opens zetaSerial on 4 tabs without a port; `-Terminal` puts them in terminal mode; `-Exe` measures another executable, an earlier version for instance.
 - **`./scripts/measure.sh`** (macOS and Linux) measures the same on the program `./build.sh` made, with the same options written `--starts`, `--rests`, `--settle`, `--window`, `--tabs`, `--exe`, `--terminal`, `--out`. Under macOS, a small Swift program, compiled on the spot (the Command Line Tools are needed), watches the list of the windows for zetaSerial's, without any permission. Under Linux, the start is measured on X11 only, with `xdotool` (zetaSerial then runs without `WAYLAND_DISPLAY`); otherwise only the rest is. Its memory columns are `private_mb` (macOS: the footprint; Linux: the private pages) and `resident_mb` (RSS): they do not compare with Windows' `private_mb` and `working_set_mb`.
-- **`.\scripts\window-check.ps1 -Port COM3`** (Windows) goes through the real window of `build\zetaserial.exe` as a person would, through Windows accessibility, without moving the mouse: the least size, the Profiles and Devices sections, a profile of the library chosen through the pill on an unnamed USB port, the device named, About, a licence, the window that saves the notices (its type checked as `*.txt`, then cancelled), and the terminal's line of shortcuts. It captures the window at each stage in `build\captures\window-<theme>-*.png`, except the save window, which shows your folders. Temporary settings; the port is listed, never opened; `-Theme dark` for a single theme.
-- **The test program for Arduino** (`tests/arduino/zetaserial_test/zetaserial_test.ino`, one program for an Arduino Leonardo, an ESP32 and an ST Nucleo): a small console `test>` that handles its own echo, Backspace, the up arrow and Ctrl+C. Its commands exercise zetaSerial on a real device:
-  - `help` and `version`: the console and line editing;
-  - `size`: the device asks the screen's size (`ESC [ 6 n`, `ESC [ 18 t`) and shows zetaSerial's answers; in line mode, it says no terminal answered;
-  - `menu`: a menu on the alternate screen, in a frame of DEC's set, the chosen line in reverse, driven with the arrows, Enter and Escape;
-  - `colours`: the 16 colours, the cube of 256, direct colours; `journal`: coloured lines like ESP-IDF's;
-  - `measures`: `temp=21.50 pressure=1013.2 count=42` every 100 ms, until Ctrl+C, Enter or `q`;
-  - `flow`: 3 s of numbered lines as fast as USB takes them, then their count and the throughput.
-- **`tests\arduino\flash.ps1 -Port COM3`** (Windows) builds and flashes this program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\zetaserial-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
-  Its tools are set up once, by hand, in PowerShell (`flash.sh` does it by itself). arduino-cli 1.6.1, whose SHA-256 must be `AF2575009A30A0E7963985322857C8EC2439F8ED026C06F293219EE314F99D87`:
 
-  ```powershell
-  $tools = Join-Path $env:LOCALAPPDATA "zetaserial-arduino"
-  $name = "arduino-cli_1.6.1_Windows_64bit.zip"
-  $zip = Join-Path $tools "staging\$name"
-  New-Item -ItemType Directory -Force (Join-Path $tools "staging") | Out-Null
-  Invoke-WebRequest -UseBasicParsing "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/$name" -OutFile $zip
-  (Get-FileHash $zip -Algorithm SHA256).Hash
-  Expand-Archive $zip (Join-Path $tools "bin")
-  ```
+### The logo and the icons
 
-  Then its settings, which keep everything in that folder, and the core of the Leonardo, without its USB drivers:
-
-  ```powershell
-  $root = $tools.Replace("\", "/")
-  $config = Join-Path $tools "arduino-cli.yaml"
-  $yaml = "directories:`n  data: `"$root/data`"`n  downloads: `"$root/staging`"`n  user: `"$root/user`"`n"
-  [IO.File]::WriteAllText($config, $yaml)
-  $cli = Join-Path $tools "bin\arduino-cli.exe"
-  & $cli --config-file $config core update-index
-  & $cli --config-file $config core install "arduino:avr@1.8.8" --skip-post-install
-  ```
-
-  To put back what `-Keep` saved, the bootloader is started again: the Leonardo's port opened then closed at 1200 bauds. For 8 seconds, it answers on a port of its own (USB `2341:0036`, seen in the Device Manager), COM8 below. The file holds the whole memory, the bootloader included, which does not write over itself: only the program's part, the first 28,672 bytes, goes back. avrdude reads what it wrote again and compares it. The bootloader keeps the same port from one time to the next: when COM8 is not the right one, read it during those 8 seconds, then run the last three lines again.
-
-  ```powershell
-  $kept = "C:\path\to\kept.hex"
-  $avrdude = (Get-ChildItem "$tools\data\packages\arduino\tools\avrdude" -Recurse -Filter avrdude.exe)[0].FullName
-  $conf = (Get-ChildItem "$tools\data\packages\arduino\tools\avrdude" -Recurse -Filter avrdude.conf)[0].FullName
-  $program = Join-Path $env:TEMP "program.hex"
-  Get-Content $kept | Where-Object { $_.Substring(7, 2) -ne "00" -or [Convert]::ToInt32($_.Substring(3, 4), 16) -lt 0x7000 } | Set-Content -Encoding ascii $program
-  $serial = New-Object System.IO.Ports.SerialPort "COM5", 1200
-  $serial.Open(); $serial.Close(); Start-Sleep -Seconds 2
-  & $avrdude -C $conf -p atmega32u4 -c avr109 -P COM8 -b 57600 -U "flash:w:${program}:i"
-  ```
-- **`tests/arduino/flash.sh --port /dev/cu.usbmodem1101`** (macOS and Linux; `/dev/ttyACM0` or so under Linux) does the same: the same `--board`, the same `--keep <file.hex>`, the same refusal. It takes arduino-cli from `~/.cache/zetaserial-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/zetaserial-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders. `--board` brings the core of its board the first time: `esp32:esp32` 3.3.12 (several GB installed) or `STMicroelectronics:stm32` 3.1.0 (about 360 MB downloaded). `--build-only` compiles the program without a board, to check the tools first. On a Mac with Apple silicon, the Arduino tools need Rosetta 2; under Linux, opening the port needs the group `dialout`.
-- **`.\scripts\device-check.ps1 -Port COM3`** (Windows): the real window of `build\zetaserial.exe` on an Arduino running the test program, with Windows' real keyboard. Temporary settings (one tab on this port, in terminal mode); it clicks **Connect** through accessibility, brings the window to the front, then types `size`, `menu`, down arrow, Enter, `colours`, `measures` and Ctrl+C. Before each key, it checks zetaSerial's window is in front, and stops otherwise. Type nothing during its 20 s or so. Captures in `build\captures\device-*.png`. With `-Curves`, the curves on and `pressure` in the lower chart, then what a screen reader receives, read through UI Automation: the terminal screen's rows, the status line, the console's lines; last, it closes the port while listening to Windows' announcements.
-- **The logo and the icons**: how they are drawn is in [`assets/README.md`](../assets/README.md).
+How they are drawn is in [`assets/README.md`](../assets/README.md).
 
 ## Performance
 
@@ -135,7 +108,7 @@ Measured on 2026-11-19 on a single build, on an AMD Ryzen AI 7 350 under Windows
 
 | Measurement | Result |
 |---|---|
-| Executable | 11.6 MB under Windows, 17.0 MB under Linux x86, 15.0 MB under Linux arm64, 0.7 MB of which for the licence notices; measured before the check for updates. Under macOS arm64, with it: 10.9 MB (2026-12-03) |
+| Executable | 13.4 MB under Windows, 18.7 MB under Linux x86, 16.4 MB under Linux arm64, 10.9 MB under macOS, about 0.8 MB of which for the licence notices (release 0.2.0, 2026-12-03) |
 | Start to zetaSerial's window | 111.1 ms (107.5 to 115.2) |
 | Rest, one tab without a port, line mode | 8.6 ms of processor per second (5.5 to 8.6); 102.7 MB of private memory |
 | Rest, one tab without a port, terminal mode | 7.8 ms of processor per second (7.8 to 12.5); 102.7 MB of private memory |
@@ -211,7 +184,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/ui/pill.rs` | the profile pill and its menu: choose a profile of the library, make one from the current one, name the device |
 | `src/ui/middle.rs` | the middle: console or terminal, plot, separation, the terminal's line of shortcuts |
 | `src/ui/bottom.rs` | the bottom: send line and actions |
-| `src/ui/tests/` | the window's tests, one file per theme (link, profiles, files, terminal, console and curves, window, what is run by hand), and their helpers in `mod.rs` |
+| `src/ui/tests/` | the window's tests, one file per theme (link, profiles, files, terminal, console and curves, window, appearance, updates, what is run by hand), and their helpers in `mod.rs` |
 | `src/ui/console_view/` | the console on screen, visible lines only, scrolling followed (`mod.rs`); a frame's scene and the lines in view for screen readers (`scene.rs`); selection, mouse and keyboard (`input.rs`); drawing the rows and the minimap (`paint.rs`); its tests (`tests.rs`) |
 | `src/ui/terminal_view.rs` | the terminal's screen: cells and colours, cursor, selection, history at the wheel, keyboard |
 | `src/ui/plot_view/` | the plot under the console, their heights and what the window gives them (`mod.rs`); their bar (`bar.rs`); one or two charts and the vertical scale over the part chosen (`charts.rs`); the marks, the values written short, what the pointer shows (`marks.rs`); their tests (`tests.rs`) |
@@ -223,7 +196,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `tests/pty.rs` | a real serial terminal of the system (a pair of pseudo-terminals), Linux and macOS; a real bash and vi on the terminal's screen, from end to end |
 | `tests/terminal.rs`, `tests/terminal/` | the terminal's screen compared with tmux's, cell by cell, on real programs (bash, vi, less, nano, a whiptail menu, curses in 256 colours); `record.sh` records them, under Linux |
 | `tests/real_port.rs` | a real port named by `ZETASERIAL_PORT`, run by hand |
-| `tests/arduino.rs`, `tests/arduino/` | the board on the port `ZETASERIAL_ARDUINO` names, run by hand: the link's thread, the terminal's screen and zetaSerial's console on the test program; `zetaserial_test/` is that program, `lint/` what the gate's linter reads it with, `flash.ps1` (Windows) and `flash.sh` (macOS, Linux) flash it |
+| `tests/arduino.rs`, `tests/arduino/` | the board on the port `ZETASERIAL_ARDUINO` names, run by hand: the link's thread, the terminal's screen and zetaSerial's console on the test program; `zetaserial_test/` is that program, `lint/` what the gate's linter reads it with, `flash.ps1` (Windows) and `flash.sh` (macOS, Linux) flash it: see [`tests/arduino/README.md`](../tests/arduino/README.md) |
 | `tests/measures.rs` | the measurements of the console, the plot and the list of the ports, with an allocator that counts memory, run by hand |
 | `tests/assets.rs` | the form of each system's icons and of the `.desktop` file; under macOS, the icon the system draws at each size |
 | `tests/licences.rs` | the licence record: making it, and checking it follows the machine's dependencies |
