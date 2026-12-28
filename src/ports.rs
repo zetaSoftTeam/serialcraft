@@ -3,7 +3,7 @@
 
 use std::cmp::Ordering;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serialport::SerialPortType;
 
 /// What tells a USB device from another: its vendor and product, and its serial number when it has
@@ -12,8 +12,25 @@ use serialport::SerialPortType;
 pub struct UsbId {
     pub vid: u16,
     pub pid: u16,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "kept_serial")]
     pub serial: Option<String>,
+}
+
+/// The serial number of a device kept in the settings: one that is not one, written by RSC 0.2.1 or
+/// earlier under Windows, is forgotten, or the device would no longer be recognised.
+fn kept_serial<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
+    Ok(real_serial(Option::deserialize(deserializer)?, cfg!(windows)))
+}
+
+/// A serial number, when it is one. For a device without any, Windows makes an identifier of the
+/// place it is plugged in, such as "6&39055622&0&2", and serialport 4.10.1 gives its start, "6":
+/// it changes with the USB port. A real number of one character is lost with it: the model is
+/// then enough, as for a device without one.
+fn real_serial(serial: Option<String>, windows: bool) -> Option<String> {
+    serial.filter(|serial| {
+        let serial = serial.trim();
+        !serial.is_empty() && !(windows && serial.chars().count() == 1)
+    })
 }
 
 impl UsbId {
@@ -57,7 +74,7 @@ pub fn available() -> Vec<PortInfo> {
             let (description, usb) = match port.port_type {
                 SerialPortType::UsbPort(usb) => {
                     let product = usb.product.or(usb.manufacturer).unwrap_or_else(|| format!("USB {:04x}:{:04x}", usb.vid, usb.pid));
-                    let serial = usb.serial_number.filter(|serial| !serial.trim().is_empty());
+                    let serial = real_serial(usb.serial_number, cfg!(windows));
                     (without_port_name(&product, &port.port_name), Some(UsbId { vid: usb.vid, pid: usb.pid, serial }))
                 }
                 SerialPortType::BluetoothPort => ("Bluetooth".to_owned(), None),
@@ -160,6 +177,24 @@ mod tests {
     fn a_device_shows_its_model_and_serial_number() {
         assert_eq!(usb(CP2102.0, CP2102.1, Some("0001")).label(), "10C4:EA60 · n° 0001");
         assert_eq!(usb(0x0403, 0x6001, None).label(), "0403:6001");
+    }
+
+    #[test]
+    fn the_start_of_a_windows_identifier_is_no_serial_number() {
+        let read = |serial: &str, windows| real_serial(Some(serial.to_owned()), windows);
+        assert_eq!(read("6", true), None, "the start of 6&39055622&0&2");
+        assert_eq!(read("0001", true).as_deref(), Some("0001"));
+        assert_eq!(read("6", false).as_deref(), Some("6"), "the other systems give the device's own number");
+        assert_eq!(read(" ", false), None);
+    }
+
+    #[test]
+    fn a_device_kept_with_such_a_number_is_recognised_again() {
+        let kept: UsbId = serde_json::from_str(r#"{"vid":9025,"pid":32822,"serial":"7"}"#).unwrap();
+        assert_eq!(kept.serial.is_none(), cfg!(windows));
+        assert_eq!(kept.matches(&usb(0x2341, 0x8036, None)), cfg!(windows), "the same board on another USB port");
+        let kept: UsbId = serde_json::from_str(r#"{"vid":9025,"pid":32822}"#).unwrap();
+        assert_eq!(kept, usb(0x2341, 0x8036, None));
     }
 
     #[test]

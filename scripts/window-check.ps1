@@ -175,6 +175,8 @@ function Capture([IntPtr]$hwnd, [string]$file) {
 $work = Join-Path ([IO.Path]::GetTempPath()) "rsc-window-check"
 New-Item -ItemType Directory -Force $work | Out-Null
 New-Item -ItemType Directory -Force $Out | Out-Null
+# Whole: .NET, which writes the captures, does not follow the folder of PowerShell.
+$Out = (Resolve-Path -LiteralPath $Out).ProviderPath
 $appRon = Join-Path $env:APPDATA "rsc\data\app.ron"
 $appRonKept = Join-Path $work "app.ron"
 $hadAppRon = Test-Path $appRon
@@ -271,12 +273,13 @@ try {
             Click (Find-Named $window $serialport)
             & $shot "7-licence"
 
-            # The window to save the notices is modal: RSC waits for it to close.
+            # The window to save the notices is modal: RSC waits for it to close. Windows may take
+            # long to open it: not there within 10 s, once in three runs (27/12/2026).
             Click (Find-Named $window $save)
             $dialogCondition = New-Object System.Windows.Automation.AndCondition -ArgumentList `
             (New-Object System.Windows.Automation.PropertyCondition -ArgumentList $Element::ProcessIdProperty, $process.Id), `
             (New-Object System.Windows.Automation.PropertyCondition -ArgumentList $Element::NameProperty, $dialogTitle)
-            $dialog = Find-Element $Element::RootElement $dialogCondition "the window '$dialogTitle'"
+            $dialog = Find-Element $Element::RootElement $dialogCondition "the window '$dialogTitle'" 30
             # Not captured: the window shows the user's folders. Its file name and the kind of file it
             # offers, read; the notices are text.
             $kind = Read-Field $dialog "FileTypeControlHost"

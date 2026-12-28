@@ -89,6 +89,42 @@ cargo test --lib audit -- --ignored --nocapture --test-threads 1                
   - `measures`: `temp=21.50 pressure=1013.2 count=42` every 100 ms, until Ctrl+C, Enter or `q`;
   - `flow`: 3 s of numbered lines as fast as USB takes them, then their count and the throughput.
 - **`tests\arduino\flash.ps1 -Port COM3`** (Windows) builds and flashes this program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\rsc-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
+  Its tools are set up once, by hand, in PowerShell (`flash.sh` does it by itself). arduino-cli 1.6.1, whose SHA-256 must be `AF2575009A30A0E7963985322857C8EC2439F8ED026C06F293219EE314F99D87`:
+
+  ```powershell
+  $tools = Join-Path $env:LOCALAPPDATA "rsc-arduino"
+  $name = "arduino-cli_1.6.1_Windows_64bit.zip"
+  $zip = Join-Path $tools "staging\$name"
+  New-Item -ItemType Directory -Force (Join-Path $tools "staging") | Out-Null
+  Invoke-WebRequest -UseBasicParsing "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/$name" -OutFile $zip
+  (Get-FileHash $zip -Algorithm SHA256).Hash
+  Expand-Archive $zip (Join-Path $tools "bin")
+  ```
+
+  Then its settings, which keep everything in that folder, and the core of the Leonardo, without its USB drivers:
+
+  ```powershell
+  $root = $tools.Replace("\", "/")
+  $config = Join-Path $tools "arduino-cli.yaml"
+  $yaml = "directories:`n  data: `"$root/data`"`n  downloads: `"$root/staging`"`n  user: `"$root/user`"`n"
+  [IO.File]::WriteAllText($config, $yaml)
+  $cli = Join-Path $tools "bin\arduino-cli.exe"
+  & $cli --config-file $config core update-index
+  & $cli --config-file $config core install "arduino:avr@1.8.8" --skip-post-install
+  ```
+
+  To put back what `-Keep` saved, the bootloader is started again: the Leonardo's port opened then closed at 1200 bauds. For 8 seconds, it answers on a port of its own (USB `2341:0036`, seen in the Device Manager), COM8 below. The file holds the whole memory, the bootloader included, which does not write over itself: only the program's part, the first 28,672 bytes, goes back. avrdude reads what it wrote again and compares it. The bootloader keeps the same port from one time to the next: when COM8 is not the right one, read it during those 8 seconds, then run the last three lines again.
+
+  ```powershell
+  $kept = "C:\path\to\kept.hex"
+  $avrdude = (Get-ChildItem "$tools\data\packages\arduino\tools\avrdude" -Recurse -Filter avrdude.exe)[0].FullName
+  $conf = (Get-ChildItem "$tools\data\packages\arduino\tools\avrdude" -Recurse -Filter avrdude.conf)[0].FullName
+  $program = Join-Path $env:TEMP "program.hex"
+  Get-Content $kept | Where-Object { $_.Substring(7, 2) -ne "00" -or [Convert]::ToInt32($_.Substring(3, 4), 16) -lt 0x7000 } | Set-Content -Encoding ascii $program
+  $serial = New-Object System.IO.Ports.SerialPort "COM5", 1200
+  $serial.Open(); $serial.Close(); Start-Sleep -Seconds 2
+  & $avrdude -C $conf -p atmega32u4 -c avr109 -P COM8 -b 57600 -U "flash:w:${program}:i"
+  ```
 - **`tests/arduino/flash.sh --port /dev/cu.usbmodem1101`** (macOS and Linux; `/dev/ttyACM0` or so under Linux) does the same: the same `--board`, the same `--keep <file.hex>`, the same refusal. It takes arduino-cli from `~/.cache/rsc-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/rsc-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders. `--board` brings the core of its board the first time: `esp32:esp32` 3.3.12 (several GB installed) or `STMicroelectronics:stm32` 3.1.0 (about 360 MB downloaded). `--build-only` compiles the program without a board, to check the tools first. On a Mac with Apple silicon, the Arduino tools need Rosetta 2; under Linux, opening the port needs the group `dialout`.
 - **`.\scripts\device-check.ps1 -Port COM3`** (Windows): the real window of `build\rsc.exe` on an Arduino running the test program, with Windows' real keyboard. Temporary settings (one tab on this port, in terminal mode); it clicks **Connect** through accessibility, brings the window to the front, then types `size`, `menu`, down arrow, Enter, `colours`, `measures` and Ctrl+C. Before each key, it checks RSC's window is in front, and stops otherwise. Type nothing during its 20 s or so. Captures in `build\captures\device-*.png`. With `-Curves`, the curves on and `pressure` in the lower chart, then what a screen reader receives, read through UI Automation: the terminal screen's rows, the status line, the console's lines; last, it closes the port while listening to Windows' announcements.
 - **The logo and the icons**: how they are drawn is in [`assets/README.md`](../assets/README.md).

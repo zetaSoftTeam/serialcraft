@@ -42,7 +42,7 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     // Where its source is, said as each component's is.
     ui.label(RichText::new(tr!("Source : {}", "Source: {}", licences::SOURCE)).color(palette.muted));
     egui::CollapsingHeader::new(t!("Lire la licence de RSC", "Read RSC's licence")).id_salt("about-own-licence").show(ui, |ui| {
-        egui::ScrollArea::both().id_salt("about-own-text").max_height(TEXT_HEIGHT).min_scrolled_height(TEXT_HEIGHT).auto_shrink([false, true]).show(ui, |ui| {
+        licence_area(ui, "about-own-text", |ui| {
             ui.add(egui::Label::new(RichText::new(licences::own_licence()).monospace().size(12.0)).extend());
         });
     });
@@ -119,13 +119,23 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     }
     ui.label(RichText::new(tr!("Dans le programme pour : {}", "In the program for: {}", component.systems.join(", "))).color(palette.muted));
     ui.add_space(6.0);
-    // Each line whole, as the licence lays it out: the texts scroll sideways too.
-    egui::ScrollArea::both().id_salt("about-texts").max_height(TEXT_HEIGHT).min_scrolled_height(TEXT_HEIGHT).auto_shrink([false, true]).show(ui, |ui| {
+    licence_area(ui, "about-texts", |ui| {
         for text in notices.texts_of(component) {
             ui.label(RichText::new(&text.title).small().color(palette.muted));
             ui.add(egui::Label::new(RichText::new(&text.body).monospace().size(12.0)).extend());
             ui.add_space(8.0);
         }
+    });
+}
+
+/// The area a licence is read in: each line whole, as the licence lays it out, so that it scrolls
+/// sideways too. Its bars have their own room, at their widest: laid over the text, as egui does,
+/// the lower one hid the last line in view.
+fn licence_area(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
+    ui.scope(|ui| {
+        let scroll = &mut ui.spacing_mut().scroll;
+        scroll.floating_allocated_width = scroll.bar_width;
+        egui::ScrollArea::both().id_salt(id).max_height(TEXT_HEIGHT).min_scrolled_height(TEXT_HEIGHT).auto_shrink([false, true]).show(ui, add);
     });
 }
 

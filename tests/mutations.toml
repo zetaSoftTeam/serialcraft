@@ -585,3 +585,19 @@ file = 'src/desktop.rs'
 old = 'if scheme == 1 { Self::Dark }'
 new = 'if scheme <= 1 { Self::Dark }'
 test = 'cargo test --locked --lib only_dark_asked_for_is_dark'
+
+# Under Windows, the start of an identifier made by the system is read as a serial number
+[[mutation]]
+id = 'P1'
+file = 'src/ports.rs'
+old = '!(windows && serial.chars().count() == 1)'
+new = '!(windows && serial.is_empty())'
+test = 'cargo test --locked --lib the_start_of_a_windows_identifier_is_no_serial_number'
+
+# The scroll bar of a licence lies over its last line in view
+[[mutation]]
+id = 'A7'
+file = 'src/ui/settings_window/application.rs'
+old = 'scroll.floating_allocated_width = scroll.bar_width;'
+new = 'scroll.floating_allocated_width = 0.0;'
+test = 'cargo test --locked --lib the_scroll_bar_of_a_licence_hides_no_line'

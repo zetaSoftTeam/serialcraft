@@ -464,3 +464,36 @@ fn a_long_licence_line_shows_its_scroll_bar_at_rest() {
     });
     assert_eq!(bars.count(), 1, "the bar under the licence");
 }
+
+/// The bar under a licence has its own room: laid over the text, it hid the last line in view.
+#[test]
+fn the_scroll_bar_of_a_licence_hides_no_line() {
+    let notices = crate::licences::bundled();
+    let serialport = notices.components.iter().find(|component| component.name == "serialport").expect("serialport");
+    let fake = FakePorts::default();
+    let mut harness = harness(&fake, Settings::default(), "licence-room");
+    harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
+    harness.run();
+    harness.get_by_role_and_label(Role::Button, &format!("{} · {}", serialport.label(), serialport.licence)).click_accesskit();
+    harness.run();
+    let shapes = &harness.output().shapes;
+    let bar = shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Rect(rect)
+                if rect.fill.a() > 0 && rect.rect.height() < 6.0 && rect.rect.width() > 300.0 && clipped.clip_rect.intersects(rect.rect) =>
+            {
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .expect("the bar under the licence");
+    // Where the licence is cut: the lowest edge a long text of its area is drawn to.
+    let licence = shapes
+        .iter()
+        .filter(|clipped| matches!(&clipped.shape, egui::Shape::Text(text) if text.galley.rows.len() > 20))
+        .map(|clipped| clipped.clip_rect.bottom())
+        .fold(f32::NEG_INFINITY, f32::max);
+    assert!(licence.is_finite(), "the licence is drawn");
+    assert!(licence <= bar.top() + 0.5, "the text goes down to {licence}, the bar starts at {}", bar.top());
+}
