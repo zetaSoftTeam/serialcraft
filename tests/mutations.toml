@@ -1,4 +1,4 @@
-# Mutations of zetaSerial: each changes one exact text of the code, and the test it names must then fail.
+# Mutations of SerialCraft: each changes one exact text of the code, and the test it names must then fail.
 # They change the files changed most often, where a fault costs the most, and put back the faults
 # already fixed. They run by hand, before a release and after a change of these files or of their
 # tests, on a copy of the repository: for each one, `old` is replaced by `new` in `file`, `test` is
@@ -495,7 +495,7 @@ test = 'cargo test --locked --test verify a_check_that_fails_fails_the_gate'
 id = 'C6'
 file = 'scripts/verify.sh'
 old = 'pwd -P | cksum'
-new = 'echo zetaserial | cksum'
+new = 'echo serialcraft | cksum'
 test = 'cargo test --locked --test verify each_copy_of_the_repository'
 
 # The settings opened to name a device say that they edit the general profile
@@ -606,25 +606,25 @@ test = 'cargo test --locked --lib the_scroll_bar_of_a_licence_hides_no_line'
 [[mutation]]
 id = 'Z1'
 file = 'src/former_name.rs'
-old = 'if to.exists() || !from.exists() {'
-new = 'if !from.exists() {'
+old = 'if to.exists() {'
+new = 'if false {'
 test = 'cargo test --locked --lib settings_already_there_are_never_written_over'
 
 # Settings that could not be copied are lost from view
 [[mutation]]
 id = 'Z2'
 file = 'src/former_name.rs'
-old = 'if !ours.exists() && kept.exists() { kept } else { ours }'
-new = 'if ours.exists() && kept.exists() { kept } else { ours }'
+old = 'if ours.exists() { ours } else {'
+new = 'if !ours.exists() { ours } else {'
 test = 'cargo test --locked --lib settings_that_cannot_be_copied_are_read_where_they_are'
 
-# Installing removes any program called rsc
+# Installing removes any program that has a former name
 [[mutation]]
 id = 'Z3'
-file = 'assets/linux/install.sh'
-old = 'if grep -qxF "Exec=$bin/rsc" "$apps/rsc.desktop" 2>/dev/null; then'
+file = 'packaging/linux/install.sh'
+old = 'if grep -qxF "Exec=$bin/$former" "$apps/$former.desktop" 2>/dev/null; then'
 new = 'if true; then'
-test = 'cargo test --locked --test scripts installing_takes_the_former_name_away'
+test = 'cargo test --locked --test scripts installing_takes_the_former_names_away'
 
 # The path of the settings goes under the "Close" button
 [[mutation]]
@@ -633,3 +633,27 @@ file = 'src/ui/settings_window/mod.rs'
 old = 'ui.set_max_width(room);'
 new = 'ui.set_max_width(room + SHORT);'
 test = 'cargo test --locked --lib the_path_of_the_settings_ends_before_the_close_button'
+
+# The settings of the oldest name come before those of the latest
+[[mutation]]
+id = 'Z6'
+file = 'src/former_name.rs'
+old = '["zetaserial", "rsc"]'
+new = '["rsc", "zetaserial"]'
+test = 'cargo test --locked --lib the_first_start_brings_the_latest_settings'
+
+# Only the latest former name is looked at: who comes from RSC starts without settings
+[[mutation]]
+id = 'Z7'
+file = 'src/former_name.rs'
+old = 'folders.iter().map('
+new = 'folders.iter().take(1).map('
+test = 'cargo test --locked --lib a_program_that_was_only_rsc_brings_its_settings'
+
+# Installing leaves zetaSerial beside SerialCraft
+[[mutation]]
+id = 'Z8'
+file = 'packaging/linux/install.sh'
+old = 'for former in rsc zetaserial; do'
+new = 'for former in rsc; do'
+test = 'cargo test --locked --test scripts installing_takes_the_former_names_away'

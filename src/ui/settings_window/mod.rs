@@ -125,15 +125,15 @@ impl Section {
                 "The library: named profiles, each with all its values, to give to a device or a tab."
             ),
             Section::Devices => t!(
-                "Un appareil USB que vous nommez : zetaSerial le reconnaît sur n'importe quel port et lui donne son profil.",
-                "A USB device you name: zetaSerial recognises it on any port and gives it its profile."
+                "Un appareil USB que vous nommez : SerialCraft le reconnaît sur n'importe quel port et lui donne son profil.",
+                "A USB device you name: SerialCraft recognises it on any port and gives it its profile."
             ),
             Section::Look => {
                 t!("Commune à tous les profils : le thème et la langue de la fenêtre.", "Common to every profile: the window's theme and language.")
             }
             Section::About => t!(
-                "zetaSerial, sa version, qui le fait, sa licence, et celles des composants dont il est fait.",
-                "zetaSerial, its version, who makes it, its licence, and those of the components it is made of."
+                "SerialCraft, sa version, qui le fait, sa licence, et celles des composants dont il est fait.",
+                "SerialCraft, its version, who makes it, its licence, and those of the components it is made of."
             ),
         }
     }
@@ -285,7 +285,7 @@ pub fn show(
         });
         let inside = footer.shrink2(egui::vec2(18.0, 10.0));
         ui.scope_builder(egui::UiBuilder::new().max_rect(inside).layout(Layout::left_to_right(Align::Center)), |ui| {
-            ui.label(RichText::new(format!("zetaSerial {}", env!("CARGO_PKG_VERSION"))).weak());
+            ui.label(RichText::new(format!("SerialCraft {}", env!("CARGO_PKG_VERSION"))).weak());
             if let Some(path) = path {
                 let shown = path.display().to_string();
                 // Cut with an ellipsis before "Close", never under it.

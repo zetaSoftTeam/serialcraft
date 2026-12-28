@@ -1,16 +1,16 @@
-# zetaSerial: its own root, its own Cargo.lock, no crate taken by path. The library
-# and the executable `zetaserial` share the package's name.
+# SerialCraft: its own root, its own Cargo.lock, no crate taken by path. The library
+# and the executable `serialcraft` share the package's name.
 [package]
-name = "zetaserial"
+name = "serialcraft"
 version = "0.3.0"
 edition = "2024"
-# The Rust the CI builds zetaSerial with; older ones are not tried.
+# The Rust the CI builds SerialCraft with; older ones are not tried.
 rust-version = "1.100"
-description = "zetaSerial, a desktop serial terminal: pick a port, set the link, read what the device sends as text or bytes, send it lines or files, keep a library of profiles and name USB devices, found on any port with their profile, several ports at once"
+description = "SerialCraft, a desktop serial terminal: pick a port, set the link, read what the device sends as text or bytes, send it lines or files, keep a library of profiles and name USB devices, found on any port with their profile, several ports at once"
 # Eclipse Public License 2.0, with no Secondary License: LICENSE.
 license = "EPL-2.0"
-# Where its source code is: the window's "About" section and zetaSerial's own notice say it.
-repository = "https://github.com/zetaSoftTeam/zetaserial"
+# Where its source code is: the window's "About" section and SerialCraft's own notice say it.
+repository = "https://github.com/zetaSoftTeam/serialcraft"
 
 # Its own root: it is not a member of any workspace.
 [workspace]
@@ -69,7 +69,7 @@ allow_attributes_without_reason = "deny"
 
 # The whole program optimized at once: 10.1 MB instead of 11.9 under Windows (17/11/2026, before the
 # check for updates), for a release rebuild of about a minute instead of a few seconds (62 s after a
-# change of zetaSerial's code, on an Apple M1 Pro, 2026-12-03).
+# change of SerialCraft's code, on an Apple M1 Pro, 2026-12-03).
 [profile.release]
 strip = true
 lto = "fat"

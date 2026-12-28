@@ -1,4 +1,4 @@
-# zetaSerial's executables, built on each system and published with each version tag (v0.1.0), with their
+# SerialCraft's executables, built on each system and published with each version tag (v0.1.0), with their
 # SHA-256 and an attestation of where they were built. Run by hand (Run workflow), the archives are
 # built and kept with the run, and nothing is published.
 name: Release
@@ -53,22 +53,20 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           .\build.ps1
-          $dir = "zetaserial-$env:VERSION-windows-x86_64"
+          $dir = "serialcraft-$env:VERSION-windows-x64-portable"
           New-Item -ItemType Directory -Path "dist\$dir" | Out-Null
-          Copy-Item build\zetaserial.exe, LICENSE, assets\licences\THIRD-PARTY-LICENSES.txt "dist\$dir"
+          Copy-Item build\serialcraft.exe, LICENSE, assets\licences\THIRD-PARTY-LICENSES.txt "dist\$dir"
           Compress-Archive -Path "dist\$dir" -DestinationPath "dist\$dir.zip"
 
-      - name: macOS archive
+      - name: macOS disk image
         if: runner.os == 'macOS'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           ./build.sh
-          codesign --verify --deep --strict build/macos/zetaSerial.app
-          dir="zetaserial-$VERSION-macos-arm64"
-          mkdir -p "dist/$dir"
-          cp -R build/macos/zetaSerial.app LICENSE assets/licences/THIRD-PARTY-LICENSES.txt "dist/$dir/"
-          (cd dist && ditto -c -k --keepParent "$dir" "$dir.zip")
+          codesign --verify --deep --strict build/macos/SerialCraft.app
+          mkdir dist
+          packaging/macos/dmg.sh build/macos/SerialCraft.app "dist/serialcraft-$VERSION-macos-aarch64.dmg"
 
       # For glibc 2.31 and later, as build.sh does it, with zig.
       - name: Zig and cargo-zigbuild
@@ -87,15 +85,13 @@ jobs:
         run: |
           ./build.sh --linux-x86
           ./build.sh --linux-arm64
-          for arch in x86_64 arm64; do
+          for arch in x86_64 aarch64; do
             case "$arch" in
               x86_64) from=build/linux-x86 ;;
-              arm64) from=build/linux-arm64 ;;
+              aarch64) from=build/linux-arm64 ;;
             esac
-            dir="zetaserial-$VERSION-linux-$arch"
-            mkdir -p "dist/$dir/icons"
-            cp "$from/zetaserial" assets/zetaserial.desktop assets/linux/install.sh LICENSE assets/licences/THIRD-PARTY-LICENSES.txt "dist/$dir/"
-            cp assets/linux/zetaserial-*.png "dist/$dir/icons/"
+            dir="serialcraft-$VERSION-linux-$arch"
+            packaging/linux/lay-out.sh "$from/serialcraft" "dist/$dir"
             tar -C dist -czf "dist/$dir.tar.gz" "$dir"
           done
 
@@ -106,18 +102,19 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           home="$(mktemp -d)"
-          HOME="$home" "dist/zetaserial-$VERSION-linux-x86_64/install.sh"
-          test -x "$home/.local/bin/zetaserial"
-          grep -qx "Exec=$home/.local/bin/zetaserial" "$home/.local/share/applications/zetaserial.desktop"
-          for size in 16 24 32 48 64 128 256; do test -f "$home/.local/share/icons/hicolor/${size}x${size}/apps/zetaserial.png"; done
-          HOME="$home" "dist/zetaserial-$VERSION-linux-x86_64/install.sh" --uninstall
-          test ! -e "$home/.local/bin/zetaserial"
+          HOME="$home" "dist/serialcraft-$VERSION-linux-x86_64/install.sh"
+          test -x "$home/.local/bin/serialcraft"
+          grep -qx "Exec=$home/.local/bin/serialcraft" "$home/.local/share/applications/serialcraft.desktop"
+          for size in 16 24 32 48 64 128 256; do test -f "$home/.local/share/icons/hicolor/${size}x${size}/apps/serialcraft.png"; done
+          HOME="$home" "dist/serialcraft-$VERSION-linux-x86_64/install.sh" --uninstall
+          test ! -e "$home/.local/bin/serialcraft"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zetaserial-${{ matrix.name }}
+          name: serialcraft-${{ matrix.name }}
           path: |
             dist/*.zip
+            dist/*.dmg
             dist/*.tar.gz
           if-no-files-found: error
 
@@ -138,15 +135,15 @@ jobs:
       - name: SHA-256 of each archive
         run: |
           cd dist
-          sha256sum zetaserial-* > SHA256SUMS.txt
+          sha256sum serialcraft-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       # Free: anyone can check an archive was built here, from this tag (gh attestation verify).
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/zetaserial-*
+          subject-path: dist/serialcraft-*
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "zetaSerial $GITHUB_REF_NAME" --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "SerialCraft $GITHUB_REF_NAME" --verify-tag --generate-notes

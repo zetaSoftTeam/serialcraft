@@ -12,7 +12,7 @@ use super::*;
 use crate::update::{Failure, Outcome, PAGE};
 
 /// The sign's name when 0.2.1 is out.
-const SIGN: &str = "zetaSerial 0.2.1 est disponible : ouvrir la page de la version";
+const SIGN: &str = "SerialCraft 0.2.1 est disponible : ouvrir la page de la version";
 
 /// The window on `settings` and `fake`, at `size`, its checks for updates answered by `answer`:
 /// with the number of checks asked.
@@ -71,13 +71,13 @@ fn the_check_at_start_asks_once_and_shows_the_sign_of_a_newer_version() {
     // The answer of the start is read in "About" too.
     harness.state_mut().window = Some(settings_window::Window::at(Section::About, None));
     harness.run();
-    until_the_update_says(&mut harness, "zetaSerial 0.2.1 est disponible.");
+    until_the_update_says(&mut harness, "SerialCraft 0.2.1 est disponible.");
 }
 
 #[test]
 fn no_sign_when_up_to_date_or_when_the_check_fails() {
     for (outcome, about) in [
-        (Outcome::UpToDate { latest: "0.2.0".into() }, Some("zetaSerial est à jour : la dernière version publiée est 0.2.0.")),
+        (Outcome::UpToDate { latest: "0.2.0".into() }, Some("SerialCraft est à jour : la dernière version publiée est 0.2.0.")),
         (Outcome::Failed(Failure::Unreachable("dns failed".into())), None),
         (Outcome::Failed(Failure::Timeout), None),
     ] {

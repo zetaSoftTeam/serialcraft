@@ -1,4 +1,4 @@
-//! The window's theme: the desktop's one, where zetaSerial asks for it itself, and the one chosen.
+//! The window's theme: the desktop's one, where SerialCraft asks for it itself, and the one chosen.
 
 use std::sync::mpsc::{Sender, channel};
 

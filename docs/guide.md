@@ -1,6 +1,6 @@
-# zetaSerial user guide
+# SerialCraft user guide
 
-Everything zetaSerial's window does, part by part. To get zetaSerial and start, see the [README](../README.md).
+Everything SerialCraft's window does, part by part. To get SerialCraft and start, see the [README](../README.md).
 
 - [The window](#the-window)
 - [The terminal mode](#the-terminal-mode)
@@ -60,13 +60,13 @@ Everything zetaSerial's window does, part by part. To get zetaSerial and start, 
 
 - **Size**: the window does not go below 900 × 430 points; with its title bar and the Windows 11 taskbar, it holds whole on a 1366 × 768 laptop at 150% and on a Full HD screen (1920 × 1080) at 200%. On a screen too low for its starting size, it starts maximised.
 - **Keyboard**: Tab goes through the window in reading order, Shift+Tab backwards. A blue outline surrounds the control reached; it goes at the first mouse click. Once open, the settings keep the keyboard and the mouse: the window behind does not answer until **Close** or ×. Each control has a name for screen readers; the profile pill gives its whole text there, even when the bar cuts it.
-- **Screen readers**: the console is a log whose every line in view is an element, its text as it shows and copies; a line sent says so, and so does a message from zetaSerial. The terminal's screen gives its written rows and the cursor's place. Each chart says, for each curve, its last value, then its minimum and maximum over the part shown (`temp: 22, from 20.75 to 22`), or that it is hidden, and whether it is paused. The status line is announced when it changes (connection, loss, reconnection, problem, log). The lines received are not announced, not to drown the reader: they are read by going into the console.
+- **Screen readers**: the console is a log whose every line in view is an element, its text as it shows and copies; a line sent says so, and so does a message from SerialCraft. The terminal's screen gives its written rows and the cursor's place. Each chart says, for each curve, its last value, then its minimum and maximum over the part shown (`temp: 22, from 20.75 to 22`), or that it is hidden, and whether it is paused. The status line is announced when it changes (connection, loss, reconnection, problem, log). The lines received are not announced, not to drown the reader: they are read by going into the console.
 
 ## The terminal mode
 
 The **Terminal** switch of the status line (or Settings, Console, **Terminal mode**) replaces the console by the device's screen, as a terminal draws it: cursor, erasing, scrolling regions, the alternate screen of vi and less, 16 and 256 colours, direct colours, frames. It is a setting of the profile: a profile can open straight in the terminal.
 
-- **The keyboard goes to the device**, key by key, as xterm sends it: Enter gives CR, Backspace DEL; the arrows, Home, End, Insert, Delete, Page Up and Down, F1 to F12; Ctrl+letter the control character; Alt an ESC before. Tab, the arrows and Escape stay with the device. zetaSerial does not echo what is typed: the device sends it back.
+- **The keyboard goes to the device**, key by key, as xterm sends it: Enter gives CR, Backspace DEL; the arrows, Home, End, Insert, Delete, Page Up and Down, F1 to F12; Ctrl+letter the control character; Alt an ESC before. Tab, the arrows and Escape stay with the device. SerialCraft does not echo what is typed: the device sends it back.
 - **Leaving the screen with the keyboard**: Ctrl+Tab goes to the next control, Ctrl+Shift+Tab to the previous one, sending nothing. A serial device cannot tell Ctrl+Tab from Tab: it loses nothing. The line of shortcuts goes on two rows when the window is narrow.
 - **Copy and paste, as in Windows Terminal**, recalled at all times in place of the send line:
   - Ctrl+C copies the selection if there is one, otherwise sends Ctrl+C (interrupt);
@@ -75,7 +75,7 @@ The **Terminal** switch of the status line (or Settings, Console, **Terminal mod
   - Ctrl+X goes to the device (nano uses it to quit).
 
   Dragging selects, a double click takes a word, a triple click the line; the right click offers **Copy**, **Copy the whole screen**, **Clear the screen**. What is pasted goes with CR at the end of each line, and between ESC [ 200 ~ and ESC [ 201 ~ when the device asked for it.
-- **The size follows the window**, and the bottom line says it (for instance `129×28`). A serial link cannot tell it to the device; under Linux, `resize` finds it, because zetaSerial answers the device's questions (cursor position, size, identity). Otherwise, `stty rows 28 cols 129`.
+- **The size follows the window**, and the bottom line says it (for instance `129×28`). A serial link cannot tell it to the device; under Linux, `resize` finds it, because SerialCraft answers the device's questions (cursor position, size, identity). Otherwise, `stty rows 28 cols 129`.
 - **The history**: the wheel goes up through the lines scrolled off the screen (the profile's **Lines kept**, 10,000 at most); typing brings it back to the bottom.
 - **The line console goes on underneath**: the log, the plot and the console's export work as before, and turning **Terminal** off finds everything again. Timestamps, Hex view and Auto scroll, which belong to it, are greyed.
 - **The screen starts empty** when **Terminal** is turned on: a key (Enter, Ctrl+L) has the device draw it again.
@@ -84,7 +84,7 @@ The **Terminal** switch of the status line (or Settings, Console, **Terminal mod
   - no bell, no window title;
   - ten characters of DEC's line drawing set have a glyph in none of the console's fonts: its four lines at different heights are drawn as the nearest line, and its control symbols as a dot. The lines and the corners themselves are the real ones.
 
-The screen is the one of the `vt100` package. zetaSerial adds DEC's line drawing set (`ESC ( 0`), which vt100 lacks: a filter before it turns the letters into lines and corners, without touching the inside of sequences.
+The screen is the one of the `vt100` package. SerialCraft adds DEC's line drawing set (`ESC ( 0`), which vt100 lacks: a filter before it turns the letters into lines and corners, without touching the inside of sequences.
 
 ## Profiles and settings
 
@@ -110,21 +110,21 @@ The application's sections, the same whatever the profile:
   - At the top, the general one, with its link in plain words and **Edit**.
   - **New profile**: a name, then **Create the profile**, a copy of the general one.
   - A card per profile: its link in plain words (`921600 8N1 · CR LF`), who uses it, and **Edit** (chooses it at the top and opens the Link section), **Duplicate** (a copy, to rename at once), **Rename** (followed by the devices and the tabs), **Delete** (those that used it take the general profile; when it is in use, the deletion is confirmed in its card).
-- **Devices**: a USB device you name, which zetaSerial recognises by its maker, its product and its serial number when it has one, on any port.
+- **Devices**: a USB device you name, which SerialCraft recognises by its maker, its product and its serial number when it has one, on any port.
   - It is named from the tab on its port, here or through the profile pill: it keeps the profile the tab used.
   - Each card says whether the device is plugged in, its USB identity, and gives its profile in a list (**General** or a profile of the library).
   - It can be renamed, or forgotten (its tabs stay on its last port, with the general profile).
-- **Appearance**: the system's theme (followed when it changes), light or dark; French or English. Common to all profiles. Under Linux, zetaSerial asks the desktop for its theme through the XDG portal; on a desktop without it, **System** is dark.
-- **About**: zetaSerial's version, who makes it (zetaSoft: its logo and its name open https://zetasoft.fr/ in your browser), **Check for updates** and the switch **Check for updates at start** (see [Security](#security)), where its source is, and the licences of the components it is made of (see [Dependencies and licences](development.md#dependencies-and-licences)), which **Search** filters.
+- **Appearance**: the system's theme (followed when it changes), light or dark; French or English. Common to all profiles. Under Linux, SerialCraft asks the desktop for its theme through the XDG portal; on a desktop without it, **System** is dark.
+- **About**: SerialCraft's version, who makes it (zetaSoft: its logo and its name open https://zetasoft.fr/ in your browser), **Check for updates** and the switch **Check for updates at start** (see [Security](#security)), where its source is, and the licences of the components it is made of (see [Dependencies and licences](development.md#dependencies-and-licences)), which **Search** filters.
 
 The general profile by default: 115200 baud, 8 bits, no parity, 1 stop bit, no flow control, DTR and RTS on, line ending LF, echo, colours, minimap, reconnection on. A named device is always followed by its USB identity: it is not a setting.
 
 ## The settings file
 
-- **Where**: a readable JSON file, `%APPDATA%\zetaserial\data\settings.json` under Windows, `~/.local/share/zetaserial/settings.json` under Linux, `~/Library/Application Support/zetaserial/settings.json` under macOS, or the file of `ZETASERIAL_SETTINGS=<path>`.
-- **From RSC**, the name up to 0.2.1: the first start copies `settings.json` and `app.ron` from the folder of that name (`rsc` in place of `zetaserial`), which is left as it is. As long as the settings cannot be copied, they are read and written there. Deleting the new `settings.json` alone brings the former ones back. `RSC_SETTINGS` is still understood.
+- **Where**: a readable JSON file, `%APPDATA%\serialcraft\data\settings.json` under Windows, `~/.local/share/serialcraft/settings.json` under Linux, `~/Library/Application Support/serialcraft/settings.json` under macOS, or the file of `SERIALCRAFT_SETTINGS=<path>`.
+- **From RSC**, the name up to 0.2.1, **or zetaSerial**, the name of the sources after it: the first start copies `settings.json` and `app.ron` from the folder of that name (`zetaserial`, else `rsc`, in place of `serialcraft`), which is left as it is. As long as the settings cannot be copied, they are read and written there. Deleting the new `settings.json` alone brings the former ones back. `ZETASERIAL_SETTINGS` and `RSC_SETTINGS` are still understood.
 - **What it keeps**: only what differs from the values by default, for the general profile as for each profile of the library (`profiles`, each with its `values`); the named devices (`devices`); the tabs. The USB serial number of each named device, a long hexadecimal string, is in it whole: the device is recognised by it.
-- **An unreadable file** is set aside (`settings.json.bad`, then `.bad-2`…), never overwritten. Where no copy can be made (a full disk, a file zetaSerial has no right to read), the file is left as it is, and the console says so: nothing is saved until a copy is made. The file is written beside and synced to the disk, then renamed: never cut. A value being dragged is written once the mouse button is released.
+- **An unreadable file** is set aside (`settings.json.bad`, then `.bad-2`…), never overwritten. Where no copy can be made (a full disk, a file SerialCraft has no right to read), the file is left as it is, and the console says so: nothing is saved until a copy is made. The file is written beside and synced to the disk, then renamed: never cut. A value being dragged is written once the mouse button is released.
 - **Beside it**, `app.ron` is eframe's file: it keeps only the window's size and place.
 
 The files of earlier versions are recognised by the keys only they wrote; a file with none of them is read in the current form, even written by hand without `general`. They are read as they are and written again at once, after being copied beside (`settings.json.old`, then `.old-2`…: nothing is overwritten); the console says so. Three earlier forms are converted:
@@ -139,17 +139,17 @@ The files of earlier versions are recognised by the keys only they wrote; a file
 
 ## Security
 
-zetaSerial connects to the network for one thing only: to know whether a newer version is out. At each start, and when you click **Check for updates** in About, it sends one request to GitHub, `https://api.github.com/repos/zetaSoftTeam/zetaserial/releases/latest`, over HTTPS, with zetaSerial's version as its user agent: GitHub sees your address and that version, nothing else leaves. The switch **Check for updates at start**, in About, turns the check at start off: zetaSerial then asks only at your click.
+SerialCraft connects to the network for one thing only: to know whether a newer version is out. At each start, and when you click **Check for updates** in About, it sends one request to GitHub, `https://api.github.com/repos/zetaSoftTeam/serialcraft/releases/latest`, over HTTPS, with SerialCraft's version as its user agent: GitHub sees your address and that version, nothing else leaves. The switch **Check for updates at start**, in About, turns the check at start off: SerialCraft then asks only at your click.
 
-When a newer version is out, a sign with its number shows at the left of zetaSoft's logo, at the top right of the window; About says it too. The sign opens the release's page in your browser: zetaSerial downloads nothing itself. A check at start that fails says nothing; a check you asked for says why, with the system's technical detail on a line of its own.
+When a newer version is out, a sign with its number shows at the left of zetaSoft's logo, at the top right of the window; About says it too. The sign opens the release's page in your browser: SerialCraft downloads nothing itself. A check at start that fails says nothing; a check you asked for says why, with the system's technical detail on a line of its own.
 
-The request goes through the proxy that the variables `ALL_PROXY`, `HTTPS_PROXY` or `HTTP_PROXY` name, if one does; a proxy set only in the system's settings is not used. zetaSerial trusts the root certificates of Mozilla that it carries, not those of the system: behind a company proxy that inspects HTTPS with its own certificate, the check fails (GitHub could not be reached).
+The request goes through the proxy that the variables `ALL_PROXY`, `HTTPS_PROXY` or `HTTP_PROXY` name, if one does; a proxy set only in the system's settings is not used. SerialCraft trusts the root certificates of Mozilla that it carries, not those of the system: behind a company proxy that inspects HTTPS with its own certificate, the check fails (GitHub could not be reached).
 
 Its code holds no `unsafe` (`#![forbid(unsafe_code)]`). What a device sends is bounded:
 
 - in line mode, the terminal sequences other than colours are removed;
-- in terminal mode, the screen plays them, and zetaSerial answers only questions of a fixed form (cursor position, state, identity, screen size): it never sends back a text it received. What is pasted cannot close the bracketed paste before its end;
+- in terminal mode, the screen plays them, and SerialCraft answers only questions of a fixed form (cursor position, state, identity, screen size): it never sends back a text it received. What is pasted cannot close the bracketed paste before its end;
 - the lines, the curves and the history have a maximum size;
 - a curve name written as a formula (`@SUM(1)`) leaves the CSV as text.
 
-The CI checks the dependencies against the RustSec advisories at each push: a known vulnerability fails it; an unmaintained package only warns. One advisory is set aside, with its reason, in `.cargo/audit.toml`: RUSTSEC-2026-0724 (zbus, Linux only), until accesskit_unix accepts zbus 6.9.0. A known defect of vte 0.15.0 (a character lost after a character cut between two reads) is worked around in zetaSerial.
+The CI checks the dependencies against the RustSec advisories at each push: a known vulnerability fails it; an unmaintained package only warns. One advisory is set aside, with its reason, in `.cargo/audit.toml`: RUSTSEC-2026-0724 (zbus, Linux only), until accesskit_unix accepts zbus 6.9.0. A known defect of vte 0.15.0 (a character lost after a character cut between two reads) is worked around in SerialCraft.

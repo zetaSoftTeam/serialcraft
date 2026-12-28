@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use serialcraft::link::{Command, Event, Link};
+use serialcraft::settings::LinkSettings;
+use serialcraft::terminal::{self, Key, Modes, Modifiers, Terminal};
 use serialport::{SerialPort, TTYPort};
-use zetaserial::link::{Command, Event, Link};
-use zetaserial::settings::LinkSettings;
-use zetaserial::terminal::{self, Key, Modes, Modifiers, Terminal};
 
 /// No test waits longer than this.
 const DEADLINE: Duration = Duration::from_secs(5);
@@ -139,7 +139,7 @@ fn rows(terminal: &Terminal) -> Vec<String> {
 
 #[test]
 fn a_shell_and_vi_run_on_the_terminal_screen() {
-    let folder = std::env::temp_dir().join("zetaserial-tests").join("pty-shell");
+    let folder = std::env::temp_dir().join("serialcraft-tests").join("pty-shell");
     if folder.exists() {
         std::fs::remove_dir_all(&folder).expect("the folder of the run before removed");
     }

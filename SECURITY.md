@@ -2,7 +2,7 @@
 
 ## Versions followed
 
-Security fixes go into the [latest release](https://github.com/zetaSoftTeam/zetaserial/releases/latest) of zetaSerial, and earlier versions get none: update to the latest one.
+Security fixes go into the [latest release](https://github.com/zetaSoftTeam/serialcraft/releases/latest) of SerialCraft, and earlier versions get none: update to the latest one.
 
 ## Reporting a vulnerability
 
@@ -10,4 +10,4 @@ Please report it in private, not in a public issue: in the repository's **Securi
 
 Say which version and system are affected, how to reproduce it, and what it lets an attacker do. The fix comes in a new release.
 
-What zetaSerial sends to the network, and what it does with what a device sends, is in the [user guide](docs/guide.md#security).
+What SerialCraft sends to the network, and what it does with what a device sends, is in the [user guide](docs/guide.md#security).

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Flashes zetaSerial's test program onto a board, an Arduino Leonardo unless another is named. macOS and
+# Flashes SerialCraft's test program onto a board, an Arduino Leonardo unless another is named. macOS and
 # Linux; the Windows counterpart is flash.ps1.
 #
 #   tests/arduino/flash.sh --port /dev/cu.usbmodem1101 --keep <file.hex>   reads the program a Leonardo holds into a file
-#   tests/arduino/flash.sh --port /dev/cu.usbmodem1101                     compiles and flashes zetaserial_test
+#   tests/arduino/flash.sh --port /dev/cu.usbmodem1101                     compiles and flashes serialcraft_test
 #   tests/arduino/flash.sh --board esp32 --port /dev/cu.usbserial-0001     the same on an ESP32 (esp32s3, esp32c3...)
 #   tests/arduino/flash.sh --board nucleo_f401re --port <port>             the same on a Nucleo, by the name printed on it
-#   tests/arduino/flash.sh [--board <board>] --build-only                  compiles zetaserial_test, no board needed
-#   ... --tools <folder>                                                   arduino-cli's folder, ~/.cache/zetaserial-arduino by default
+#   tests/arduino/flash.sh [--board <board>] --build-only                  compiles serialcraft_test, no board needed
+#   ... --tools <folder>                                                   arduino-cli's folder, ~/.cache/serialcraft-arduino by default
 #
 # Flashing erases the program the board holds. The port must carry a USB vendor of the board named:
 # 2341 for the Leonardo, a USB bridge's or Espressif's for an ESP32, the ST-Link's for a Nucleo; any
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-tools="${XDG_CACHE_HOME:-$HOME/.cache}/zetaserial-arduino"
+tools="${XDG_CACHE_HOME:-$HOME/.cache}/serialcraft-arduino"
 board="leonardo"
 indexes="https://espressif.github.io/arduino-esp32/package_esp32_index.json,https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json"
 ide_cli="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
@@ -130,7 +130,7 @@ case "$board" in
     *) fqbn="$name:$board" ;;
 esac
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/zetaserial-test.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/serialcraft-test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 # The machine's serial ports, one a line: "<address> <vid>:<pid>", the USB identity in capitals,
@@ -192,12 +192,12 @@ if [ -n "$keep" ]; then
     exit 0
 fi
 
-mkdir -p "$work/zetaserial_test"
-cp "$here/zetaserial_test/"* "$work/zetaserial_test/"
-arduino compile --fqbn "$fqbn" --build-path "$work/build" "$work/zetaserial_test"
+mkdir -p "$work/serialcraft_test"
+cp "$here/serialcraft_test/"* "$work/serialcraft_test/"
+arduino compile --fqbn "$fqbn" --build-path "$work/build" "$work/serialcraft_test"
 if [ "$build_only" = 1 ]; then
-    echo "zetaserial_test compiled for $board: the tools work."
+    echo "serialcraft_test compiled for $board: the tools work."
     exit 0
 fi
-arduino upload -p "$port" --fqbn "$fqbn" --input-dir "$work/build" "$work/zetaserial_test"
-echo "zetaserial_test flashed on $port ($board)"
+arduino upload -p "$port" --fqbn "$fqbn" --input-dir "$work/build" "$work/serialcraft_test"
+echo "serialcraft_test flashed on $port ($board)"

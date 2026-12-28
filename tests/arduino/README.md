@@ -1,9 +1,9 @@
 # The test program for a real board
 
-[`zetaserial_test.ino`](zetaserial_test/zetaserial_test.ino) is one program for an Arduino Leonardo, an ESP32 and an ST Nucleo: a small console `test>` that handles its own echo, Backspace, the up arrow and Ctrl+C. Its commands exercise zetaSerial on a real device:
+[`serialcraft_test.ino`](serialcraft_test/serialcraft_test.ino) is one program for an Arduino Leonardo, an ESP32 and an ST Nucleo: a small console `test>` that handles its own echo, Backspace, the up arrow and Ctrl+C. Its commands exercise SerialCraft on a real device:
 
 - `help` and `version`: the console and line editing;
-- `size`: the device asks the screen's size (`ESC [ 6 n`, `ESC [ 18 t`) and shows zetaSerial's answers; in line mode, it says no terminal answered;
+- `size`: the device asks the screen's size (`ESC [ 6 n`, `ESC [ 18 t`) and shows SerialCraft's answers; in line mode, it says no terminal answered;
 - `menu`: a menu on the alternate screen, in a frame of DEC's set, the chosen line in reverse, driven with the arrows, Enter and Escape;
 - `colours`: the 16 colours, the cube of 256, direct colours; `journal`: coloured lines like ESP-IDF's;
 - `measures`: `temp=21.50 pressure=1013.2 count=42` every 100 ms, until Ctrl+C, Enter or `q`;
@@ -16,7 +16,7 @@ Flashing erases the program the board holds.
 With the program on the board, nothing else using its port:
 
 ```bash
-ZETASERIAL_ARDUINO=COM3 cargo test --test arduino -- --ignored --nocapture --test-threads=1
+SERIALCRAFT_ARDUINO=COM3 cargo test --test arduino -- --ignored --nocapture --test-threads=1
 ```
 
 Under Windows, `.\scripts\device-check.ps1 -Port COM3` drives the real window on it: see [Development](../../docs/development.md#the-real-window).
@@ -25,7 +25,7 @@ Under Windows, `.\scripts\device-check.ps1 -Port COM3` drives the real window on
 
 `tests/arduino/flash.sh --port /dev/cu.usbmodem1101` (`/dev/ttyACM0` or so under Linux) builds and flashes the program with arduino-cli. `--board esp32` or `--board nucleo_f401re` names another board than the Leonardo. `--keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
 
-It takes arduino-cli from `~/.cache/zetaserial-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/zetaserial-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders.
+It takes arduino-cli from `~/.cache/serialcraft-arduino/bin`, the `PATH` or, under macOS, the Arduino IDE, and never downloads it; the first run installs the core `arduino:avr` 1.8.8 into `~/.cache/serialcraft-arduino` (about 50 MB downloaded, 380 MB installed; `--tools` for another folder), never into your own Arduino folders.
 
 `--board` brings the core of its board the first time: `esp32:esp32` 3.3.12 (several GB installed) or `STMicroelectronics:stm32` 3.1.0 (about 360 MB downloaded).
 
@@ -33,14 +33,14 @@ It takes arduino-cli from `~/.cache/zetaserial-arduino/bin`, the `PATH` or, unde
 
 ## Flashing it, Windows
 
-`tests\arduino\flash.ps1 -Port COM3` builds and flashes the program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\zetaserial-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
+`tests\arduino\flash.ps1 -Port COM3` builds and flashes the program with arduino-cli, kept with its `arduino:avr` core in `%LOCALAPPDATA%\serialcraft-arduino` (about 460 MB; `-Tools` for another folder). `-Board esp32` or `-Board nucleo_f401re` names another board than the Leonardo; its core must be in that folder. `-Keep <file.hex>` first reads the program a Leonardo holds, through its bootloader, to put it back later. It refuses a port whose USB vendor is not one of the board named.
 
 ### Setting up the tools
 
 Once, by hand, in PowerShell. arduino-cli 1.6.1, whose SHA-256 must be `AF2575009A30A0E7963985322857C8EC2439F8ED026C06F293219EE314F99D87`:
 
 ```powershell
-$tools = Join-Path $env:LOCALAPPDATA "zetaserial-arduino"
+$tools = Join-Path $env:LOCALAPPDATA "serialcraft-arduino"
 $name = "arduino-cli_1.6.1_Windows_64bit.zip"
 $zip = Join-Path $tools "staging\$name"
 New-Item -ItemType Directory -Force (Join-Path $tools "staging") | Out-Null

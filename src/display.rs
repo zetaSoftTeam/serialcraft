@@ -1,6 +1,6 @@
 //! The way to the screen under WSL. Its Wayland server (Weston) can stop on the title bar and the
 //! borders a window draws itself: they are kept in a memory that grows once sent, and the server
-//! goes on reading where it was (microsoft/wslg#1386). zetaSerial then closes as it starts. Through X11,
+//! goes on reading where it was (microsoft/wslg#1386). SerialCraft then closes as it starts. Through X11,
 //! Windows draws the frame, and nothing of that is sent.
 
 use std::path::Path;

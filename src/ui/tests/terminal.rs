@@ -55,7 +55,7 @@ fn the_keys_go_to_the_device_one_by_one_tab_and_arrows_included() {
     harness.key_press(egui::Key::Escape);
     harness.key_press(egui::Key::Enter);
     until(&mut harness, "sent", |_| fake.written() == b"ls\t\x1b[A\x01\x1b\r");
-    assert!(!console_text(harness.state(), 0).contains("> "), "nothing echoed by zetaSerial: the device echoes");
+    assert!(!console_text(harness.state(), 0).contains("> "), "nothing echoed by SerialCraft: the device echoes");
 }
 
 #[test]

@@ -75,7 +75,7 @@ fn a_file_taken_in_is_kept_beside_as_it_was() {
 
 #[test]
 fn a_file_without_the_general_profile_keeps_its_profiles() {
-    // Written by hand, as scripts/window-check.ps1 does: no "general", which zetaSerial always writes, and nothing
+    // Written by hand, as scripts/window-check.ps1 does: no "general", which SerialCraft always writes, and nothing
     // of an earlier version.
     let folder = test_folder("no-general");
     let path = folder.join("settings.json");
@@ -145,11 +145,11 @@ fn a_file_whose_device_profiles_are_called_equipments_is_taken_in_whole() {
 
 /// Run once on a real file of the "equipments" or "device_profiles" form, which is copied into a test
 /// folder first: nothing is written beside it.
-///   ZETASERIAL_SETTINGS_COPY=<file> cargo test --lib -- --ignored a_real_file_keeps_every_tab_s_values
+///   SERIALCRAFT_SETTINGS_COPY=<file> cargo test --lib -- --ignored a_real_file_keeps_every_tab_s_values
 #[test]
-#[ignore = "on a real file, named by ZETASERIAL_SETTINGS_COPY"]
+#[ignore = "on a real file, named by SERIALCRAFT_SETTINGS_COPY"]
 fn a_real_file_keeps_every_tab_s_values() {
-    let source = PathBuf::from(std::env::var("ZETASERIAL_SETTINGS_COPY").expect("ZETASERIAL_SETTINGS_COPY names the file"));
+    let source = PathBuf::from(std::env::var("SERIALCRAFT_SETTINGS_COPY").expect("SERIALCRAFT_SETTINGS_COPY names the file"));
     let folder = test_folder("real-file");
     let path = folder.join("settings.json");
     fs::copy(&source, &path).expect("a copy of the file");

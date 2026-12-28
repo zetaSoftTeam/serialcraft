@@ -41,7 +41,7 @@ fn console_of_200() -> (Harness<'static, App>, FakePorts) {
 }
 
 /// The console gives screen readers the lines it shows (WCAG 1.3.1, 4.1.2): it is a log, each line
-/// in view an element of it, its text as shown and copied; a line sent and a word of zetaSerial say what
+/// in view an element of it, its text as shown and copied; a line sent and a word of SerialCraft say what
 /// they are, as « > » and « # » show it. Empty, it gives what it says on screen.
 #[test]
 fn the_console_gives_its_lines_to_screen_readers() {
@@ -60,7 +60,7 @@ fn the_console_gives_its_lines_to_screen_readers() {
     let window = Rect::from_min_size(Pos2::ZERO, WINDOW);
     assert!(lines.iter().all(|(_, _, at)| at.height() > 0.0 && window.contains_rect(*at)), "a line given out of the window: {lines:?}");
     let said: Vec<&str> = lines.iter().map(|(_, description, _)| description.as_str()).collect();
-    assert_eq!(said[said.len() - 2..], ["envoyé", "message de zetaSerial"], "a line sent, then a word of zetaSerial");
+    assert_eq!(said[said.len() - 2..], ["envoyé", "message de SerialCraft"], "a line sent, then a word of SerialCraft");
     assert!(said[..said.len() - 2].iter().all(|description| description.is_empty()), "a line received says nothing more: {said:?}");
     harness.state_mut().sessions[0].console.clear();
     harness.run();

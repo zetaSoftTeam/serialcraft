@@ -13,7 +13,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
-server=(-L zetaserial-record -f /dev/null)
+server=(-L serialcraft-record -f /dev/null)
 trap 'tmux "${server[@]}" kill-server 2>/dev/null || true; rm -rf "$work"' EXIT
 
 # A shell in an 80 by 24 pane, its output recorded from its very first byte.

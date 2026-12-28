@@ -1,4 +1,4 @@
-//! zetaSerial: a desktop serial terminal. Pick a port, set the link, read what the device sends as
+//! SerialCraft: a desktop serial terminal. Pick a port, set the link, read what the device sends as
 //! text or as bytes, send it lines or files, copy, save or journal the console, keep
 //! a library of profiles and name USB devices, found on any port with their profile, and hold several
 //! ports at once.

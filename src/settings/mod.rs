@@ -561,7 +561,7 @@ fn version_of(value: &serde_json::Value) -> Version {
 /// that runs do not pile folders up.
 #[cfg(test)]
 pub(crate) fn test_folder(test: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join("zetaserial-tests").join(test);
+    let folder = std::env::temp_dir().join("serialcraft-tests").join(test);
     if folder.exists() {
         fs::remove_dir_all(&folder).expect("the folder of the run before removed");
     }

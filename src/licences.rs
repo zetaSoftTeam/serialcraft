@@ -1,4 +1,4 @@
-//! The licences of what zetaSerial is made of: each component the program carries, the licence it
+//! The licences of what SerialCraft is made of: each component the program carries, the licence it
 //! declares, where its source is, and the texts its licence asks to go with every copy. The record
 //! is made by `tests/licences.rs` from cargo's own list of each system's dependencies, kept in
 //! assets/licences, and carried in the program: it travels with a copied executable.
@@ -7,10 +7,10 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
-/// The systems zetaSerial is built for, by the names the record gives them.
+/// The systems SerialCraft is built for, by the names the record gives them.
 pub const SYSTEMS: [&str; 4] = ["windows", "linux-x86", "linux-arm64", "macos-arm64"];
 
-/// What zetaSerial is made of, and the texts of their licences.
+/// What SerialCraft is made of, and the texts of their licences.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Notices {
     pub components: Vec<Component>,
@@ -59,8 +59,8 @@ impl Notices {
     /// The whole record as a text file: each component, then each licence text with those it is for.
     pub fn text(&self) -> String {
         let mut out = format!(
-            "zetaSerial {}: third-party licences\n\n\
-             zetaSerial is made with the components below. Their licences ask that these notices go with\n\
+            "SerialCraft {}: third-party licences\n\n\
+             SerialCraft is made with the components below. Their licences ask that these notices go with\n\
              every copy of the program. For each component: its licence as it declares it, where its\n\
              source is, the systems whose program carries it, and its licence texts below.\n\n\
              COMPONENTS ({})\n\n",
@@ -84,36 +84,36 @@ impl Notices {
     }
 }
 
-/// Who holds the rights on zetaSerial itself, and since when.
+/// Who holds the rights on SerialCraft itself, and since when.
 pub const HOLDER: &str = "Jean-François Erdelyi";
 pub const YEAR: &str = "2026";
 
-/// Where zetaSerial's source code is: the repository `Cargo.toml` names.
+/// Where SerialCraft's source code is: the repository `Cargo.toml` names.
 pub const SOURCE: &str = env!("CARGO_PKG_REPOSITORY");
 
-/// zetaSerial's own licence, the Eclipse Public License 2.0 with no Secondary License, as `LICENSE` holds
+/// SerialCraft's own licence, the Eclipse Public License 2.0 with no Secondary License, as `LICENSE` holds
 /// it: the text the packages uhlc 0.8.2 and ringbuffer-spsc 0.1.15 carry, the same.
 pub fn own_licence() -> &'static str {
     include_str!("../LICENSE")
 }
 
-/// zetaSerial's own notice: who holds its rights, its licence, where its source is.
+/// SerialCraft's own notice: who holds its rights, its licence, where its source is.
 pub fn own_notice() -> String {
     format!(
-        "zetaSerial {}\n\
+        "SerialCraft {}\n\
          Copyright (c) {YEAR} {HOLDER}\n\n\
          This program and the accompanying materials are made available under the terms of the\n\
          Eclipse Public License 2.0, below, also at https://www.eclipse.org/legal/epl-2.0, with no\n\
          Secondary License. SPDX-License-Identifier: EPL-2.0\n\n\
-         The source code of zetaSerial is at {SOURCE}.\n",
+         The source code of SerialCraft is at {SOURCE}.\n",
         env!("CARGO_PKG_VERSION")
     )
 }
 
-/// Every licence that goes with a copy of zetaSerial, as a text file: its own notice and licence, then
+/// Every licence that goes with a copy of SerialCraft, as a text file: its own notice and licence, then
 /// the notices of what it is made of.
 pub fn everything() -> String {
-    format!("{}\n======== zetaSerial's licence: Eclipse Public License 2.0 ========\n\n{}\n\n{}", own_notice(), own_licence(), bundled().text())
+    format!("{}\n======== SerialCraft's licence: Eclipse Public License 2.0 ========\n\n{}\n\n{}", own_notice(), own_licence(), bundled().text())
 }
 
 /// The record carried in the program, read the first time it is asked for.
@@ -178,7 +178,7 @@ mod tests {
     }
 
     #[test]
-    fn zetaserial_s_own_licence_is_the_eclipse_public_license_2_0_and_cargo_says_so() {
+    fn serialcraft_s_own_licence_is_the_eclipse_public_license_2_0_and_cargo_says_so() {
         let licence = own_licence();
         assert!(licence.starts_with("Eclipse Public License - v 2.0\n"), "{}", &licence[..60]);
         assert!(licence.contains("Exhibit A - Form of Secondary Licenses Notice"), "the whole text, its Exhibit A included");
@@ -186,22 +186,22 @@ mod tests {
         assert!(include_str!("../Cargo.toml").contains("\nlicense = \"EPL-2.0\"\n"), "Cargo.toml says the same licence");
         let notice = own_notice();
         assert!(notice.contains(&format!("Copyright (c) {YEAR} {HOLDER}")) && notice.contains("SPDX-License-Identifier: EPL-2.0"), "{notice}");
-        assert!(notice.contains("The source code of zetaSerial is at https://github.com/zetaSoftTeam/zetaserial.\n"), "where its source is: {notice}");
+        assert!(notice.contains("The source code of SerialCraft is at https://github.com/zetaSoftTeam/serialcraft.\n"), "where its source is: {notice}");
     }
 
     #[test]
-    fn zetaserial_s_source_is_the_repository_cargo_names() {
+    fn serialcraft_s_source_is_the_repository_cargo_names() {
         assert!(include_str!("../Cargo.toml").contains(&format!("\nrepository = \"{SOURCE}\"\n")), "Cargo.toml names {SOURCE}");
         assert!(SOURCE.starts_with("https://github.com/"), "a public repository: {SOURCE}");
     }
 
     #[test]
-    fn the_text_to_save_gives_zetaserial_s_licence_first_then_the_components() {
+    fn the_text_to_save_gives_serialcraft_s_licence_first_then_the_components() {
         let text = everything();
-        assert!(text.starts_with(&own_notice()), "zetaSerial's own notice first");
-        let licence_at = text.find(own_licence()).expect("zetaSerial's licence, whole");
+        assert!(text.starts_with(&own_notice()), "SerialCraft's own notice first");
+        let licence_at = text.find(own_licence()).expect("SerialCraft's licence, whole");
         let components_at = text.find(&bundled().text()).expect("the components' notices, unchanged");
-        assert!(licence_at < components_at, "zetaSerial's licence before its components'");
+        assert!(licence_at < components_at, "SerialCraft's licence before its components'");
     }
 
     #[test]

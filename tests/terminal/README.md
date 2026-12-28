@@ -1,6 +1,6 @@
 # Real programs on the terminal's screen
 
-These files check that zetaSerial's terminal mode draws a screen the way a real terminal does. The reference is tmux: six real programs were run in an 80 × 24 tmux pane, and what they wrote and what tmux showed were kept. [`../terminal.rs`](../terminal.rs) replays what each program wrote into zetaSerial's screen and compares the result with tmux's, cell by cell.
+These files check that SerialCraft's terminal mode draws a screen the way a real terminal does. The reference is tmux: six real programs were run in an 80 × 24 tmux pane, and what they wrote and what tmux showed were kept. [`../terminal.rs`](../terminal.rs) replays what each program wrote into SerialCraft's screen and compares the result with tmux's, cell by cell.
 
 ## The programs
 
@@ -23,7 +23,7 @@ These files check that zetaSerial's terminal mode draws a screen the way a real 
 | `<name>.state` | the cursor's column and row, counted from 0, and 1 when the alternate screen is on | `21 1 1`: on the last letter of `deuxième ligne`, on the alternate screen |
 
 `terminal.rs` checks three things:
-- each `.out`, replayed into zetaSerial's screen 1, 7 and then 4096 bytes at a time as a serial port would deliver it, gives the characters and colours of `.colors`, and the cursor and screen of `.state`;
+- each `.out`, replayed into SerialCraft's screen 1, 7 and then 4096 bytes at a time as a serial port would deliver it, gives the characters and colours of `.colors`, and the cursor and screen of `.state`;
 - `.colors` replayed gives the text of `.screen`, so the two files agree;
 - a screen spoilt on purpose (a character, a colour, the cursor) is found different, so the comparison cannot pass for nothing.
 

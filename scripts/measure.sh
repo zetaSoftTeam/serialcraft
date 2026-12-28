@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
-# Measures zetaSerial's start and rest on the release program built by ./build.sh. macOS and Linux; the
+# Measures SerialCraft's start and rest on the release program built by ./build.sh. macOS and Linux; the
 # Windows counterpart is measure.ps1.
 #
 #   ./scripts/measure.sh                     writes start.csv and rest.csv into build/measures
 #   ./scripts/measure.sh --out <folder>      elsewhere
-#   ./scripts/measure.sh --tabs 4            zetaSerial with 4 tabs on no port (1 by default)
-#   ./scripts/measure.sh --exe <zetaserial>         another program than build.sh's, an earlier one say
+#   ./scripts/measure.sh --tabs 4            SerialCraft with 4 tabs on no port (1 by default)
+#   ./scripts/measure.sh --exe <serialcraft>         another program than build.sh's, an earlier one say
 #   ./scripts/measure.sh --terminal          its tabs in the terminal mode
 #   ./scripts/measure.sh --starts 15 --rests 10 --settle 10 --window 30    the counts and seconds, these by default
 #
-# Start: from zetaSerial's launch to its window shown (eframe shows it once its first frame is drawn).
-# Under macOS, a small Swift program written below launches zetaSerial, then asks the list of the windows
-# on screen every millisecond until one is zetaSerial's; it reads neither their names nor their pictures,
+# Start: from SerialCraft's launch to its window shown (eframe shows it once its first frame is drawn).
+# Under macOS, a small Swift program written below launches SerialCraft, then asks the list of the windows
+# on screen every millisecond until one is SerialCraft's; it reads neither their names nor their pictures,
 # so it needs no permission. Under Linux, X11 only: xdotool is asked as fast as it answers (a few
-# milliseconds a time), and zetaSerial runs on X11 (without WAYLAND_DISPLAY), in a Wayland session too.
-# Without xdotool or X11, the start is not measured and zetaSerial runs as it would; the rest is measured.
-# Rest: once the window is shown (or zetaSerial launched, under Linux without xdotool) and Settle seconds
-# have passed, the processor time zetaSerial uses over Window seconds, and its memory at the end: private,
-# the memory that is zetaSerial's alone (macOS: its footprint, as the Activity Monitor shows it; Linux:
+# milliseconds a time), and SerialCraft runs on X11 (without WAYLAND_DISPLAY), in a Wayland session too.
+# Without xdotool or X11, the start is not measured and SerialCraft runs as it would; the rest is measured.
+# Rest: once the window is shown (or SerialCraft launched, under Linux without xdotool) and Settle seconds
+# have passed, the processor time SerialCraft uses over Window seconds, and its memory at the end: private,
+# the memory that is SerialCraft's alone (macOS: its footprint, as the Activity Monitor shows it; Linux:
 # Private_Clean + Private_Dirty of /proc/<pid>/smaps_rollup), and resident, all its pages in memory
 # (RSS). The processor time is read to the hundredth of a second: over the 30 s of Window, a third
 # of a millisecond per second. Windows counts memory otherwise: its CSV and these do not compare.
 # The first run of each series is a warm-up, kept in the CSV with warmup=1 and left out of the
 # statistics.
 #
-# Each run uses a settings file of its own (ZETASERIAL_SETTINGS) in a temporary folder: the user's settings
+# Each run uses a settings file of its own (SERIALCRAFT_SETTINGS) in a temporary folder: the user's settings
 # are not read. eframe writes the window's size and place to app.ron in the user's data folder
 # every 30 s: it is copied first and put back at the end if a run changed it.
 #
@@ -43,7 +43,7 @@ terminal=0
 exe=""
 
 usage() {
-    echo "usage: $0 [--out <folder>] [--starts <n>] [--rests <n>] [--settle <s>] [--window <s>] [--tabs <n>] [--exe <zetaserial>] [--terminal]" >&2
+    echo "usage: $0 [--out <folder>] [--starts <n>] [--rests <n>] [--settle <s>] [--window <s>] [--tabs <n>] [--exe <serialcraft>] [--terminal]" >&2
     exit 2
 }
 # A count or a number of seconds: digits only.
@@ -94,9 +94,9 @@ done
 
 system=$(uname -s)
 case "$system-$(uname -m)" in
-    Darwin-*) built="$root/build/macos/zetaSerial.app/Contents/MacOS/zetaserial" ;;
-    Linux-aarch64 | Linux-arm64) built="$root/build/linux-arm64/zetaserial" ;;
-    Linux-*) built="$root/build/linux-x86/zetaserial" ;;
+    Darwin-*) built="$root/build/macos/SerialCraft.app/Contents/MacOS/serialcraft" ;;
+    Linux-aarch64 | Linux-arm64) built="$root/build/linux-arm64/serialcraft" ;;
+    Linux-*) built="$root/build/linux-x86/serialcraft" ;;
     *)
         echo "macOS and Linux only; under Windows, measure.ps1." >&2; exit 1
         ;;
@@ -105,25 +105,25 @@ exe=${exe:-$built}
 [ -x "$exe" ] || {
     echo "No $exe: run ./build.sh first." >&2; exit 1
 }
-if pgrep -x zetaserial >/dev/null; then
-    echo "zetaSerial is running: close it first, it would be measured too." >&2
+if pgrep -x serialcraft >/dev/null; then
+    echo "SerialCraft is running: close it first, it would be measured too." >&2
     exit 1
 fi
 
 # Where eframe keeps app.ron (eframe::storage_dir).
 case "$system" in
-    Darwin) data="$HOME/Library/Application Support/zetaserial" ;;
+    Darwin) data="$HOME/Library/Application Support/serialcraft" ;;
     *)
         case "${XDG_DATA_HOME:-}" in
-            /*) data="$XDG_DATA_HOME/zetaserial" ;;
-            *) data="$HOME/.local/share/zetaserial" ;;
+            /*) data="$XDG_DATA_HOME/serialcraft" ;;
+            *) data="$HOME/.local/share/serialcraft" ;;
         esac
         ;;
 esac
 app_ron="$data/app.ron"
 
 mkdir -p "$out"
-work=$(mktemp -d "${TMPDIR:-/tmp}/zetaserial-measure.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/serialcraft-measure.XXXXXX")
 had_app_ron=0
 if [ -f "$app_ron" ]; then
     had_app_ron=1
@@ -131,7 +131,7 @@ if [ -f "$app_ron" ]; then
 fi
 pid=""
 
-# At the end, even on an error: zetaSerial stopped, app.ron as it was, the temporary folder gone.
+# At the end, even on an error: SerialCraft stopped, app.ron as it was, the temporary folder gone.
 finish() {
     [ -z "$pid" ] || kill -KILL "$pid" 2>/dev/null || true
     if [ "$had_app_ron" = 1 ] && ! cmp -s "$app_ron" "$work/app.ron"; then
@@ -151,25 +151,25 @@ french() { LC_ALL=C awk -v value="$1" -v format="$2" 'BEGIN { printf format, val
 # A clock in seconds, the same for every process of the machine.
 clock() { python3 -I -c 'import time; print("%.6f" % time.monotonic())'; }
 
-# The ways to see zetaSerial's window: Swift's under macOS, xdotool's under Linux on X11, or none.
+# The ways to see SerialCraft's window: Swift's under macOS, xdotool's under Linux on X11, or none.
 watch=none
 if [ "$system" = Darwin ]; then
     watch=swift
     cat >"$work/window_wait.swift" <<'SWIFT'
-// Launches zetaSerial, waits for one of its windows on screen, then prints zetaSerial's process id and the
-// milliseconds from its launch. zetaSerial's own output goes to the file named second: this program's
-// output is read until it ends, and zetaSerial outlives it.
+// Launches SerialCraft, waits for one of its windows on screen, then prints SerialCraft's process id and the
+// milliseconds from its launch. SerialCraft's own output goes to the file named second: this program's
+// output is read until it ends, and SerialCraft outlives it.
 import CoreGraphics
 import Foundation
 
-let zetaserial = Process()
-zetaserial.executableURL = URL(fileURLWithPath: CommandLine.arguments[1])
-zetaserial.standardInput = FileHandle.nullDevice
-zetaserial.standardOutput = FileHandle.nullDevice
-zetaserial.standardError = FileHandle(forWritingAtPath: CommandLine.arguments[2])
+let serialcraft = Process()
+serialcraft.executableURL = URL(fileURLWithPath: CommandLine.arguments[1])
+serialcraft.standardInput = FileHandle.nullDevice
+serialcraft.standardOutput = FileHandle.nullDevice
+serialcraft.standardError = FileHandle(forWritingAtPath: CommandLine.arguments[2])
 let start = DispatchTime.now().uptimeNanoseconds
-try zetaserial.run()
-let pid = zetaserial.processIdentifier
+try serialcraft.run()
+let pid = serialcraft.processIdentifier
 
 func shown() -> Bool {
     let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
@@ -178,8 +178,8 @@ func shown() -> Bool {
 }
 
 while !shown() {
-    if !zetaserial.isRunning { exit(3) }
-    if DispatchTime.now().uptimeNanoseconds - start > 30_000_000_000 { zetaserial.terminate(); exit(4) }
+    if !serialcraft.isRunning { exit(3) }
+    if DispatchTime.now().uptimeNanoseconds - start > 30_000_000_000 { serialcraft.terminate(); exit(4) }
     usleep(1000)
 }
 print(pid, Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
@@ -191,16 +191,16 @@ SWIFT
     }
 elif command -v xdotool >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
     watch=xdotool
-    echo "zetaSerial runs on X11 (without WAYLAND_DISPLAY), so that xdotool sees its window."
+    echo "SerialCraft runs on X11 (without WAYLAND_DISPLAY), so that xdotool sees its window."
 else
-    echo "No xdotool or no X11 display: the start is not measured, the rest is (counted from zetaSerial's launch)."
+    echo "No xdotool or no X11 display: the start is not measured, the rest is (counted from SerialCraft's launch)."
 fi
 
-# Starts zetaSerial on a settings file of its own; sets pid, and ms to its window ("" when not seen).
-start_zetaserial() {
+# Starts SerialCraft on a settings file of its own; sets pid, and ms to its window ("" when not seen).
+start_serialcraft() {
     local name=$1
-    export ZETASERIAL_SETTINGS="$work/$name.json"
-    rm -f "$ZETASERIAL_SETTINGS"
+    export SERIALCRAFT_SETTINGS="$work/$name.json"
+    rm -f "$SERIALCRAFT_SETTINGS"
     # Several tabs, each on no port, in the terminal mode or not: what the settings file holds for them.
     if [ "$tabs" -gt 1 ] || [ "$terminal" = 1 ]; then
         local general='{}' list='{}' tab=1
@@ -209,7 +209,7 @@ start_zetaserial() {
             list="$list,{}"
             tab=$((tab + 1))
         done
-        printf '{"general":%s,"tabs":[%s]}\n' "$general" "$list" >"$ZETASERIAL_SETTINGS"
+        printf '{"general":%s,"tabs":[%s]}\n' "$general" "$list" >"$SERIALCRAFT_SETTINGS"
     fi
     : >"$work/$name.err"
     ms=""
@@ -217,7 +217,7 @@ start_zetaserial() {
         swift)
             local seen
             seen=$("$work/window-wait" "$exe" "$work/$name.err") || {
-                echo "zetaSerial ended before showing its window, or showed none within 30 s (run $name)." >&2
+                echo "SerialCraft ended before showing its window, or showed none within 30 s (run $name)." >&2
                 exit 1
             }
             pid=${seen% *}
@@ -230,7 +230,7 @@ start_zetaserial() {
             pid=$!
             until xdotool search --onlyvisible --pid "$pid" >/dev/null 2>&1; do
                 kill -0 "$pid" 2>/dev/null || {
-                    echo "zetaSerial ended before showing its window (run $name)." >&2; exit 1
+                    echo "SerialCraft ended before showing its window (run $name)." >&2; exit 1
                 }
                 now=$(date +%s%N)
                 [ $((now - begin)) -lt 30000000000 ] || {
@@ -247,7 +247,7 @@ start_zetaserial() {
     esac
 }
 
-stop_zetaserial() {
+stop_serialcraft() {
     kill -KILL "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
     while kill -0 "$pid" 2>/dev/null; do sleep 0.1; done
@@ -255,7 +255,7 @@ stop_zetaserial() {
     sleep 0.5
 }
 
-# The processor time zetaSerial has used so far, in milliseconds.
+# The processor time SerialCraft has used so far, in milliseconds.
 cpu_ms() {
     if [ "$system" = Darwin ]; then
         # [[hours:]minutes:]seconds.hundredths
@@ -266,7 +266,7 @@ cpu_ms() {
     fi
 }
 
-# zetaSerial's private and resident memory, in megabytes, on one line.
+# SerialCraft's private and resident memory, in megabytes, on one line.
 memory_mb() {
     local resident
     if [ "$system" = Darwin ]; then
@@ -287,8 +287,8 @@ memory_mb() {
 if [ "$watch" != none ]; then
     lines="run;warmup;ms"
     for run in $(seq 0 "$starts"); do
-        start_zetaserial "start-$run"
-        stop_zetaserial
+        start_serialcraft "start-$run"
+        stop_serialcraft
         warmup=0
         [ "$run" != 0 ] || warmup=1
         lines="$lines"$'\n'"$run;$warmup;$(french "$ms" '%.1f')"
@@ -299,7 +299,7 @@ fi
 
 lines="run;warmup;cpu_ms_per_s;private_mb;resident_mb"
 for run in $(seq 0 "$rests"); do
-    start_zetaserial "rest-$run"
+    start_serialcraft "rest-$run"
     sleep "$settle"
     before=$(cpu_ms)
     from=$(clock)
@@ -307,7 +307,7 @@ for run in $(seq 0 "$rests"); do
     after=$(cpu_ms)
     to=$(clock)
     read -r private resident <<<"$(memory_mb)"
-    stop_zetaserial
+    stop_serialcraft
     cpu=$(LC_ALL=C awk -v a="$after" -v b="$before" -v t="$from" -v u="$to" 'BEGIN { print (a - b) / (u - t) }')
     warmup=0
     [ "$run" != 0 ] || warmup=1

@@ -1,13 +1,13 @@
-"""zetaSerial's icons for Linux, taken from zetaserial.ico (which make_icons.py draws), with Python alone:
+"""SerialCraft's icons for Linux, taken from serialcraft.ico (which make_icons.py draws), with Python alone:
 
     python make_platform_icons.py
 
-- linux/zetaserial-<size>.png, 16 to 256 pixels: the icons a .desktop file names (build.sh --install puts
-  them in ~/.local/share/icons/hicolor/<size>x<size>/apps/zetaserial.png).
+- linux/serialcraft-<size>.png, 16 to 256 pixels: the icons a .desktop file names (build.sh --install puts
+  them in ~/.local/share/icons/hicolor/<size>x<size>/apps/serialcraft.png).
 
-The icon of zetaSerial.app under macOS, zetaserial.icns, is drawn by make_icons.py on Apple's grid.
+The icon of SerialCraft.app under macOS, serialcraft.icns, is drawn by make_icons.py on Apple's grid.
 
-Each image of zetaserial.ico is a PNG already: they are copied as they are, nothing is drawn again.
+Each image of serialcraft.ico is a PNG already: they are copied as they are, nothing is drawn again.
 """
 
 import struct
@@ -32,12 +32,12 @@ def ico_images(path):
 
 
 def main():
-    images = ico_images(HERE / "zetaserial.ico")
+    images = ico_images(HERE / "serialcraft.ico")
     folder = HERE / "linux"
     folder.mkdir(exist_ok=True)
     for size, image in sorted(images.items()):
-        (folder / f"zetaserial-{size}.png").write_bytes(image)
-    print(f"linux/zetaserial-{{{','.join(str(size) for size in sorted(images))}}}.png")
+        (folder / f"serialcraft-{size}.png").write_bytes(image)
+    print(f"linux/serialcraft-{{{','.join(str(size) for size in sorted(images))}}}.png")
 
 
 if __name__ == "__main__":

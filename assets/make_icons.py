@@ -1,9 +1,9 @@
-"""zetaSerial's logo: zetaserial.svg, zetaserial-256.png (the window's icon) and zetaserial.ico (the Windows executable's). A
+"""SerialCraft's logo: serialcraft.svg, serialcraft-256.png (the window's icon) and serialcraft.ico (the Windows executable's). A
 connector drawn by hand, a little crooked, its outline and a signal on it in white, on a tile in the
 signal's gradient, with a soft shadow.
 
-Under macOS, the same logo on Apple's grid: zetaserial.icns (the icon of zetaSerial.app, 64 to 1024 pixels) and
-zetaserial-macos-512.png (the window's icon there, which the Dock shows while zetaSerial runs).
+Under macOS, the same logo on Apple's grid: serialcraft.icns (the icon of SerialCraft.app, 64 to 1024 pixels) and
+serialcraft-macos-512.png (the window's icon there, which the Dock shows while SerialCraft runs).
 
     python make_icons.py
 
@@ -121,9 +121,9 @@ def svg():
         f'<path d="{wave_path}" fill="none" stroke="{WHITE}" stroke-width="{WAVE_WIDTH}" stroke-linecap="round" stroke-linejoin="round"/>',
     ]
     body = "\n  ".join(parts)
-    # The glow filter is defined but not used: zetaserial.svg keeps the form it was first drawn in.
+    # The glow filter is defined but not used: serialcraft.svg keeps the form it was first drawn in.
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>zetaSerial</title>
+  <title>SerialCraft</title>
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">{stops}</linearGradient>
     <linearGradient id="signal" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="414" y2="0">{stops}</linearGradient>
@@ -211,17 +211,17 @@ def icns(image):
 
 
 def main(folder=HERE):
-    (folder / "zetaserial.svg").write_text(svg(), encoding="utf-8")
+    (folder / "serialcraft.svg").write_text(svg(), encoding="utf-8")
     big = png()
-    big.resize((256, 256), Image.LANCZOS).save(folder / "zetaserial-256.png", optimize=True)
+    big.resize((256, 256), Image.LANCZOS).save(folder / "serialcraft-256.png", optimize=True)
     sizes = [16, 24, 32, 48, 64, 128, 256]
     frames = [big.resize((n, n), Image.LANCZOS) for n in sizes]
-    frames[-1].save(folder / "zetaserial.ico", sizes=[(n, n) for n in sizes], append_images=frames[:-1])
-    print("zetaserial.svg, zetaserial-256.png, zetaserial.ico:", ", ".join(map(str, sizes)))
+    frames[-1].save(folder / "serialcraft.ico", sizes=[(n, n) for n in sizes], append_images=frames[:-1])
+    print("serialcraft.svg, serialcraft-256.png, serialcraft.ico:", ", ".join(map(str, sizes)))
     apple = macos(big)
-    (folder / "zetaserial.icns").write_bytes(icns(apple))
-    apple.resize((512, 512), Image.LANCZOS).save(folder / "zetaserial-macos-512.png", optimize=True)
-    print("zetaserial.icns:", ", ".join(map(str, ICNS_TYPES)), "; zetaserial-macos-512.png")
+    (folder / "serialcraft.icns").write_bytes(icns(apple))
+    apple.resize((512, 512), Image.LANCZOS).save(folder / "serialcraft-macos-512.png", optimize=True)
+    print("serialcraft.icns:", ", ".join(map(str, ICNS_TYPES)), "; serialcraft-macos-512.png")
 
 
 if __name__ == "__main__":

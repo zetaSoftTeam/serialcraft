@@ -3197,6 +3197,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "serialcraft"
+version = "0.3.0"
+dependencies = [
+ "ab_glyph",
+ "chrono",
+ "eframe",
+ "egui_kittest",
+ "egui_plot",
+ "rfd",
+ "serde",
+ "serde_json",
+ "serialport",
+ "ureq",
+ "vt100",
+ "winit",
+ "winresource",
+ "zbus",
+]
+
+[[package]]
 name = "serialport"
 version = "4.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4859,26 +4879,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.6",
-]
-
-[[package]]
-name = "zetaserial"
-version = "0.3.0"
-dependencies = [
- "ab_glyph",
- "chrono",
- "eframe",
- "egui_kittest",
- "egui_plot",
- "rfd",
- "serde",
- "serde_json",
- "serialport",
- "ureq",
- "vt100",
- "winit",
- "winresource",
- "zbus",
 ]
 
 [[package]]

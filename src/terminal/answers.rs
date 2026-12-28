@@ -1,7 +1,7 @@
 //! The answers to the device's questions, which vt100 leaves out: where the cursor is, how big
 //! the screen is.
 
-/// What the device asked and zetaSerial answers, gathered while its bytes are read.
+/// What the device asked and SerialCraft answers, gathered while its bytes are read.
 #[derive(Default)]
 pub(super) struct Answers {
     pub(super) bytes: Vec<u8>,

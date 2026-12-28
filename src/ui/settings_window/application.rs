@@ -17,7 +17,7 @@ const LOGO_SIDE: f32 = 48.0;
 const LIST_HEIGHT: f32 = 220.0;
 const TEXT_HEIGHT: f32 = 320.0;
 
-/// zetaSerial, its version, who makes it, whether a newer version is out (at start, or at a click),
+/// SerialCraft, its version, who makes it, whether a newer version is out (at start, or at a click),
 /// and the licences of what it is made of: each component, the texts of its licence at a click,
 /// and the whole record written to a file. The record is read the first time this section shows.
 pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Settings, updates: &mut Updates) {
@@ -29,7 +29,7 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
         // zetaSoft's logo, a link to its site as the name beside it.
         widgets::zetasoft_logo(ui, LOGO_SIDE);
         ui.vertical(|ui| {
-            ui.label(RichText::new(t!("zetaSerial · Console série", "zetaSerial · Serial console")).strong());
+            ui.label(RichText::new(t!("SerialCraft · Console série", "SerialCraft · Serial console")).strong());
             ui.label(RichText::new(tr!("Version {}", "Version {}", env!("CARGO_PKG_VERSION"))).color(palette.muted));
             widgets::link(ui, "zetaSoft · zetasoft.fr", widgets::ZETASOFT);
         });
@@ -37,25 +37,25 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     ui.add_space(4.0);
     update_rows(ui, settings, updates);
     ui.add_space(4.0);
-    // zetaSerial's own licence, its text carried as the components' are.
+    // SerialCraft's own licence, its text carried as the components' are.
     ui.label(format!("© {} {} · Eclipse Public License 2.0 (EPL-2.0)", licences::YEAR, licences::HOLDER));
     // Where its source is, said as each component's is.
     ui.label(RichText::new(tr!("Source : {}", "Source: {}", licences::SOURCE)).color(palette.muted));
-    egui::CollapsingHeader::new(t!("Lire la licence de zetaSerial", "Read zetaSerial's licence")).id_salt("about-own-licence").show(ui, |ui| {
+    egui::CollapsingHeader::new(t!("Lire la licence de SerialCraft", "Read SerialCraft's licence")).id_salt("about-own-licence").show(ui, |ui| {
         licence_area(ui, "about-own-text", |ui| {
             ui.add(egui::Label::new(RichText::new(licences::own_licence()).monospace().size(12.0)).extend());
         });
     });
     ui.add_space(8.0);
     ui.label(tr!(
-        "zetaSerial est fait de {count} composants libres. Leurs licences demandent que leurs mentions accompagnent chaque copie : les voici, avec leurs textes.",
-        "zetaSerial is made of {count} open components. Their licences ask that their notices go with every copy: here they are, with their texts."
+        "SerialCraft est fait de {count} composants libres. Leurs licences demandent que leurs mentions accompagnent chaque copie : les voici, avec leurs textes.",
+        "SerialCraft is made of {count} open components. Their licences ask that their notices go with every copy: here they are, with their texts."
     ));
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         let save = theme::secondary_button(ui, t!("Enregistrer les mentions…", "Save the notices…"), true).on_hover_text(t!(
-            "La licence de zetaSerial et toutes les mentions de ses composants, dans un fichier texte à joindre à une copie de zetaSerial",
-            "zetaSerial's licence and every notice of its components, in a text file to go with a copy of zetaSerial"
+            "La licence de SerialCraft et toutes les mentions de ses composants, dans un fichier texte à joindre à une copie de SerialCraft",
+            "SerialCraft's licence and every notice of its components, in a text file to go with a copy of SerialCraft"
         ));
         if save.clicked() {
             window.about_saved = save_notices().or(window.about_saved.take());
@@ -148,7 +148,7 @@ fn update_rows(ui: &mut egui::Ui, settings: &mut Settings, updates: &mut Updates
     let palette = Palette::of(dark);
     ui.horizontal(|ui| {
         let button = theme::secondary_button(ui, t!("Vérifier les mises à jour", "Check for updates"), true)
-            .on_hover_text(t!("Demande à GitHub la dernière version publiée de zetaSerial.", "Asks GitHub for the latest published version of zetaSerial."));
+            .on_hover_text(t!("Demande à GitHub la dernière version publiée de SerialCraft.", "Asks GitHub for the latest published version of SerialCraft."));
         if button.clicked() {
             updates.ask(ui.ctx(), false);
         }
@@ -158,10 +158,13 @@ fn update_rows(ui: &mut egui::Ui, settings: &mut Settings, updates: &mut Updates
         let (said, color) = match state {
             Checking::Asked(_) => (t!("Vérification…", "Checking…").to_owned(), palette.muted),
             Checking::Found(Outcome::UpToDate { latest }) => (
-                tr!("zetaSerial est à jour : la dernière version publiée est {latest}.", "zetaSerial is up to date: the latest version published is {latest}."),
+                tr!(
+                    "SerialCraft est à jour : la dernière version publiée est {latest}.",
+                    "SerialCraft is up to date: the latest version published is {latest}."
+                ),
                 palette.tone(Tone::Good, dark),
             ),
-            Checking::Found(Outcome::Newer { latest }) => (tr!("zetaSerial {latest} est disponible.", "zetaSerial {latest} is available."), palette.text),
+            Checking::Found(Outcome::Newer { latest }) => (tr!("SerialCraft {latest} est disponible.", "SerialCraft {latest} is available."), palette.text),
             Checking::Found(Outcome::Failed(failure)) => {
                 (tr!("Vérification impossible : {}.", "Could not check: {}.", reason(failure)), palette.tone(Tone::Bad, dark))
             }
@@ -189,8 +192,8 @@ fn update_rows(ui: &mut egui::Ui, settings: &mut Settings, updates: &mut Updates
         &mut settings.check_at_start,
         t!("Vérifier les mises à jour à l'ouverture", "Check for updates at start"),
         t!(
-            "À chaque ouverture, zetaSerial demande à GitHub sa dernière version publiée. Coupé : seulement au clic du bouton.",
-            "At each start, zetaSerial asks GitHub for its latest published version. Off: only when you click the button."
+            "À chaque ouverture, SerialCraft demande à GitHub sa dernière version publiée. Coupé : seulement au clic du bouton.",
+            "At each start, SerialCraft asks GitHub for its latest published version. Off: only when you click the button."
         ),
     );
 }
@@ -212,12 +215,12 @@ fn reason(failure: &Failure) -> String {
     }
 }
 
-/// zetaSerial's licence and the whole record of its components' written where one asks: where it went, or
+/// SerialCraft's licence and the whole record of its components' written where one asks: where it went, or
 /// why it did not (then true).
 fn save_notices() -> Option<(String, bool)> {
     let path = super::files::save_dialog(
         t!("Enregistrer les mentions de licences", "Save the licence notices"),
-        "zetaSerial-LICENSES.txt",
+        "SerialCraft-LICENSES.txt",
         super::files::Saved::Notices,
     )?;
     Some(match std::fs::write(&path, licences::everything()) {

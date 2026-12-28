@@ -279,20 +279,20 @@ fn the_send_file_button_waits_for_the_file_being_sent() {
     assert_eq!(fake.written(), file, "the first file alone, nothing after it");
 }
 
-/// zetaSerial on a real device, on a copy of a real settings file, run by hand:
+/// SerialCraft on a real device, on a copy of a real settings file, run by hand:
 ///
-///     ZETASERIAL_PORT=COM23 cargo test --lib real_device -- --ignored --nocapture
+///     SERIALCRAFT_PORT=COM23 cargo test --lib real_device -- --ignored --nocapture
 ///
-/// The copy is of ZETASERIAL_SETTINGS, else of the usual file, which is not touched. The tab in front
-/// connects, shows what comes for ZETASERIAL_SECONDS (5 by default), sends nothing, and disconnects.
+/// The copy is of SERIALCRAFT_SETTINGS, else of the usual file, which is not touched. The tab in front
+/// connects, shows what comes for SERIALCRAFT_SECONDS (5 by default), sends nothing, and disconnects.
 #[test]
-#[ignore = "needs a device: ZETASERIAL_PORT=<port>"]
+#[ignore = "needs a device: SERIALCRAFT_PORT=<port>"]
 fn a_real_device_opens_with_the_profile_of_its_tab() {
-    let Some(port) = std::env::var("ZETASERIAL_PORT").ok() else {
-        eprintln!("ZETASERIAL_PORT not set: nothing to do");
+    let Some(port) = std::env::var("SERIALCRAFT_PORT").ok() else {
+        eprintln!("SERIALCRAFT_PORT not set: nothing to do");
         return;
     };
-    let seconds = std::env::var("ZETASERIAL_SECONDS").ok().and_then(|value| value.parse().ok()).unwrap_or(5);
+    let seconds = std::env::var("SERIALCRAFT_SECONDS").ok().and_then(|value| value.parse().ok()).unwrap_or(5);
     let source = settings_path().expect("a settings file");
     let path = test_settings("real-device");
     fs::copy(&source, &path).unwrap_or_else(|error| panic!("{}: {error}", source.display()));

@@ -1,4 +1,4 @@
-//! Whether a newer zetaSerial is out, asked of GitHub at each start unless the settings turn it off, and
+//! Whether a newer SerialCraft is out, asked of GitHub at each start unless the settings turn it off, and
 //! when the user clicks "Check for updates". The request is one GET of the latest release; reading
 //! its answer and comparing the versions are apart from it, and tested without a network.
 
@@ -6,12 +6,12 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
-/// The latest release of zetaSerial, as GitHub's API gives it: drafts and pre-releases left out.
-pub const LATEST: &str = "https://api.github.com/repos/zetaSoftTeam/zetaserial/releases/latest";
+/// The latest release of SerialCraft, as GitHub's API gives it: drafts and pre-releases left out.
+pub const LATEST: &str = "https://api.github.com/repos/zetaSoftTeam/serialcraft/releases/latest";
 
 /// The page of the latest release, where a newer version is downloaded. Written here, never taken
-/// from the answer: zetaSerial opens no address that the network gave it.
-pub const PAGE: &str = "https://github.com/zetaSoftTeam/zetaserial/releases/latest";
+/// from the answer: SerialCraft opens no address that the network gave it.
+pub const PAGE: &str = "https://github.com/zetaSoftTeam/serialcraft/releases/latest";
 
 /// The longest wait for GitHub, from the request to the end of its answer.
 pub const DEADLINE: Duration = Duration::from_secs(10);
@@ -53,14 +53,14 @@ pub enum Failure {
 
 /// Asks GitHub for the latest release and reads its answer against the version `current`. One
 /// request, over HTTPS only, within `DEADLINE`, through the proxy the system's variables name if
-/// any; it sends zetaSerial's version as its user agent, nothing else. It waits for GitHub: call it apart
+/// any; it sends SerialCraft's version as its user agent, nothing else. It waits for GitHub: call it apart
 /// from the window.
 pub fn check(current: &str) -> Outcome {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .https_only(true)
         .timeout_global(Some(DEADLINE))
         .http_status_as_error(false)
-        .user_agent(concat!("zetaSerial/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("SerialCraft/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     let asked =
@@ -124,7 +124,7 @@ mod tests {
 
     /// GitHub's answer for the latest release, cut to the fields around the tag (the release
     /// v0.1.1 of zetaSoftTeam/rsc, 24/11/2026).
-    const RELEASE: &str = r#"{"url":"https://api.github.com/repos/zetaSoftTeam/rsc/releases/1","html_url":"https://github.com/zetaSoftTeam/rsc/releases/tag/v0.1.1","tag_name":"v0.1.1","target_commitish":"main","name":"zetaSerial 0.1.1","draft":false,"prerelease":false,"assets":[],"body":"Notes."}"#;
+    const RELEASE: &str = r#"{"url":"https://api.github.com/repos/zetaSoftTeam/rsc/releases/1","html_url":"https://github.com/zetaSoftTeam/rsc/releases/tag/v0.1.1","tag_name":"v0.1.1","target_commitish":"main","name":"RSC 0.1.1","draft":false,"prerelease":false,"assets":[],"body":"Notes."}"#;
 
     #[test]
     fn a_version_is_three_numbers_with_or_without_its_v() {

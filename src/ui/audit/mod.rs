@@ -1,6 +1,6 @@
 //! Accessibility measures of the window against WCAG 2.2 AA (18/11/2026). Ignored tests, run by
 //! hand on a machine with a GPU, that write their tables and captures into `build/audit/`, or into
-//! the folder `ZETASERIAL_AUDIT` names:
+//! the folder `SERIALCRAFT_AUDIT` names:
 //!
 //! ```text
 //! cargo test --lib audit -- --ignored --nocapture --test-threads 1
@@ -47,7 +47,7 @@ const MOST_TABS: usize = 120;
 
 /// Where the tables and the captures go.
 fn folder() -> PathBuf {
-    let folder = std::env::var_os("ZETASERIAL_AUDIT").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("audit"), PathBuf::from);
+    let folder = std::env::var_os("SERIALCRAFT_AUDIT").map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("build").join("audit"), PathBuf::from);
     fs::create_dir_all(&folder).expect("the audit's folder");
     folder
 }

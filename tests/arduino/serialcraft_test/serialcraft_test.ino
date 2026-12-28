@@ -1,5 +1,5 @@
-// zetaSerial's test program, one for an Arduino Leonardo, an ESP32 and an ST Nucleo: a small console that
-// exercises what zetaSerial shows and sends, in its line mode and in its terminal mode.
+// SerialCraft's test program, one for an Arduino Leonardo, an ESP32 and an ST Nucleo: a small console that
+// exercises what SerialCraft shows and sends, in its line mode and in its terminal mode.
 //
 // At the prompt "test> ": help, version, size, menu, colours, journal, measures, flow. What is
 // typed is echoed; Backspace (DEL or BS) takes the last character back; the up arrow brings the last
@@ -302,7 +302,7 @@ void flow() {
 void run(const char *command) {
     if (!strcmp_P(command, PSTR("help"))) help();
     else if (!strcmp_P(command, PSTR("version"))) {
-        Serial.print(F("zetaserial_test 1, compiled on " __DATE__ " " __TIME__ "\r\n"));
+        Serial.print(F("serialcraft_test 1, compiled on " __DATE__ " " __TIME__ "\r\n"));
     } else if (!strcmp_P(command, PSTR("size"))) size();
     else if (!strcmp_P(command, PSTR("menu"))) menu();
     else if (!strcmp_P(command, PSTR("colours"))) colours();
@@ -320,7 +320,7 @@ void setup() {
     Serial.begin(115200);
     // A Leonardo's port is open once the host sets DTR.
     while (!Serial) {}
-    Serial.print(F("\r\nrsc_test: zetaSerial's test console. Type help.\r\n"));
+    Serial.print(F("\r\nrsc_test: SerialCraft's test console. Type help.\r\n"));
     prompt();
 }
 

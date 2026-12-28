@@ -74,7 +74,7 @@ fn every_script_can_be_run_by_its_owner() {
 
 /// The scripts of `scripts/` take the tool's folder one level up: `build/` is beside `scripts/`, not
 /// in it. A shell script takes the parent of its own folder; a PowerShell script joins `..` to its
-/// own. Read, not run: PowerShell is not on every machine, and a measure starts zetaSerial.
+/// own. Read, not run: PowerShell is not on every machine, and a measure starts SerialCraft.
 #[test]
 fn scripts_in_scripts_reach_the_build_through_the_parent() {
     const JOINED: &str = "Join-Path $PSScriptRoot \"";
@@ -107,7 +107,15 @@ fn scripts_in_scripts_reach_the_build_through_the_parent() {
 #[test]
 fn the_walk_finds_the_scripts_and_only_them() {
     let names: Vec<String> = the_scripts().into_iter().map(|(_, name)| name).collect();
-    for script in ["build.sh", "tests/terminal/record.sh", "assets/linux/install.sh", "tests/arduino/flash.sh", "scripts/measure.sh"] {
+    for script in [
+        "build.sh",
+        "tests/terminal/record.sh",
+        "packaging/linux/install.sh",
+        "packaging/linux/lay-out.sh",
+        "packaging/macos/dmg.sh",
+        "tests/arduino/flash.sh",
+        "scripts/measure.sh",
+    ] {
         assert!(names.iter().any(|name| name == script), "{script} not found among {names:?}");
     }
     // Rust's `#![...]` is no script, nor what is run through `python3 <script>`.
@@ -151,7 +159,7 @@ fn every_shell_script_parses() {
     assert!(broken.is_empty(), "scripts their shell cannot read:\n{}", broken.join("\n"));
 
     // A script spoilt on purpose is found: the check does not pass for nothing.
-    let folder = std::env::temp_dir().join("zetaserial-tests").join("scripts");
+    let folder = std::env::temp_dir().join("serialcraft-tests").join("scripts");
     fs::create_dir_all(&folder).expect("a temporary folder");
     let spoilt = folder.join("spoilt.sh");
     fs::write(&spoilt, "#!/usr/bin/env bash\nif true; then\n    echo never closed\n").expect("the spoilt script");
@@ -215,8 +223,8 @@ fn installed_in(home: &Path, archive: &Path) -> Vec<String> {
 }
 
 #[test]
-fn installing_takes_the_former_name_away_and_no_other_program() {
-    let work = std::env::temp_dir().join("zetaserial-tests").join("install");
+fn installing_takes_the_former_names_away_and_no_other_program() {
+    let work = std::env::temp_dir().join("serialcraft-tests").join("install");
     if work.exists() {
         fs::remove_dir_all(&work).expect("the last run's folder");
     }
@@ -225,27 +233,29 @@ fn installing_takes_the_former_name_away_and_no_other_program() {
         fs::create_dir_all(path.parent().expect("a folder")).expect("its folder");
         fs::write(path, text).expect("a file");
     };
-    for name in ["linux/install.sh", "zetaserial.desktop"] {
-        let from = root().join("assets").join(name);
-        write(archive.join(from.file_name().expect("a name")), &fs::read_to_string(&from).expect("the file"));
+    // An archive as the release lays it out, around a program that is not one.
+    write(work.join("program"), "the program");
+    let laid_out = Command::new(root().join("packaging/linux/lay-out.sh")).arg(work.join("program")).arg(&archive).output().expect("lay-out.sh");
+    assert!(laid_out.status.success(), "{}", String::from_utf8_lossy(&laid_out.stderr));
+    for name in ["LICENSE", "THIRD-PARTY-LICENSES.txt"] {
+        assert!(archive.join(name).is_file(), "{name} in the archive");
     }
-    write(archive.join("zetaserial"), "the program");
-    for size in [16, 24, 32, 48, 64, 128, 256] {
-        write(archive.join(format!("icons/zetaserial-{size}.png")), "an icon");
+    let settings = |name: &str| format!(".local/share/{name}/settings.json");
+    for name in ["rsc", "zetaserial"] {
+        // Another program of this name, without the entry ours wrote: it stays.
+        let program = format!(".local/bin/{name}");
+        write(home.join(&program), "another program");
+        assert!(installed_in(&home, &archive).contains(&program), "another program is not taken away");
+        // Ours as its install.sh left it: the program, its entry, its icon go; its settings stay.
+        write(home.join(format!(".local/share/applications/{name}.desktop")), &format!("[Desktop Entry]\nExec={}/{program}\n", home.display()));
+        write(home.join(format!(".local/share/icons/hicolor/48x48/apps/{name}.png")), "its icon");
+        write(home.join(settings(name)), "{}");
+        let found = installed_in(&home, &archive);
+        let former: Vec<&String> = found.iter().filter(|path| path.contains(name)).collect();
+        assert_eq!(former, [&settings(name)]);
     }
-    let icon = ".local/share/icons/hicolor/48x48/apps/rsc.png";
-    let settings = ".local/share/rsc/settings.json";
-    // Another program called rsc, without the entry RSC wrote: it stays.
-    write(home.join(".local/bin/rsc"), "another program");
-    assert!(installed_in(&home, &archive).contains(&".local/bin/rsc".to_owned()), "another program is not taken away");
-    // RSC 0.2.1 as its install.sh left it: the program, its entry, its icon go; its settings stay.
-    write(home.join(".local/share/applications/rsc.desktop"), &format!("[Desktop Entry]\nExec={}/.local/bin/rsc\n", home.display()));
-    write(home.join(icon), "its icon");
-    write(home.join(settings), "{}");
     let found = installed_in(&home, &archive);
-    let former: Vec<&String> = found.iter().filter(|path| path.contains("rsc")).collect();
-    assert_eq!(former, [settings]);
-    for path in [".local/bin/zetaserial", ".local/share/applications/zetaserial.desktop", ".local/share/icons/hicolor/48x48/apps/zetaserial.png"] {
+    for path in [".local/bin/serialcraft", ".local/share/applications/serialcraft.desktop", ".local/share/icons/hicolor/48x48/apps/serialcraft.png"] {
         assert!(found.iter().any(|name| name == path), "{path} among {found:?}");
     }
 }

@@ -348,7 +348,7 @@ fn the_window_fits_a_1366_768_screen_at_150_percent() {
     assert!(least.x <= 1366.0 / 1.5 - 1.0 && least.y <= 768.0 / 1.5 - 48.0 - 30.0 - 1.0, "{least:?}");
 }
 
-/// On a screen too low for the window with its title bar and the taskbar, zetaSerial asks at its start to
+/// On a screen too low for the window with its title bar and the taskbar, SerialCraft asks at its start to
 /// be maximized: the system then gives it the room the taskbar leaves. eframe brings the size of the
 /// start (1100 × 720) down to the whole screen only, 910 × 512 on a 1366 × 768 at 150 %: 78 points
 /// too high (19/11/2026). On a screen with room, the window is left as it is.

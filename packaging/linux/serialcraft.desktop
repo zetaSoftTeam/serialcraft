@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=zetaSerial
+Name=SerialCraft
 GenericName=Serial console
 GenericName[fr]=Console série
 Comment=Talk to serial devices
 Comment[fr]=Dialoguer avec des périphériques série
-Exec=zetaserial
-Icon=zetaserial
+Exec=serialcraft
+Icon=serialcraft
 Terminal=false
 Categories=Development;Electronics;
-StartupWMClass=zetaserial
+StartupWMClass=serialcraft

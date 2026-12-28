@@ -3,7 +3,7 @@
 * text=auto eol=lf
 # Kept byte for byte, never converted: the logo as it was drawn (CRLF), and the bytes real
 # programs wrote, which the terminal's tests replay.
-assets/zetaserial.svg -text
+assets/serialcraft.svg -text
 tests/terminal/** -text
 # Binary files.
 *.png binary

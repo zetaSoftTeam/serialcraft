@@ -25,7 +25,7 @@ unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 build_folder() {
     local sum
     sum=$(pwd -P | cksum) || return 1
-    echo "$HOME/.cache/zetaserial/target-${sum%% *}"
+    echo "$HOME/.cache/serialcraft/target-${sum%% *}"
 }
 
 search_only=false
@@ -84,7 +84,7 @@ while IFS= read -r file; do
         *.h) arduino_files+=("$file") ;;
     esac
 done < <(git ls-files --cached --others --exclude-standard -- . ':!assets/licences' ':!assets/fonts' ':!LICENSE' ':!Cargo.lock' |
-    grep -E '\.(rs|toml|md|yml|sh|ps1|py|ino|h|desktop)$|^\.git(ignore|attributes)$')
+    grep -E '\.(rs|toml|md|yml|sh|ps1|py|ino|h|desktop|plist\.in)$|^\.git(ignore|attributes)$')
 if [ "${#files[@]}" -eq 0 ]; then
     echo "NOT RUN  no file to search"; exit 2
 fi
@@ -155,12 +155,12 @@ lint "shell lint" shell-lint "${#shell_scripts[@]}" "$(shellcheck --version 2>/d
 # their own small functions; a parameter unused, which a function that uses it does not clear.
 # shellcheck disable=SC2016,SC2329 # the quoted variables are PowerShell's; run by lint
 psscriptanalyzer() {
-    ZETASERIAL_CHECK="$1" ZETASERIAL_VERSION="$psscriptanalyzer_version" ZETASERIAL_FILES=$(printf '%s\n' "${powershell_scripts[@]}") pwsh -NoProfile -NonInteractive -Command '
+    SERIALCRAFT_CHECK="$1" SERIALCRAFT_VERSION="$psscriptanalyzer_version" SERIALCRAFT_FILES=$(printf '%s\n' "${powershell_scripts[@]}") pwsh -NoProfile -NonInteractive -Command '
         $ErrorActionPreference = "Stop"
-        Import-Module PSScriptAnalyzer -RequiredVersion $env:ZETASERIAL_VERSION
+        Import-Module PSScriptAnalyzer -RequiredVersion $env:SERIALCRAFT_VERSION
         $leftOut = "PSAvoidUsingWriteHost", "PSAvoidUsingPositionalParameters", "PSUseShouldProcessForStateChangingFunctions", "PSReviewUnusedParameter"
-        $found = foreach ($file in $env:ZETASERIAL_FILES -split "`n") {
-            if ($env:ZETASERIAL_CHECK -eq "lint") {
+        $found = foreach ($file in $env:SERIALCRAFT_FILES -split "`n") {
+            if ($env:SERIALCRAFT_CHECK -eq "lint") {
                 Invoke-ScriptAnalyzer -Path $file -ExcludeRule $leftOut | ForEach-Object { "${file}:$($_.Line):$($_.Column): $($_.RuleName): $($_.Message)" }
             } else {
                 $text = [IO.File]::ReadAllText((Resolve-Path $file).Path)

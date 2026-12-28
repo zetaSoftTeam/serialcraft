@@ -44,9 +44,9 @@ use terminal_view::TerminalView;
 use theme::{CONTROL_HEIGHT, Palette, Tone};
 
 /// The product's name, the window's title.
-pub const TITLE: &str = "zetaSerial";
+pub const TITLE: &str = "SerialCraft";
 /// Where eframe keeps the window's size, and where the settings go.
-pub const APP_ID: &str = "zetaserial";
+pub const APP_ID: &str = "serialcraft";
 /// The window's least size, in points (WCAG 1.4.4): it holds whole, with its title bar and the
 /// taskbar, on a 1366 × 768 screen at 150 % (909 × 433 points) and on a 1920 × 1080 at 200 % (959 ×
 /// 462), measured on Windows 11 (19/11/2026).
@@ -61,19 +61,16 @@ fn fits_the_screen(inner: egui::Vec2, screen: egui::Vec2) -> bool {
     inner.x <= screen.x && inner.y + SCREEN_BARS <= screen.y
 }
 /// Another settings file than the usual one, for a second set or a test: its path.
-pub const SETTINGS_VAR: &str = "ZETASERIAL_SETTINGS";
+pub const SETTINGS_VAR: &str = "SERIALCRAFT_SETTINGS";
 /// The key under which eframe keeps egui's memory in app.ron (its `STORAGE_EGUI_MEMORY_KEY`).
 const EGUI_MEMORY_KEY: &str = "egui";
-/// The settings file: `ZETASERIAL_SETTINGS`, or `settings.json` in the user's data folder, or the one
-/// kept under the former name as long as it could not be copied.
+/// The settings file: `SERIALCRAFT_SETTINGS`, or `settings.json` in the user's data folder, or the one
+/// kept under a former name as long as it could not be copied.
 pub fn settings_path() -> Option<PathBuf> {
-    std::env::var_os(SETTINGS_VAR)
-        .or_else(|| std::env::var_os(former_name::FORMER_SETTINGS_VAR))
-        .map(PathBuf::from)
-        .or_else(|| former_name::settings_file(APP_ID))
+    std::env::var_os(SETTINGS_VAR).or_else(former_name::settings_named).map(PathBuf::from).or_else(|| former_name::settings_file(APP_ID))
 }
 
-/// The window's icon: zetaSerial's logo.
+/// The window's icon: SerialCraft's logo.
 pub fn icon() -> egui::IconData {
     theme::icon()
 }
@@ -90,7 +87,7 @@ type Wake = Box<dyn Fn() + Send>;
 pub type Check = std::sync::Arc<dyn Fn() -> Outcome + Send + Sync>;
 
 /// What the tabs talk to: the machine's ports, or those a test plays. It starts each tab's thread,
-/// and the one thread that lists the ports for them all. With them, the desktop's theme where zetaSerial asks
+/// and the one thread that lists the ports for them all. With them, the desktop's theme where SerialCraft asks
 /// for it itself, and what a check for updates asks.
 pub struct Machine {
     link: Box<dyn Fn(Wake) -> Link>,

@@ -1,10 +1,10 @@
 name: Bug report
-description: Something in zetaSerial does not work as it should
+description: Something in SerialCraft does not work as it should
 body:
   - type: input
     id: version
     attributes:
-      label: zetaSerial's version
+      label: SerialCraft's version
       description: At the foot of the settings, or in About.
     validations:
       required: true
