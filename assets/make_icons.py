@@ -1,9 +1,12 @@
-"""SerialCraft's logo: serialcraft.svg, serialcraft-256.png (the window's icon) and serialcraft.ico (the Windows executable's). A
-connector drawn by hand, a little crooked, its outline and a signal on it in white, on a tile in the
-signal's gradient, with a soft shadow.
+"""SerialCraft's logo, and the icons of each system: a connector drawn by hand, a little crooked, its
+outline and a signal on it in white, on a tile in the signal's gradient, with a soft shadow.
 
-Under macOS, the same logo on Apple's grid: serialcraft.icns (the icon of SerialCraft.app, 64 to 1024 pixels) and
-serialcraft-macos-512.png (the window's icon there, which the Dock shows while SerialCraft runs).
+- serialcraft.svg: the logo.
+- serialcraft-256.png: the window's icon.
+- serialcraft.ico: the icon of the Windows executable, 16 to 256 pixels.
+- linux/serialcraft-<size>.png: the same images, one file each, which the .desktop file names.
+- serialcraft.icns: the icon of SerialCraft.app under macOS, 64 to 1024 pixels, on Apple's grid.
+- serialcraft-macos-512.png: the window's icon there, which the Dock shows while SerialCraft runs.
 
     python make_icons.py
 
@@ -211,13 +214,17 @@ def icns(image):
 
 
 def main(folder=HERE):
-    (folder / "serialcraft.svg").write_text(svg(), encoding="utf-8")
+    # Its lines end as when it was first drawn (.gitattributes), whatever the system.
+    (folder / "serialcraft.svg").write_text(svg(), encoding="utf-8", newline="\r\n")
     big = png()
     big.resize((256, 256), Image.LANCZOS).save(folder / "serialcraft-256.png", optimize=True)
     sizes = [16, 24, 32, 48, 64, 128, 256]
     frames = [big.resize((n, n), Image.LANCZOS) for n in sizes]
     frames[-1].save(folder / "serialcraft.ico", sizes=[(n, n) for n in sizes], append_images=frames[:-1])
-    print("serialcraft.svg, serialcraft-256.png, serialcraft.ico:", ", ".join(map(str, sizes)))
+    (folder / "linux").mkdir(exist_ok=True)
+    for size, frame in zip(sizes, frames, strict=True):
+        frame.save(folder / "linux" / f"serialcraft-{size}.png")
+    print("serialcraft.svg, serialcraft-256.png, serialcraft.ico, linux/serialcraft-<size>.png:", ", ".join(map(str, sizes)))
     apple = macos(big)
     (folder / "serialcraft.icns").write_bytes(icns(apple))
     apple.resize((512, 512), Image.LANCZOS).save(folder / "serialcraft-macos-512.png", optimize=True)

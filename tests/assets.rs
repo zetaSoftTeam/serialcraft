@@ -26,13 +26,13 @@ fn png_size(png: &[u8]) -> Result<(u32, u32), String> {
     Ok((number(16), number(20)))
 }
 
-/// The images of an .ico file by their size, each a PNG of that size.
-fn ico_sizes(ico: &[u8]) -> Result<Vec<u32>, String> {
+/// The images of an .ico file, each a PNG of the size it is given with.
+fn ico_images(ico: &[u8]) -> Result<Vec<(u32, Vec<u8>)>, String> {
     let word = |at: usize| u16::from_le_bytes([ico[at], ico[at + 1]]);
     if ico.len() < 6 || word(0) != 0 || word(2) != 1 {
         return Err("not an icon".into());
     }
-    let mut sizes = Vec::new();
+    let mut images = Vec::new();
     for index in 0..usize::from(word(4)) {
         let entry = 6 + 16 * index;
         let size = u32::from_le_bytes(ico[entry + 8..entry + 12].try_into().unwrap()) as usize;
@@ -43,9 +43,9 @@ fn ico_sizes(ico: &[u8]) -> Result<Vec<u32>, String> {
         if (width, height) != (stated, stated) {
             return Err(format!("image {index}: {width}x{height}, stated {stated}"));
         }
-        sizes.push(stated);
+        images.push((stated, image.to_vec()));
     }
-    Ok(sizes)
+    Ok(images)
 }
 
 /// The images of an .icns file, by their type.
@@ -194,16 +194,21 @@ fn desktop_keys(text: &str) -> Result<BTreeMap<String, String>, String> {
 
 #[test]
 fn the_windows_icon_holds_every_size() {
-    assert_eq!(ico_sizes(&asset("serialcraft.ico")), Ok(SIZES.to_vec()));
+    let images = ico_images(&asset("serialcraft.ico")).expect("serialcraft.ico reads");
+    assert_eq!(images.iter().map(|(size, _)| *size).collect::<Vec<_>>(), SIZES);
     let mut spoilt = asset("serialcraft.ico");
     spoilt[6] = 20;
-    assert!(ico_sizes(&spoilt).is_err(), "a size that is not the image's is seen");
+    assert!(ico_images(&spoilt).is_err(), "a size that is not the image's is seen");
 }
 
 #[test]
 fn the_linux_icons_are_pngs_of_their_size() {
     for size in SIZES {
         assert_eq!(png_size(&asset(&format!("linux/serialcraft-{size}.png"))), Ok((size, size)), "serialcraft-{size}.png");
+    }
+    // The same logo as under Windows: one system's icons drawn again without the other's is seen.
+    for (size, image) in ico_images(&asset("serialcraft.ico")).expect("serialcraft.ico reads") {
+        assert!(asset(&format!("linux/serialcraft-{size}.png")) == image, "serialcraft-{size}.png is not the image of serialcraft.ico");
     }
     assert!(png_size(b"GIF89a, not a PNG at all").is_err());
 }
