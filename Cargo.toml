@@ -2,7 +2,7 @@
 # and the executable `zetaserial` share the package's name.
 [package]
 name = "zetaserial"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 # The oldest Rust zetaSerial is built with: the one of this machine, older ones not tried.
 rust-version = "1.100"
