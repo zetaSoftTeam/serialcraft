@@ -89,6 +89,7 @@ With [Rust](https://rustup.rs) 1.100 or later:
 - [User guide](docs/guide.md): the window, the terminal mode, profiles and settings, the settings file, security.
 - [Development](docs/development.md): building, tests, measurements, releases, the files, dependencies and licences.
 - [Contributing](CONTRIBUTING.md): the rules of the code, and the gate to pass before a commit.
+- [Roadmap](ROADMAP.md): what comes next, and what is not planned.
 - [Security policy](SECURITY.md): the versions followed, and how to report a vulnerability in private.
 
 Something does not work? [Open an issue](https://github.com/zetaSoftTeam/serialcraft/issues/new/choose), with SerialCraft's version, your system and the device. A vulnerability goes through the security policy instead.

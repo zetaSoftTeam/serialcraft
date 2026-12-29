@@ -28,11 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Rust 1.100.0
-        shell: bash
-        run: |
-          rustup toolchain install 1.100.0 --profile minimal
-          rustup default 1.100.0
+      - name: Rust, as rust-toolchain.toml asks for it
+        run: rustup toolchain install
 
       # A tag publishes the version of Cargo.toml, and no other.
       - name: Version

@@ -34,7 +34,7 @@ Proposed first, with its reason; the commit says so.
 - The real window and a real device: `scripts/window-check.ps1`, `scripts/window-check.sh`, `scripts/device-check.ps1` and `tests/arduino.rs` run by hand. The tests drive the window without a screen, on ports played in memory.
 - Whether the tests catch each mutation of `tests/mutations.toml`: they run by hand, before a release and after a change of the files they mutate. The gate only checks that each still applies.
 - What a screen reader says, and the speed: the audit and the measurements run by hand.
-- Linux arm64 on a real machine: the tests and the window ran in an Ubuntu container on 27 December 2026, never on a Raspberry Pi.
+- Linux arm64 on a real machine: the tests, the window and the archive's installation ran in an Ubuntu container in December 2026, never on a Raspberry Pi.
 - The PowerShell scripts are read, never run: they need Windows, and most of them a device.
 - The Arduino program and its flash scripts on real boards: tried by hand on 27 December 2026, from macOS on a Leonardo, an ESP32 and a Nucleo F446RE, from Windows on a Leonardo; not yet from Linux.
 - Assumed of the machine: git, bash, perl, the Rust version of the CI, Python 3.11 or later, and ruff, shellcheck, shfmt, PowerShell, PSScriptAnalyzer, clang-tidy and clang-format, at the versions `scripts/verify.sh` names.
@@ -44,6 +44,8 @@ Proposed first, with its reason; the commit says so.
 A defect known and not fixed is held by a test that asserts what the code does today and says so in its name; its fix changes that test, in a commit that says it. One that no test can hold is listed here:
 
 - Under WSL without `libxkbcommon-x11`, SerialCraft sometimes closes at its start: WSL's Wayland server crashes on the borders SerialCraft draws (microsoft/wslg#1386).
+- On Linux, through X11, without `libxkbcommon-x11`, SerialCraft stops at its start without saying which library is missing.
+- A window closed maximized, opened again, then restored keeps the size of the screen, not the one it had before (eframe 0.36.2, fixed in 0.37.0).
 
 ## Text
 

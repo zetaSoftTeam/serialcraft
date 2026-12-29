@@ -1,0 +1,18 @@
+# Once a month, one pull request with the newer versions of the actions the workflows run, pinned by
+# their commit as they are. Nothing is merged by itself. The Rust packages are raised by hand: the
+# licence record and the gate go with them, and the CI reads the RustSec advisories at each push.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A version just out waits: a bad one is often taken back within days.
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      # The space at the end keeps a colon from being added: tests/practices.rs reads "[QA] ".
+      prefix: "[QA] "

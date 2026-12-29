@@ -1,0 +1,6 @@
+# The Rust SerialCraft is built and checked with: on this machine, in the CI and for a release. rustup
+# takes it by itself in this folder. Raised by hand, once the gate passes on the new one.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

@@ -12,7 +12,7 @@ How SerialCraft is built, tested, measured and published. For what SerialCraft d
 
 ## Build and install
 
-SerialCraft is built from its sources with Rust (1.100 or later).
+SerialCraft is built from its sources with Rust (1.100 or later). With [rustup](https://rustup.rs), nothing to choose: it takes the version `rust-toolchain.toml` names, the one the CI checks, and installs it the first time.
 
 | System | Command | Result | Build folder |
 |---|---|---|---|
@@ -211,13 +211,17 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `assets/` | the logo and icons, what draws them: see [`assets/README.md`](../assets/README.md) |
 | `packaging/linux/` | the entry of the menus, `install.sh`, and `lay-out.sh`, which lays an archive out |
 | `packaging/macos/` | the `Info.plist` of `SerialCraft.app`, and `dmg.sh`, which makes the disk image |
+| `rust-toolchain.toml` | the version of Rust, with clippy and rustfmt, that rustup takes in this folder: for you, the CI and the releases |
 | `rustfmt.toml` | the form of the Rust code: lines of 160 characters at most |
 | `.git-blame-ignore-revs` | the commits that only changed the form of the code, which `git blame` can pass over: `git config blame.ignoreRevsFile .git-blame-ignore-revs` |
 | `CONTRIBUTING.md` | the rules of the code: the gate, where code goes, what is not changed without a decision, what the gate does not check |
+| `ROADMAP.md` | what comes next, what waits for a demand, and what is not planned |
 | `docs/guide.md`, `docs/development.md` | the user guide, and this page |
 | `docs/screenshots/` | the README's screenshots, drawn by `readme_screenshots` (`src/ui/tests/by_hand.rs`) |
 | `.github/workflows/ci.yml` | the CI: the gate on Windows, macOS and Linux; and the packages against the RustSec advisories |
 | `.github/workflows/release.yml` | the release: the archives of each system, their SHA-256 and their attestation, on a version tag |
+| `.github/dependabot.yml` | once a month, a pull request with the newer versions of the actions these workflows run; nothing is merged by itself |
+| `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | what a pull request and a bug report ask for |
 
 ## Dependencies and licences
 
