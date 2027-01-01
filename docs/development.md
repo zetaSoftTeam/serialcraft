@@ -236,7 +236,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | chrono | 0.4.45 | the local time |
 | ureq | 3.5.2 | **Check for updates**: one HTTPS request to GitHub, at start and at a click, through rustls and its ring cryptography, Mozilla's roots built in (webpki-roots), without OpenSSL or gzip |
 | winit (Linux) | 0.30.13 | under Wayland, the title bar the window draws itself; under WSL, the choice of X11 |
-| zbus (Linux) | 5.19.0 | the desktop's theme, asked over D-Bus; eframe and rfd bring it already |
+| zbus (Linux) | 5.19.3 | the desktop's theme, asked over D-Bus; eframe and rfd bring it already |
 | winresource (Windows, build) | 0.1.31 | the icon of `serialcraft.exe` |
 | egui_kittest, ab_glyph (tests) | 0.36.2, 0.2.33 | the window driven without a screen; the fonts' tables |
 | Lucide | 1.74.0 | the icons' font (ISC, and MIT for what comes from Feather) |

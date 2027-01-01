@@ -4385,9 +4385,9 @@
     },
     {
       "name": "zbus",
-      "version": "5.19.0",
+      "version": "5.19.3",
       "licence": "MIT",
-      "source": "https://crates.io/crates/zbus/5.19.0",
+      "source": "https://crates.io/crates/zbus/5.19.3",
       "repository": "https://github.com/z-galaxy/zbus/",
       "systems": [
         "linux-x86",
@@ -4584,9 +4584,9 @@
     },
     {
       "name": "zvariant",
-      "version": "5.15.0",
+      "version": "5.15.3",
       "licence": "MIT",
-      "source": "https://crates.io/crates/zvariant/5.15.0",
+      "source": "https://crates.io/crates/zvariant/5.15.3",
       "repository": "https://github.com/z-galaxy/zbus/",
       "systems": [
         "linux-x86",
@@ -4598,9 +4598,9 @@
     },
     {
       "name": "zvariant_utils",
-      "version": "4.2.0",
+      "version": "4.2.2",
       "licence": "MIT",
-      "source": "https://crates.io/crates/zvariant_utils/4.2.0",
+      "source": "https://crates.io/crates/zvariant_utils/4.2.2",
       "repository": "https://github.com/z-galaxy/zbus/",
       "systems": [
         "linux-x86",

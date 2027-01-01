@@ -152,4 +152,4 @@ Its code holds no `unsafe` (`#![forbid(unsafe_code)]`). What a device sends is b
 - the lines, the curves and the history have a maximum size;
 - a curve name written as a formula (`@SUM(1)`) leaves the CSV as text.
 
-The CI checks the dependencies against the RustSec advisories at each push: a known vulnerability fails it; an unmaintained package only warns. One advisory is set aside, with its reason, in `.cargo/audit.toml`: RUSTSEC-2026-0724 (zbus, Linux only), until accesskit_unix accepts zbus 6.9.0. A known defect of vte 0.15.0 (a character lost after a character cut between two reads) is worked around in SerialCraft.
+The CI checks the dependencies against the RustSec advisories at each push: a known vulnerability fails it; an unmaintained package only warns. A known defect of vte 0.15.0 (a character lost after a character cut between two reads) is worked around in SerialCraft.
