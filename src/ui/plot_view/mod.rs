@@ -8,9 +8,12 @@
 
 mod bar;
 mod charts;
+mod legend;
 mod marks;
 #[cfg(test)]
 mod tests;
+
+use std::collections::BTreeSet;
 
 use eframe::egui::{self, Margin, RichText};
 
@@ -65,6 +68,10 @@ impl Span {
 #[derive(Default)]
 pub struct View {
     pub span: Span,
+    /// The names of the curves the legend hides, in the one chart or the other.
+    hidden: BTreeSet<String>,
+    /// The curve whose entry of the legend is under the pointer: drawn thicker.
+    pointed: Option<String>,
     /// The axis, and the places at the charts' left and right edges: what a zoom or a move shows,
     /// paused.
     shown: Option<(XAxis, f64, f64)>,
@@ -102,39 +109,30 @@ pub struct Asked {
 /// The curves of a chart, each with its place among all the curves: its colour.
 type Group<'a> = Vec<(usize, &'a Curve)>;
 
-/// The space between the two charts.
-const GAP: f32 = 6.0;
+/// The space between the two charts: the marks at the bottom of the one and at the top of the other
+/// do not touch.
+const GAP: f32 = 14.0;
 /// The least height of a chart.
 const LEAST_HEIGHT: f32 = 60.0;
-/// The room a curve takes in a chart's legend, and the legend's margins.
-const LEGEND_ROW: f32 = 24.0;
-const LEGEND_ROOM: f32 = 16.0;
 /// The height of the marks of the horizontal axis, under the lowest chart's area.
-const X_AXIS: f32 = 20.0;
-/// What the text of those marks takes below the chart, at the end of the curves' area.
-const MARKS: f32 = 8.0;
+const X_AXIS: f32 = 16.0;
+/// What the text of those marks may take below the chart, at the end of the curves' area.
+const MARKS: f32 = 4.0;
 /// What the text of a vertical mark takes above the higher chart, at the top of the curves' area:
 /// half its height (16 points), egui_plot writing it centred on its line. Without it, the area cut
 /// « 40 » in half over a counter from 0 to 41 (19/11/2026).
 const MARKS_ABOVE: f32 = 8.0;
 
-/// The least height of a chart of `curves` curves: its legend holds in it.
-fn least_height(curves: usize) -> f32 {
-    LEAST_HEIGHT.max(LEGEND_ROW * curves as f32 + LEGEND_ROOM)
-}
-
 /// The curves' frame, above and below them, and their bar with the space under it.
 const FRAME: f32 = 20.0;
 const BAR: f32 = theme::CONTROL_HEIGHT + 8.0;
 
-/// The height the curves take to show their highest chart whole, with their frame and their bar:
-/// below it, the window shows them alone, or the console alone (WCAG 1.4.4).
-pub fn least_view(plot: &Plot, below: &[String]) -> f32 {
-    let lower = plot.curves().iter().filter(|curve| below.contains(&curve.name)).count();
-    let groups: Vec<usize> = [plot.curves().len() - lower, lower].into_iter().filter(|&curves| curves > 0).collect();
-    let tallest =
-        groups.iter().enumerate().map(|(slot, &curves)| least_height(curves) + if slot + 1 == groups.len() { X_AXIS } else { 0.0 }).fold(0.0, f32::max);
-    FRAME + BAR + MARKS_ABOVE + tallest + MARKS
+/// The height the curves take to show a chart whole, the one that bears the marks of the horizontal
+/// axis, with their frame and their bar: below it, the window shows them alone, or the console alone
+/// (WCAG 1.4.4).
+pub fn least_view(plot: &Plot) -> f32 {
+    let chart = if plot.is_empty() { 0.0 } else { LEAST_HEIGHT + X_AXIS };
+    FRAME + BAR + MARKS_ABOVE + chart + MARKS
 }
 
 /// Draws the curves in what is left of `ui`.
@@ -144,9 +142,12 @@ pub fn show(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Options<'_
         // Dark, as the console, whatever the window's theme.
         ui.style_mut().visuals = ui.ctx().style_of(egui::Theme::Dark).visuals.clone();
         ui.set_min_size(ui.available_size());
+        // No space but those asked for: two charts hold, with their marks, in the half of the window
+        // by default.
+        ui.spacing_mut().item_spacing.y = 0.0;
         bar(ui, plot, view, options, id, &mut asked);
         if plot.is_empty() {
-            ui.add_space(8.0);
+            ui.add_space(16.0);
             ui.label(
                 RichText::new(t!(
                     "Aucune mesure pour l'instant. Une ligne faite seulement de valeurs devient des points : « 21.5 40 » ou « temp=21.5 hum=40 ».",

@@ -180,6 +180,14 @@ pub fn choice_of<'a, T: PartialEq>(ui: &mut egui::Ui, current: &mut T, value: T,
     }
 }
 
+/// A sentence of a menu, above or under its rows, its text on a line with theirs; aligned to the
+/// left: a menu's justified layout would stretch its spaces.
+pub fn menu_note(ui: &mut egui::Ui, text: egui::RichText) {
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(theme::TEXT_MARGIN as i8, 0))
+        .show(ui, |ui| ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| ui.label(text)));
+}
+
 /// A link to `url`, its text `text`: a link for screen readers too, where egui's selectable text
 /// would make it a label (WCAG 4.1.2).
 pub fn link(ui: &mut egui::Ui, text: &str, url: &str) -> Response {

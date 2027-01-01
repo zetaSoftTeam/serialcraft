@@ -45,7 +45,7 @@ Everything SerialCraft's window does, part by part. To get SerialCraft and start
 - **The part shown**, up to the last reading: 10 s, 1 min, 5 min or all; along the numbers, 100, 1,000, 10,000 readings or all.
 - **Two charts**: **Upper or lower** puts each curve in the upper or the lower chart. Each has its own vertical scale; they share the horizontal axis, which only the lower one graduates. Useful when the orders of magnitude differ: `temp=21.5 pressure=1013.2`, `pressure` in the lower chart.
 - **The vertical scale** covers all the values of the curves shown over the part chosen, with a 5% margin. A curve hidden by a click on the legend no longer counts. Its marks go by steps of 1, 2 or 5 times a power of ten, at least 24 points apart: each chart shows at least two, at any height and over any range, in full colour.
-- **The names**: each curve has its name at the end of its line, right of its last value when there is room, above it otherwise; it is recognised without its colour. The legend, at the top, on the side the curves' ends leave free, hides or shows a curve at a click.
+- **The names**: each curve has its name at the end of its line, right of its last value when there is room, above it otherwise; it is recognised without its colour. **The legend**, in the plot's bar, has a dot and a name for each curve: a click, or Space at the keyboard, hides the curve (its dot becomes a ring) or shows it again; Alt and a click show it alone, then all of them. It scrolls when there are more curves than room.
 - **Pause** stops adding; the wheel zooms and a drag moves, on the horizontal axis only and within the part chosen: the vertical scale does not move, nothing is cut. A double click goes back to the whole part. Without a mouse, four buttons beside **paused** do the same: **Earlier** and **Later** move the view by half its width, **Closer** and **Farther** narrow or widen it by half.
 - **Export as CSV** writes the readings kept for a spreadsheet set to French (semicolon, decimal comma).
 - The separation between the console and the plot can be dragged; reached by Tab, the up and down arrows move it by 5%; a click on it, or Enter, offers three heights for the plot: a quarter, a half, three quarters.
@@ -90,7 +90,7 @@ The screen is the one of the `vt100` package. SerialCraft adds DEC's line drawin
 
 A window of sections, chosen at its left; everything applies at once and is saved. On a low window, the list of sections scrolls, and the section chosen is brought into view. Each label has its explanation in a tooltip, and so does each control. Its foot gives the version and the path of the settings file.
 
-**The profile, at the top, always.** The **You are editing** selector says the profile that the sections Link to Log edit, and a sentence under it says it plainly:
+**The profile, beside the title of its sections.** In the sections Link to Log, the **You are editing** selector says the profile they edit, and a sentence under it says it plainly; the other sections, which belong to no profile, do not show it:
 
 - **General**: the default choices, for the ports and the devices that have no profile of the library.
 - **A profile of the library** (`ESP32 921600`): the sentence says who uses it (`used by Board 3 and 1 tab`). A profile has all its values: changing the general one does not change it.

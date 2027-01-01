@@ -1,7 +1,7 @@
 //! The sections of a profile in the settings: the link, the console, the curves, the sending, the
 //! connection and the journal, drawn on a copy of the profile.
 
-use eframe::egui::{self, Align, RichText};
+use eframe::egui::{self, RichText};
 
 use super::rows::row;
 use super::{CONTROL_HEIGHT, Editor, Palette, SHORT, Section, Window, theme, widgets};
@@ -268,13 +268,7 @@ fn curves(ui: &mut egui::Ui, editor: &mut Editor) {
         ),
         |ui, profile| {
             widgets::labelled(
-                ui.add(
-                    egui::TextEdit::singleline(&mut profile.plot_prefix)
-                        .hint_text("PLOT")
-                        .desired_width(SHORT)
-                        .min_size(egui::vec2(SHORT, CONTROL_HEIGHT))
-                        .vertical_align(Align::Center),
-                ),
+                ui.add(theme::field(&mut profile.plot_prefix).hint_text("PLOT").desired_width(SHORT).min_size(egui::vec2(SHORT, CONTROL_HEIGHT))),
             )
             .on_hover_text(t!("Par exemple PLOT, pour « PLOT 21.5 40 »", "For instance PLOT, for \"PLOT 21.5 40\""));
         },

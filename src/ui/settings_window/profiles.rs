@@ -153,7 +153,7 @@ fn words_then_button(ui: &mut egui::Ui, words: &str, profile: Option<&str>, aske
         ui.set_max_width(width);
         ui.add(egui::Label::new(RichText::new(words).color(muted)).wrap());
     });
-    let hint = t!("Choisir ce profil en haut, et ouvrir la Liaison", "Choose this profile at the top, and open the Link");
+    let hint = t!("Ouvrir la Liaison sur ce profil", "Open the Link section on this profile");
     if theme::secondary_button(ui, t!("Modifier", "Edit"), true).on_hover_text(hint).clicked() {
         *asked = Some(CardAsked::Open(profile.map(str::to_owned)));
     }
@@ -172,11 +172,10 @@ fn new_profile(ui: &mut egui::Ui, window: &mut Window, settings: &mut Settings) 
             let make = t!("Créer le profil", "Create the profile");
             let field = (ui.available_width() - KEEP_WIDTH - ui.spacing().item_spacing.x).clamp(SHORT, NAME_WIDTH);
             let response = ui.add(
-                egui::TextEdit::singleline(&mut window.profile_name)
+                theme::field(&mut window.profile_name)
                     .hint_text(t!("ESP32 921600", "ESP32 921600"))
                     .desired_width(field)
-                    .min_size(egui::vec2(field, CONTROL_HEIGHT))
-                    .vertical_align(Align::Center),
+                    .min_size(egui::vec2(field, CONTROL_HEIGHT)),
             );
             widgets::name(&response, t!("Nom du nouveau profil", "Name of the new profile"));
             let enter = response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
@@ -207,7 +206,7 @@ fn profile_card(ui: &mut egui::Ui, window: &mut Window, settings: &Settings, pro
             let renaming = matches!(&window.renaming_profile, Some((old, _)) if *old == profile.name);
             if renaming {
                 if let Some((_, new)) = &mut window.renaming_profile {
-                    let field = ui.add(egui::TextEdit::singleline(new).desired_width(NAME_WIDTH));
+                    let field = ui.add(theme::field(new).desired_width(NAME_WIDTH));
                     widgets::name(&field, t!("Nouveau nom du profil", "New name of the profile"));
                     if field.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
                         asked = window.renaming_profile.clone().map(|(old, new)| CardAsked::Rename(old, new));

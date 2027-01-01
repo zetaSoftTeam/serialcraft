@@ -11,6 +11,9 @@ use crate::plot::XAxis;
 /// each mark shows in full colour.
 pub(super) const MARK_GAP: f32 = 24.0;
 pub(super) const MARK_HIDDEN: f32 = 18.0;
+/// The least distance between two marks of the horizontal axis, in points: closer, they are not
+/// written; past it, each shows in full colour, where egui_plot fades them up to 80 points.
+pub(super) const X_MARK_GAP: f32 = 60.0;
 /// The least distance between two lines of the grid, in points (egui_plot's own): it gives the
 /// scale to the grid's steps.
 pub(super) const GRID_LEAST: f32 = 8.0;

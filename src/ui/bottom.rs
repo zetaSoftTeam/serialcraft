@@ -68,13 +68,12 @@ impl App {
                 t!("Ligne à envoyer, puis Entrée", "Line to send, then Enter")
             };
             let response = ui.add(
-                egui::TextEdit::singleline(&mut session.input)
+                theme::field(&mut session.input)
                     .id(id)
                     .hint_text(hint)
                     .font(TextStyle::Monospace)
                     .desired_width(field_width)
-                    .min_size(egui::vec2(field_width, CONTROL_HEIGHT))
-                    .vertical_align(Align::Center),
+                    .min_size(egui::vec2(field_width, CONTROL_HEIGHT)),
             );
             widgets::name(&response, if profile.hex_input { t!("Octets à envoyer", "Bytes to send") } else { t!("Ligne à envoyer", "Line to send") });
             if std::mem::take(&mut session.focus_input) {

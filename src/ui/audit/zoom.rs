@@ -220,7 +220,7 @@ fn the_cards_of_a_profile_and_of_a_device_are_whole_at_the_least_size() {
 }
 
 /// The curves at the least size, two charts: at a small size, a single view is imposed. « Les deux » is not offered and nothing leaves the window; the console alone keeps 3
-/// rows; the curves alone keep each chart's height and legend, and scroll each whole into view
+/// rows; the curves alone keep each chart's height, and the legend in their bar, and scroll each whole into view
 /// above the send line.
 #[test]
 fn the_curves_keep_their_room_at_the_least_size() {
@@ -283,10 +283,21 @@ fn the_curves_keep_their_room_at_the_least_size() {
         for chart in &charts {
             assert!(chart.rect.height() + 0.5 >= 60.0, "« {} » squeezed to {}", chart.name, chart.rect.height());
         }
-        for legend in all.iter().filter(|element| element.role == Role::CheckBox && ["temp", "hum", "wind"].contains(&element.name.as_str())) {
-            assert!(charts.iter().any(|chart| chart.rect.expand(1.0).contains_rect(legend.rect)), "the legend « {} » out of its chart", legend.name);
-        }
         let names: Vec<String> = charts.iter().map(|chart| chart.name.clone()).collect();
+        // The legend in the bar, out of the charts, each entry whole once brought into its room.
+        for curve in ["temp", "hum", "wind"] {
+            harness.get_by_label(curve).scroll_to_me();
+            harness.run();
+            let all = elements(&harness);
+            let edge = |name: &str| all.iter().find(|element| element.name == name).unwrap_or_else(|| panic!("« {name} »")).rect;
+            let entry = legend(&harness).into_iter().find(|entry| entry.name == curve).unwrap_or_else(|| panic!("the legend's « {curve} »")).rect;
+            assert!(
+                entry.left() >= edge("N°").right()
+                    && entry.right() <= edge("Part des mesures montrée").left()
+                    && entry.bottom() <= edge("Exporter en CSV").bottom(),
+                "the legend's « {curve} » at {entry:?}, out of its room in the bar"
+            );
+        }
         for name in names {
             harness.get_by(|node| node.label().as_deref() == Some(name.as_str())).scroll_to_me();
             harness.run();
@@ -540,7 +551,7 @@ fn the_chosen_section_is_in_view_at_the_least_size() {
         let row = |harness: &Harness<'static, App>| {
             let all = elements(harness);
             let item = all.iter().find(|element| element.role == Role::Button && element.name == title).expect("the section").rect;
-            let top = label(&all, "Le profil général").rect.bottom();
+            let top = label(&all, "Réglages").rect.bottom();
             let close = all.iter().find(|element| element.role == Role::Button && element.name == "Fermer").expect("« Fermer »").rect.top();
             (item, top, close)
         };

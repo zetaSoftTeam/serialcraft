@@ -15,6 +15,11 @@ pub const CONSOLE_SENT: Color32 = Color32::from_rgb(0x79, 0xC0, 0xFF);
 pub const CONSOLE_NOTICE: Color32 = Color32::from_rgb(0x9A, 0xA4, 0xAF);
 pub const CONSOLE_SELECTION: Color32 = Color32::from_rgb(0x26, 0x4F, 0x78);
 
+/// The lines of the curves' grid, 1.82:1 at most on a chart, behind curves at 7.44:1 at least; and
+/// how much the closest of them fade (egui_plot's own: 0.5).
+pub const GRID: Color32 = Color32::from_rgb(0x3A, 0x41, 0x4B);
+pub const GRID_FADE: f32 = 0.3;
+
 /// The 16 colours of a terminal, on the console's background: 0 to 7, then their bright forms. Each
 /// stands at 4.5:1 at least on the console, but black, which programs write on a background of
 /// their own choosing (WCAG 1.4.3).
@@ -135,8 +140,8 @@ impl Palette {
                 field: Color32::from_rgb(0xF6, 0xF7, 0xF9),
                 primary: Color32::from_rgb(0x0B, 0x0D, 0x10),
                 on_primary: Color32::WHITE,
-                secondary: Color32::from_rgb(0x16, 0x1B, 0x22),
-                on_secondary: Color32::WHITE,
+                secondary: Color32::from_rgb(0xE3, 0xE7, 0xEC),
+                on_secondary: Color32::from_rgb(0x1B, 0x1F, 0x24),
                 accent: Color32::from_rgb(0x1F, 0x6F, 0xD1),
             }
         }
@@ -160,6 +165,25 @@ pub const MARGIN: i8 = 12;
 
 /// The height of a control: fields, selectors and buttons line up on it.
 pub const CONTROL_HEIGHT: f32 = 32.0;
+
+/// The room between an edge and the text inside it: a button's, a field's, a menu's row.
+pub const TEXT_MARGIN: f32 = 12.0;
+
+/// A menu's style: egui's, its rows without an edge at rest, but their text at `TEXT_MARGIN` from
+/// their edge, where egui leaves it two points.
+pub fn menu_style(style: &mut egui::Style) {
+    egui::containers::menu::menu_style(style);
+    style.spacing.button_padding = egui::vec2(TEXT_MARGIN, 6.0);
+}
+
+/// A field to type a line in: one control high, its text at `TEXT_MARGIN` from its edge, where egui
+/// leaves it four points.
+pub fn field(text: &mut String) -> egui::TextEdit<'_> {
+    egui::TextEdit::singleline(text)
+        .margin(egui::Margin::symmetric(TEXT_MARGIN as i8, 2))
+        .min_size(egui::vec2(0.0, CONTROL_HEIGHT))
+        .vertical_align(egui::Align::Center)
+}
 
 /// The width of the focus ring, and its gap to the widget.
 pub const FOCUS_RING: f32 = 2.0;
@@ -186,7 +210,7 @@ pub fn install(ctx: &egui::Context) {
     for theme in [Theme::Dark, Theme::Light] {
         ctx.style_mut_of(theme, |style| {
             style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-            style.spacing.button_padding = egui::vec2(12.0, 6.0);
+            style.spacing.button_padding = egui::vec2(TEXT_MARGIN, 6.0);
             style.spacing.interact_size.y = CONTROL_HEIGHT;
             // A box, not a circle: a check box must not read as a radio button.
             style.spacing.icon_width = 16.0;

@@ -68,11 +68,10 @@ fn name_device(ui: &mut egui::Ui, window: &mut Window, settings: &mut Settings, 
                 let button = (words + 2.0 * ui.spacing().button_padding.x).max(KEEP_WIDTH);
                 let field = (ui.available_width() - button - ui.spacing().item_spacing.x).clamp(SHORT, NAME_WIDTH);
                 let response = ui.add(
-                    egui::TextEdit::singleline(&mut window.device_name)
+                    theme::field(&mut window.device_name)
                         .hint_text(t!("Carte ESP32 n°3", "ESP32 board no. 3"))
                         .desired_width(field)
-                        .min_size(egui::vec2(field, CONTROL_HEIGHT))
-                        .vertical_align(Align::Center),
+                        .min_size(egui::vec2(field, CONTROL_HEIGHT)),
                 );
                 widgets::name(&response, t!("Nom de l'appareil", "Name of the device"));
                 if std::mem::take(&mut window.focus_name) {
@@ -113,7 +112,7 @@ fn device_card(ui: &mut egui::Ui, window: &mut Window, device: &Device, profiles
             let renaming = matches!(&window.renaming_device, Some((old, _)) if *old == device.name);
             if renaming {
                 if let Some((_, new)) = &mut window.renaming_device {
-                    let field = ui.add(egui::TextEdit::singleline(new).desired_width(NAME_WIDTH));
+                    let field = ui.add(theme::field(new).desired_width(NAME_WIDTH));
                     widgets::name(&field, t!("Nouveau nom de l'appareil", "New name of the device"));
                     if field.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)) {
                         asked = window.renaming_device.clone().map(|(old, new)| CardAsked::Rename(old, new));

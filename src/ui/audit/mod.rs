@@ -9,6 +9,7 @@
 //! They measure and do not judge: each figure is written beside its threshold, the report reads
 //! them.
 
+mod appearance;
 mod colour_and_drag;
 mod contrast;
 mod keyboard;
@@ -70,6 +71,13 @@ fn luminance(color: Color32) -> f64 {
 fn ratio(a: Color32, b: Color32) -> f64 {
     let (a, b) = (luminance(a), luminance(b));
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// A colour with transparency, as egui keeps it (premultiplied), laid on an opaque one.
+fn over(top: Color32, below: Color32) -> Color32 {
+    let rest = 1.0 - f32::from(top.a()) / 255.0;
+    let channel = |t: u8, b: u8| (f32::from(t) + f32::from(b) * rest).round().min(255.0) as u8;
+    Color32::from_rgb(channel(top.r(), below.r()), channel(top.g(), below.g()), channel(top.b(), below.b()))
 }
 
 /// The screens the audit looks at.
@@ -312,6 +320,13 @@ fn label<'a>(all: &'a [Element], start: &str) -> &'a Element {
     all.iter().find(|element| element.role == Role::Label && element.value.starts_with(start)).unwrap_or_else(|| panic!("a label « {start}… »"))
 }
 
+/// The legend of the curves of the tab in front: an entry a curve, by its name.
+fn legend(harness: &Harness<'_, App>) -> Vec<Element> {
+    let app = harness.state();
+    let names: Vec<&str> = app.sessions[app.settings.active].plot.curves().iter().map(|curve| curve.name.as_str()).collect();
+    elements(harness).into_iter().filter(|element| element.role == Role::CheckBox && names.contains(&element.name.as_str())).collect()
+}
+
 /// A label shows its whole text, in the window's body font: on one row as wide as the text, or
 /// on as many rows as it needs, not cut short by « … » (WCAG 1.4.4).
 fn whole(harness: &Harness<'_, App>, element: &Element) -> bool {
@@ -333,6 +348,41 @@ fn state_on_tabs_row(all: &[Element]) -> bool {
 fn display(harness: &mut Harness<'static, App>, choice: &str) {
     harness.get_by(|node| node.role() == Role::RadioButton && node.label().as_deref() == Some(choice)).click();
     harness.run();
+}
+
+/// What is painted in `area` of the last frame, by kind: the shape of a mark.
+fn marks_in(harness: &Harness<'_, App>, area: Rect) -> Vec<&'static str> {
+    fn look(shape: &egui::Shape, area: Rect, found: &mut Vec<&'static str>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| look(shape, area, found)),
+            egui::Shape::Circle(circle) if area.contains(circle.center) => found.push(if circle.fill.a() > 0 { "disque" } else { "anneau" }),
+            egui::Shape::LineSegment { points, .. } if area.contains(points[0]) => found.push("trait"),
+            egui::Shape::Path(path) if path.points.first().is_some_and(|point| area.contains(*point)) => found.push("chemin"),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    for clipped in &harness.output().shapes {
+        look(&clipped.shape, area, &mut found);
+    }
+    found.sort_unstable();
+    found
+}
+
+/// The rectangles stroked in `color` and `width` in the window's last image.
+fn stroked(harness: &Harness<'_, App>, color: Color32, width: f32) -> Vec<Rect> {
+    fn look(shape: &egui::Shape, color: Color32, width: f32, found: &mut Vec<Rect>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| look(shape, color, width, found)),
+            egui::Shape::Rect(rect) if rect.stroke.color == color && (rect.stroke.width - width).abs() < 0.01 => found.push(rect.rect),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    for clipped in &harness.output().shapes {
+        look(&clipped.shape, color, width, &mut found);
+    }
+    found
 }
 
 /// The texts painted in the last frame: where each stands, what it says, its colour.

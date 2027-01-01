@@ -4,7 +4,7 @@
 use eframe::egui;
 
 use super::scene::Scene;
-use super::{Asked, ConsoleView};
+use super::{Asked, ConsoleView, theme};
 use crate::console::Position;
 
 impl ConsoleView {
@@ -60,7 +60,7 @@ impl ConsoleView {
             asked.typed = typed;
             self.keys(ui, page);
         }
-        response.context_menu(|ui| {
+        egui::Popup::context_menu(response).style(theme::menu_style).show(|ui| {
             let selected = self.selected_text(console, shown);
             if ui.add_enabled(selected.is_some(), egui::Button::new(t!("Copier", "Copy"))).clicked() {
                 asked.copy = selected;

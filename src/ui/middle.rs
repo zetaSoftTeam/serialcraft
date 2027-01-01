@@ -5,7 +5,7 @@ use eframe::egui::{self, Align, CornerRadius, CursorIcon, Key, Layout, Modifiers
 
 use super::console_view::Look;
 use super::plot_view;
-use super::theme::{CONTROL_HEIGHT, MARGIN, Palette};
+use super::theme::{self, CONTROL_HEIGHT, MARGIN, Palette};
 use super::widgets;
 use super::{App, Display, State};
 use crate::console::Time;
@@ -71,8 +71,8 @@ fn separation(ui: &mut egui::Ui, palette: &Palette, share: &mut f32, width: f32,
     }
     // Without a drag (WCAG 2.5.7): a click, or Enter at the keyboard, offers three heights.
     // Under the grip, at the middle: where the pointer clicks, and where the keyboard's focus is.
-    let heights = egui::Popup::menu(&response).anchor(egui::PopupAnchor::Position(rect.center_bottom())).show(|ui| {
-        ui.label(RichText::new(t!("Hauteur des courbes", "Height of the plot")).color(palette.muted));
+    let heights = egui::Popup::menu(&response).style(theme::menu_style).anchor(egui::PopupAnchor::Position(rect.center_bottom())).show(|ui| {
+        widgets::menu_note(ui, RichText::new(t!("Hauteur des courbes", "Height of the plot")).color(palette.muted));
         for (height, label) in [(0.25, t!("Un quart", "A quarter")), (0.5, t!("La moitié", "Half")), (0.75, t!("Trois quarts", "Three quarters"))] {
             if ui.button(label).clicked() {
                 *share = height;
@@ -116,7 +116,7 @@ impl App {
         // 1.4.4).
         let row = ui.ctx().fonts_mut(|fonts| fonts.row_height(&egui::FontId::monospace(profile.font_size)));
         let console_least = CONSOLE_FRAME + 3.0 * row;
-        let curves_least = plot_view::least_view(&self.sessions[i].plot, &profile.plot_below);
+        let curves_least = plot_view::least_view(&self.sessions[i].plot);
         let room_for_both = total >= console_least + SPLIT + curves_least;
         self.sessions[i].room_for_both = room_for_both;
         let shown = match self.sessions[i].display {

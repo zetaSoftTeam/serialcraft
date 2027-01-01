@@ -1,7 +1,7 @@
 //! The profile's pill in the connection bar, and its menu: a profile of the library chosen, given to
 //! the tab's named device or kept by the tab; a new profile from the one in use; the settings.
 
-use eframe::egui::{self, Align, CornerRadius, Key, Layout, RichText};
+use eframe::egui::{self, CornerRadius, Key, RichText};
 
 use super::App;
 use super::icons;
@@ -15,7 +15,7 @@ const PROFILE_PILL_WIDTH: f32 = 230.0;
 /// A profile's name in the profile's pill, cut beyond.
 const PILL_NAME_CHARS: usize = 16;
 /// The width of the pill's menu: its sentences wrap within.
-const PILL_MENU_WIDTH: f32 = 340.0;
+const PILL_MENU_WIDTH: f32 = 364.0;
 /// The pill's width before it is drawn once.
 pub(super) const PILL_GUESS: f32 = 220.0;
 
@@ -64,11 +64,6 @@ pub(super) struct PillWords {
 /// same name (WCAG 4.1.2).
 pub(super) fn pill_width_id(i: usize) -> egui::Id {
     egui::Id::new(("pill-width", i))
-}
-
-/// A sentence of a menu, aligned to the left: a menu's justified layout would stretch its spaces.
-fn menu_note(ui: &mut egui::Ui, text: RichText) {
-    ui.with_layout(Layout::top_down(Align::Min), |ui| ui.label(text));
 }
 
 /// An item of a menu: its icon, then its text, which names it.
@@ -130,13 +125,16 @@ impl App {
             self.pill_problem = None;
         }
         // Clicks inside leave it open, for the name to be typed: it closes once done.
-        let menu = egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).width(PILL_MENU_WIDTH).show(|ui| {
-            ui.set_max_width(PILL_MENU_WIDTH);
-            let asked = self.pill_menu(ui, i);
-            if asked.is_some_and(|asked| self.do_asked(i, asked)) {
-                ui.close();
-            }
-        });
+        let menu =
+            egui::Popup::menu(&response).style(theme::menu_style).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).width(PILL_MENU_WIDTH).show(
+                |ui| {
+                    ui.set_max_width(PILL_MENU_WIDTH);
+                    let asked = self.pill_menu(ui, i);
+                    if asked.is_some_and(|asked| self.do_asked(i, asked)) {
+                        ui.close();
+                    }
+                },
+            );
         if let Some(menu) = menu {
             widgets::name(&menu.response, t!("Menu du profil", "Menu of the profile"));
         }
@@ -159,7 +157,7 @@ impl App {
             .to_owned(),
             (None, false) => t!("Le profil choisi reste à cet onglet.", "The profile chosen stays with this tab.").to_owned(),
         };
-        menu_note(ui, RichText::new(goes_to).color(palette.muted));
+        widgets::menu_note(ui, RichText::new(goes_to).color(palette.muted));
         ui.separator();
         // The profiles, the one in use marked.
         let current = self.settings.profile_name_of(i).map(str::to_owned);
@@ -174,14 +172,14 @@ impl App {
         }
         ui.separator();
         // A new profile: a copy of the one in use, under the name typed.
-        menu_note(ui, RichText::new(t!("Nouveau profil, à partir de celui-ci", "New profile, from this one")).small().color(palette.muted));
-        let field = ui.add(
-            egui::TextEdit::singleline(&mut self.pill_name)
-                .hint_text(t!("ESP32 921600", "ESP32 921600"))
-                .desired_width(f32::INFINITY)
-                .min_size(egui::vec2(0.0, CONTROL_HEIGHT))
-                .vertical_align(Align::Center),
-        );
+        widgets::menu_note(ui, RichText::new(t!("Nouveau profil, à partir de celui-ci", "New profile, from this one")).small().color(palette.muted));
+        // With its edge, as every field: a menu's style takes it off.
+        let field = ui
+            .scope(|ui| {
+                *ui.visuals_mut() = ui.ctx().global_style().visuals.clone();
+                ui.add(theme::field(&mut self.pill_name).hint_text(t!("ESP32 921600", "ESP32 921600")).desired_width(f32::INFINITY))
+            })
+            .inner;
         widgets::name(&field, t!("Nom du nouveau profil", "Name of the new profile"));
         let named = !self.pill_name.trim().is_empty();
         let enter = field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
@@ -192,7 +190,7 @@ impl App {
             asked = Some(PillAsked::Create);
         }
         if let Some(problem) = &self.pill_problem {
-            menu_note(ui, RichText::new(problem).color(palette.tone(Tone::Bad, dark)));
+            widgets::menu_note(ui, RichText::new(problem).color(palette.tone(Tone::Bad, dark)));
         }
         ui.separator();
         if menu_item(ui, icons::SETTINGS, t!("Modifier dans les réglages…", "Edit in the settings…"), true).clicked() {

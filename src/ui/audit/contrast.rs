@@ -43,13 +43,6 @@ struct Pair {
     need: Need,
 }
 
-/// A colour with transparency, as egui keeps it (premultiplied), laid on an opaque one.
-fn over(top: Color32, below: Color32) -> Color32 {
-    let rest = 1.0 - f32::from(top.a()) / 255.0;
-    let channel = |t: u8, b: u8| (f32::from(t) + f32::from(b) * rest).round().min(255.0) as u8;
-    Color32::from_rgb(channel(top.r(), below.r()), channel(top.g(), below.g()), channel(top.b(), below.b()))
-}
-
 fn hex(color: Color32) -> String {
     format!("#{:02X}{:02X}{:02X}", color.r(), color.g(), color.b())
 }
@@ -173,9 +166,15 @@ fn pairs() -> Vec<Pair> {
     add("plot: title", theme::CONSOLE_TEXT, theme::CONSOLE, Text);
     add("plot: \"paused\", prompt without a reading", theme::CONSOLE_TIME, theme::CONSOLE, Text);
     add("plot: marks at full strength (egui_plot fades them when they crowd)", dark.text, dark.field, Text);
-    add("plot: text of the legend", dark.text, over(dark.field.gamma_multiply(0.75), dark.field), Text);
+    // The line egui_plot paints at full strength: it fades the others.
+    add("plot: strongest line of the grid · information: it stays behind the curves", theme::GRID, dark.field, Info);
+    add("plot: legend, name of a curve shown", theme::CONSOLE_TEXT, theme::CONSOLE, Text);
+    add("plot: legend, name of a curve hidden", theme::CONSOLE_TIME, theme::CONSOLE, Text);
+    add("plot: legend, name under the pointer", theme::CONSOLE_TEXT, dark.card, Text);
     for index in 0..6 {
         add(&format!("curve {} on the chart's background", index + 1), theme::curve(index), dark.field, Graphic);
+        add(&format!("curve {}: its dot in the legend", index + 1), theme::curve(index), theme::CONSOLE, Graphic);
+        add(&format!("curve {}: its dot in the legend under the pointer", index + 1), theme::curve(index), dark.card, Graphic);
     }
     pairs
 }

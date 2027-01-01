@@ -3,25 +3,6 @@
 
 use super::*;
 
-/// What is painted in `area` of the last frame, by kind: the shape of a mark.
-fn marks_in(harness: &Harness<'_, App>, area: Rect) -> Vec<&'static str> {
-    fn look(shape: &egui::Shape, area: Rect, found: &mut Vec<&'static str>) {
-        match shape {
-            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| look(shape, area, found)),
-            egui::Shape::Circle(circle) if area.contains(circle.center) => found.push(if circle.fill.a() > 0 { "disque" } else { "anneau" }),
-            egui::Shape::LineSegment { points, .. } if area.contains(points[0]) => found.push("trait"),
-            egui::Shape::Path(path) if path.points.first().is_some_and(|point| area.contains(*point)) => found.push("chemin"),
-            _ => {}
-        }
-    }
-    let mut found = Vec::new();
-    for clipped in &harness.output().shapes {
-        look(&clipped.shape, area, &mut found);
-    }
-    found.sort_unstable();
-    found
-}
-
 /// Two tabs more, one waiting for its lost port, one closed on a problem: a tab in each state.
 fn four_states(harness: &mut Harness<'static, App>) {
     let ctx = harness.ctx.clone();
@@ -38,8 +19,9 @@ fn four_states(harness: &mut Harness<'static, App>) {
     harness.run();
 }
 
-/// Each curve is told by its name, not only by its colour (WCAG 1.4.1): besides the legend, its name
-/// stands at the end of its line, in each chart, running or paused, with room or at the least size.
+/// Each curve is told by its name, not only by its colour (WCAG 1.4.1): besides the legend, in the
+/// bar, its name stands at the end of its line, in its chart, running or paused, with room or at the
+/// least size.
 #[test]
 fn every_curve_can_be_told_without_its_colour() {
     for (size, paused) in [(WINDOW, false), (WINDOW, true), (LEAST, false)] {
@@ -59,16 +41,17 @@ fn every_curve_can_be_told_without_its_colour() {
             let painted = texts(&harness);
             for curve in name.trim_start_matches("Courbes : ").split(", ") {
                 let times = painted.iter().filter(|(rect, text, _)| text == curve && chart.contains(rect.center())).count();
-                assert!(times >= 2, "{size:?}, paused {paused}: « {curve} » written {times} time(s) in its chart, its legend's alone");
+                assert_eq!(times, 1, "{size:?}, paused {paused}: « {curve} » written {times} time(s) in its chart, once at its end");
             }
         }
     }
 }
 
-/// The curves' names keep clear of the legend, a few measures in as when the curves fill the part
-/// shown: seen over the legend in the real window, a few measures in (19/11/2026).
+/// The legend covers no chart, nor a curve's name at its end, a few measures in as when the curves
+/// fill the part shown: it stood in the chart, over the curves, and the names were seen over it in
+/// the real window, a few measures in (19/11/2026).
 #[test]
-fn the_curves_names_keep_clear_of_the_legend() {
+fn the_legend_covers_no_chart() {
     for many in [false, true] {
         let (mut harness, fake) = open(Screen::Curves, Theme::Light, WINDOW, 1.0, false);
         harness.state_mut().sessions[0].plot.clear();
@@ -82,12 +65,11 @@ fn the_curves_names_keep_clear_of_the_legend() {
             harness.state_mut().sessions[0].plot_view.span = super::super::plot_view::Span::Short;
         }
         harness.run();
-        let legend: Vec<Rect> = elements(&harness)
-            .into_iter()
-            .filter(|element| element.role == Role::CheckBox && ["temperature", "humidite"].contains(&element.name.as_str()))
-            .map(|element| element.rect)
-            .collect();
+        let legend: Vec<Rect> = legend(&harness).into_iter().map(|entry| entry.rect).collect();
         assert_eq!(legend.len(), 2, "the legend's two entries");
+        let charts: Vec<Rect> = elements(&harness).into_iter().filter(|element| element.name.starts_with("Courbes :")).map(|element| element.rect).collect();
+        assert_eq!(charts.len(), 1, "a chart");
+        assert!(legend.iter().all(|entry| !entry.intersects(charts[0])), "{count} measures: the legend {legend:?} over the chart {:?}", charts[0]);
         for name in ["temperature", "humidite"] {
             // The legend's own text, a tenth of a point past its entry, is not a name at an end.
             let names: Vec<Rect> = texts(&harness)

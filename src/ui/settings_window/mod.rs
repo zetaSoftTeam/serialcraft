@@ -1,7 +1,8 @@
-//! The settings window. At its top, always, the profile being changed: the general one, the choices
-//! by default, or a profile of the library, and who uses it. At its left, the sections: those of the
-//! profile, then the library of profiles, the named devices and the look, which are the
-//! application's. A change takes effect at once and is kept; each label explains itself.
+//! The settings window. At its left, the sections: those of the profile, then the library of
+//! profiles, the named devices and the look, which are the application's. In the sections of the
+//! profile, beside their title, the profile being changed: the general one, the choices by default,
+//! or a profile of the library, and who uses it. A change takes effect at once and is kept; each
+//! label explains itself.
 
 mod application;
 mod devices;
@@ -259,7 +260,7 @@ pub fn show(
         // ones. The panels draw their separating line themselves.
         egui::Panel::top("settings-header")
             .frame(egui::Frame::new().inner_margin(Margin { left: 18, right: 16, top: 12, bottom: 10 }))
-            .show(ui, |ui| header(ui, window, settings, &mut close));
+            .show(ui, |ui| header(ui, &mut close));
         // The footer's room is taken first, for the content to end above it; the footer is
         // filled last, for Tab to reach "Close" after the content (WCAG 2.4.3).
         let footer = egui::Panel::bottom("settings-footer").exact_size(CONTROL_HEIGHT + 20.0).frame(egui::Frame::new()).show(ui, |_| ()).response.rect;
@@ -271,7 +272,19 @@ pub fn show(
             .show(ui, |ui| egui::ScrollArea::vertical().id_salt("settings-nav").auto_shrink([false, false]).show(ui, |ui| navigation(ui, window)));
         egui::Frame::new().inner_margin(Margin::symmetric(20, 14)).show(ui, |ui| {
             egui::ScrollArea::vertical().id_salt(window.section).auto_shrink([false, false]).show(ui, |ui| {
-                ui.label(RichText::new(window.section.title()).strong().size(17.0));
+                // The profile is chosen where it is changed: the other sections have nothing to do
+                // with it. The row is as high with the choice as without it.
+                let of_profile = Section::PROFILE.contains(&window.section);
+                ui.horizontal(|ui| {
+                    ui.set_min_height(CONTROL_HEIGHT);
+                    ui.label(RichText::new(window.section.title()).strong().size(17.0));
+                    if of_profile {
+                        profile_choice(ui, window, settings);
+                    }
+                });
+                if of_profile {
+                    ui.label(RichText::new(profile_meaning(window, settings)).color(palette.muted));
+                }
                 ui.label(RichText::new(window.section.hint()).color(palette.muted));
                 ui.add_space(10.0);
                 match window.section {
@@ -318,14 +331,37 @@ pub fn show(
     !close
 }
 
-/// The title, the profile being changed and what it means, the cross that closes.
-fn header(ui: &mut egui::Ui, window: &mut Window, settings: &Settings, close: &mut bool) {
-    let palette = Palette::of(ui.visuals().dark_mode);
+/// The title, and the cross that closes.
+fn header(ui: &mut egui::Ui, close: &mut bool) {
     ui.horizontal(|ui| {
         ui.label(RichText::new(t!("Réglages", "Settings")).strong().size(17.0));
-        ui.add_space(20.0);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if widgets::bare_icon_button(
+                ui,
+                icons::X,
+                t!("Fermer les réglages", "Close the settings"),
+                t!("Fermer les réglages ; tout est déjà gardé", "Close the settings; everything is already saved"),
+            )
+            .clicked()
+            {
+                *close = true;
+            }
+        });
+    });
+}
+
+/// The choice of the profile the section changes, against the right edge of the section's title.
+fn profile_choice(ui: &mut egui::Ui, window: &mut Window, settings: &Settings) {
+    let palette = Palette::of(ui.visuals().dark_mode);
+    let words = t!("Vous modifiez", "You are editing");
+    // Its width, known before it is drawn: a row wider than its room, for one frame, would widen the
+    // window for good. Short of the edge, where the scroll bar of a low window stands.
+    let wide = |text: egui::WidgetText| text.into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body).size().x;
+    let width = wide(icons::SLIDERS.text(15.0).into()) + wide(words.into()) + PROFILE_WIDTH + 3.0 * ui.spacing().item_spacing.x;
+    ui.add_space((ui.available_width() - width).max(0.0));
+    ui.horizontal(|ui| {
         widgets::hidden(&ui.label(icons::SLIDERS.text(15.0).color(palette.muted)));
-        let changing = ui.label(t!("Vous modifiez", "You are editing"));
+        let changing = ui.label(words);
         let general = t!("Général", "General");
         let selected = window.profile.clone().unwrap_or_else(|| general.to_owned());
         egui::ComboBox::from_id_salt("settings-profile")
@@ -345,20 +381,12 @@ fn header(ui: &mut egui::Ui, window: &mut Window, settings: &Settings, close: &m
             .response
             .labelled_by(changing.id)
             .on_hover_text(t!("Le profil que les sections Liaison à Journal modifient", "The profile the sections Link to Log edit"));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if widgets::bare_icon_button(
-                ui,
-                icons::X,
-                t!("Fermer les réglages", "Close the settings"),
-                t!("Fermer les réglages ; tout est déjà gardé", "Close the settings; everything is already saved"),
-            )
-            .clicked()
-            {
-                *close = true;
-            }
-        });
     });
-    let meaning = match window.profile.as_deref().filter(|name| settings.find_profile(name).is_some()) {
+}
+
+/// What changing the profile chosen means: who uses it.
+fn profile_meaning(window: &Window, settings: &Settings) -> String {
+    match window.profile.as_deref().filter(|name| settings.find_profile(name).is_some()) {
         Some(name) => {
             let users = users_words(settings, name);
             tr!(
@@ -371,8 +399,7 @@ fn header(ui: &mut egui::Ui, window: &mut Window, settings: &Settings, close: &m
             "The general profile: the default choices, for the ports and the devices that have no profile of the library."
         )
         .to_owned(),
-    };
-    ui.label(RichText::new(meaning).color(palette.muted));
+    }
 }
 
 fn navigation(ui: &mut egui::Ui, window: &mut Window) {

@@ -288,7 +288,8 @@ fn a_choice_moves_nothing() {
     harness.state_mut().window = Some(settings_window::Window::default());
     harness.run();
     let window = harness.get_by_role(Role::Window).rect();
-    let sections = egui::Rect::from_min_max(window.min + egui::vec2(0.0, 80.0), egui::pos2(window.left() + 196.0, window.bottom() - 52.0));
+    let header = harness.get_by_label("Fermer les réglages").rect().bottom();
+    let sections = egui::Rect::from_min_max(egui::pos2(window.left(), header), egui::pos2(window.left() + 196.0, window.bottom() - 52.0));
     let still = texts_in(&harness, sections);
     assert_eq!(still.len(), 2 + 3 * Section::ALL.len(), "two groups; an icon, a space and a name a section: {still:?}");
     for section in Section::ALL {

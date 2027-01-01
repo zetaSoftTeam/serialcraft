@@ -1,14 +1,15 @@
-//! The bar of the curves: their title, the horizontal axis, the part shown, the pause, the places
-//! of the curves, the export and the clearing.
+//! The bar of the curves: their title, the horizontal axis, the legend, the part shown, the pause,
+//! the places of the curves, the export and the clearing.
 
 use eframe::egui::{self, CornerRadius, RichText, Sense};
 
 use super::charts::{period, within};
+use super::legend::legend;
 use super::{Asked, Options, Span, View, icons, theme, widgets};
 use crate::plot::{Plot, XAxis};
 
-/// The bar of the curves: their title and axis on the left, the part shown and the actions on the
-/// right.
+/// The bar of the curves: their title, their axis and their legend on the left, the part shown and
+/// the actions on the right.
 pub(super) fn bar(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Options<'_>, id: egui::Id, asked: &mut Asked) {
     ui.horizontal(|ui| {
         // The title, painted once the row has its height: a label would be centred on the row as it
@@ -33,51 +34,16 @@ pub(super) fn bar(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Opti
         if x != options.x {
             asked.x = Some(x);
         }
-        if options.paused {
-            ui.label(RichText::new(t!("en pause", "paused")).color(theme::CONSOLE_TIME));
-            // Without a drag nor the wheel (WCAG 2.5.7, and 2.1.1 at the keyboard): the view moves
-            // and zooms by buttons, within the part chosen.
-            let whole = period(plot, view.span, options.x);
-            let shown = match view.shown {
-                Some((axis, from, to)) if axis == options.x => within((from, to), whole),
-                _ => whole,
-            };
-            let width = shown.1 - shown.0;
-            let moves = [
-                (
-                    icons::CHEVRON_LEFT,
-                    t!("Plus tôt", "Earlier"),
-                    t!("Plus tôt : la vue recule d'une demi-largeur", "Earlier: the view goes back by half its width"),
-                    (shown.0 - width / 2.0, shown.1 - width / 2.0),
-                ),
-                (
-                    icons::CHEVRON_RIGHT,
-                    t!("Plus tard", "Later"),
-                    t!("Plus tard : la vue avance d'une demi-largeur", "Later: the view goes on by half its width"),
-                    (shown.0 + width / 2.0, shown.1 + width / 2.0),
-                ),
-                (
-                    icons::ZOOM_IN,
-                    t!("Rapprocher", "Closer"),
-                    t!("Rapprocher : la vue montre moitié moins, au même milieu", "Closer: the view shows half as much, around the same middle"),
-                    (shown.0 + width / 4.0, shown.1 - width / 4.0),
-                ),
-                (
-                    icons::ZOOM_OUT,
-                    t!("Éloigner", "Farther"),
-                    t!("Éloigner : la vue montre deux fois plus, dans la part choisie", "Farther: the view shows twice as much, within the part chosen"),
-                    (shown.0 - width / 2.0, shown.1 + width / 2.0),
-                ),
-            ];
-            for (icon, label, hint, next) in moves {
-                if widgets::icon_button(ui, icon, label, hint, true).clicked() {
-                    let (from, to) = within(next, whole);
-                    view.shown = Some((options.x, from, to));
-                }
-            }
-        }
+        // The legend takes the room the right side leaves. Paused, the buttons that move the view
+        // come at the left of that side: neither the legend nor the other buttons move for them.
+        let actions = id.with("actions");
+        let room = ui.available_width() - widgets::measured(ui, actions).unwrap_or(0.0) - ui.spacing().item_spacing.x;
+        legend(ui, plot, view, id, room.max(0.0));
         // Set against the right edge, added in the order they are read (WCAG 2.4.3).
-        widgets::at_right(ui, id.with("actions"), |ui| {
+        widgets::at_right(ui, actions, |ui| {
+            if options.paused {
+                moves(ui, plot, view, options.x);
+            }
             let list = egui::ComboBox::from_id_salt(id.with("span"))
                 .width(120.0)
                 .selected_text(view.span.label(options.x))
@@ -99,8 +65,10 @@ pub(super) fn bar(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Opti
                 ),
                 !plot.is_empty(),
             );
-            if let Some(menu) =
-                egui::Popup::menu(&places).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| places_menu(ui, plot, options, asked))
+            if let Some(menu) = egui::Popup::menu(&places)
+                .style(theme::menu_style)
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                .show(|ui| places_menu(ui, plot, options, asked))
             {
                 widgets::name(&menu.response, t!("Menu Haut ou bas", "Menu Upper or lower"));
             }
@@ -133,10 +101,64 @@ pub(super) fn bar(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: Opti
     });
 }
 
+/// Paused: the word that says so, and the buttons that move the view and zoom, within the part chosen.
+fn moves(ui: &mut egui::Ui, plot: &Plot, view: &mut View, x: XAxis) {
+    ui.label(RichText::new(t!("en pause", "paused")).color(theme::CONSOLE_TIME));
+    // Without a drag nor the wheel (WCAG 2.5.7, and 2.1.1 at the keyboard): the view moves
+    // and zooms by buttons, within the part chosen.
+    let whole = period(plot, view.span, x);
+    let shown = match view.shown {
+        Some((axis, from, to)) if axis == x => within((from, to), whole),
+        _ => whole,
+    };
+    let width = shown.1 - shown.0;
+    let moves = [
+        (
+            icons::CHEVRON_LEFT,
+            t!("Plus tôt", "Earlier"),
+            t!("Plus tôt : la vue recule d'une demi-largeur", "Earlier: the view goes back by half its width"),
+            (shown.0 - width / 2.0, shown.1 - width / 2.0),
+        ),
+        (
+            icons::CHEVRON_RIGHT,
+            t!("Plus tard", "Later"),
+            t!("Plus tard : la vue avance d'une demi-largeur", "Later: the view goes on by half its width"),
+            (shown.0 + width / 2.0, shown.1 + width / 2.0),
+        ),
+        (
+            icons::ZOOM_IN,
+            t!("Rapprocher", "Closer"),
+            t!("Rapprocher : la vue montre moitié moins, au même milieu", "Closer: the view shows half as much, around the same middle"),
+            (shown.0 + width / 4.0, shown.1 - width / 4.0),
+        ),
+        (
+            icons::ZOOM_OUT,
+            t!("Éloigner", "Farther"),
+            t!("Éloigner : la vue montre deux fois plus, dans la part choisie", "Farther: the view shows twice as much, within the part chosen"),
+            (shown.0 - width / 2.0, shown.1 + width / 2.0),
+        ),
+    ];
+    for (icon, label, hint, next) in moves {
+        if widgets::icon_button(ui, icon, label, hint, true).clicked() {
+            let (from, to) = within(next, whole);
+            view.shown = Some((x, from, to));
+        }
+    }
+}
+
 /// Each curve, its colour, its name, and the chart it is drawn in.
 fn places_menu(ui: &mut egui::Ui, plot: &Plot, options: Options<'_>, asked: &mut Asked) {
+    // At the distance from the edge of the other menus' texts.
+    let room = egui::Margin::symmetric(theme::TEXT_MARGIN as i8, 0);
+    egui::Frame::new().inner_margin(room).show(ui, |ui| places(ui, plot, options, asked));
+}
+
+/// The rows of that menu.
+fn places(ui: &mut egui::Ui, plot: &Plot, options: Options<'_>, asked: &mut Asked) {
     for (index, curve) in plot.curves().iter().enumerate() {
         ui.horizontal(|ui| {
+            // As high as the choice in segments, for the chip to be centred on it.
+            ui.set_min_height(theme::CONTROL_HEIGHT + 6.0);
             // On a chip of the console's background, as in the charts: the curves' colours stand at
             // 3:1 at least against it, not against the light theme's menu (WCAG 1.4.11).
             let (chip, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::hover());

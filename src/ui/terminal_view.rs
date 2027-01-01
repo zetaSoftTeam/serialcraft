@@ -363,7 +363,7 @@ impl TerminalView {
     }
 
     fn menu(&mut self, response: &egui::Response, terminal: &Terminal, asked: &mut Asked) {
-        response.context_menu(|ui| {
+        egui::Popup::context_menu(response).style(theme::menu_style).show(|ui| {
             let selected = self.selected_text(terminal);
             if ui.add_enabled(selected.is_some(), egui::Button::new(t!("Copier", "Copy"))).clicked() {
                 asked.copy = selected;

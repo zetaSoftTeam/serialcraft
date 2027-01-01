@@ -697,3 +697,125 @@ file = 'packaging/linux/install.sh'
 old = 'for former in rsc zetaserial; do'
 new = 'for former in rsc; do'
 test = 'cargo test --locked --test scripts installing_takes_the_former_names_away'
+
+# The curves' grid takes the colour of the text, over the curves
+[[mutation]]
+id = 'V1'
+file = 'src/ui/plot_view/charts.rs'
+old = '.grid_color(theme::GRID)'
+new = '.grid_color(theme::CONSOLE_TEXT)'
+test = 'cargo test --locked --lib the_grid_stays_behind_the_curves'
+
+# The marks of the horizontal axis fade between 60 and 80 points
+[[mutation]]
+id = 'V2'
+file = 'src/ui/plot_view/charts.rs'
+old = '.label_spacing(X_MARK_GAP..=X_MARK_GAP)'
+new = '.label_spacing(X_MARK_GAP..=80.0)'
+test = 'cargo test --locked --lib every_horizontal_mark_is_in_full_colour'
+
+# Two charts take the height of the horizontal marks from the lower one's room
+[[mutation]]
+id = 'V3'
+file = 'src/ui/plot_view/charts.rs'
+old = '(room - GAP * (count - 1) as f32 - X_AXIS)'
+new = '(room - GAP * (count - 1) as f32)'
+test = 'cargo test --locked --lib two_charts_show_their_horizontal_marks'
+
+# A click on an entry of the legend does not hide its curve
+[[mutation]]
+id = 'V4'
+file = 'src/ui/plot_view/legend.rs'
+old = 'view.hidden.insert(curve.name.clone());'
+new = '_ = curve.name.clone();'
+test = 'cargo test --locked --lib the_legend_hides_and_shows_a_curve'
+
+# A curve hidden keeps a full dot in the legend: its colour alone tells it
+[[mutation]]
+id = 'V5'
+file = 'src/ui/plot_view/legend.rs'
+old = 'ui.painter().circle_stroke(center, DOT / 2.0 - 0.75, Stroke::new(1.5_f32, color));'
+new = 'ui.painter().circle_filled(center, DOT / 2.0 - 0.75, Stroke::new(1.5_f32, color).color);'
+test = 'cargo test --locked --lib the_legend_hides_and_shows_a_curve'
+
+# The legend goes on under the buttons of the bar
+[[mutation]]
+id = 'V6'
+file = 'src/ui/plot_view/legend.rs'
+old = '.max_width(room)'
+new = '.max_width(room + 400.0)'
+test = 'cargo test --locked --lib twelve_curves_are_all_reached_in_the_legend'
+
+# An entry of the legend takes the keyboard's focus out of view
+[[mutation]]
+id = 'V7'
+file = 'src/ui/plot_view/legend.rs'
+old = 'if response.gained_focus() {'
+new = 'if response.gained_focus() && name.is_empty() {'
+test = 'cargo test --locked --lib twelve_curves_are_all_reached_in_the_legend'
+
+# The profile is chosen in every section, the application's too
+[[mutation]]
+id = 'V8'
+file = 'src/ui/settings_window/mod.rs'
+old = 'let of_profile = Section::PROFILE.contains(&window.section);'
+new = 'let of_profile = true;'
+test = 'cargo test --locked --lib the_profile_is_chosen_where_it_is_changed'
+
+# The choice of the profile widens the settings
+[[mutation]]
+id = 'V9'
+file = 'src/ui/settings_window/mod.rs'
+old = 'wide(words.into()) + PROFILE_WIDTH'
+new = 'wide(words.into()) - PROFILE_WIDTH'
+test = 'cargo test --locked --lib the_profile_is_chosen_where_it_is_changed'
+
+# The menus keep egui's two points beside their text
+[[mutation]]
+id = 'V10'
+file = 'src/ui/theme.rs'
+old = '''egui::containers::menu::menu_style(style);
+    style.spacing.button_padding = egui::vec2(TEXT_MARGIN, 6.0);'''
+new = 'egui::containers::menu::menu_style(style);'
+test = 'cargo test --locked --lib every_menu_keeps_its_text_off_the_edge'
+
+# The fields keep egui's four points beside their text
+[[mutation]]
+id = 'V11'
+file = 'src/ui/theme.rs'
+old = '.margin(egui::Margin::symmetric(TEXT_MARGIN as i8, 2))'
+new = '.margin(egui::Margin::symmetric(4, 2))'
+test = 'cargo test --locked --lib every_field_keeps_its_text_off_the_edge'
+
+# The field of the profile's menu has no edge
+[[mutation]]
+id = 'V12'
+file = 'src/ui/pill.rs'
+old = '*ui.visuals_mut() = ui.ctx().global_style().visuals.clone();'
+new = '_ = ui.visuals_mut();'
+test = 'cargo test --locked --lib every_field_keeps_its_text_off_the_edge'
+
+# In the light theme, the other buttons are as dark as the main one
+[[mutation]]
+id = 'V13'
+file = 'src/ui/theme.rs'
+old = 'secondary: Color32::from_rgb(0xE3, 0xE7, 0xEC)'
+new = 'secondary: Color32::from_rgb(0x16, 0x1B, 0x22)'
+test = 'cargo test --locked --lib the_other_buttons_are_told_from_the_main_one'
+
+# Paused, the buttons that move the view push the legend and take its place
+[[mutation]]
+id = 'V14'
+file = 'src/ui/plot_view/bar.rs'
+old = '''        legend(ui, plot, view, id, room.max(0.0));
+        // Set against the right edge, added in the order they are read (WCAG 2.4.3).
+        widgets::at_right(ui, actions, |ui| {
+            if options.paused {
+                moves(ui, plot, view, options.x);
+            }'''
+new = '''        if options.paused {
+            moves(ui, plot, view, options.x);
+        }
+        legend(ui, plot, view, id, room.max(0.0));
+        widgets::at_right(ui, actions, |ui| {'''
+test = 'cargo test --locked --lib the_pause_moves_nothing_in_the_bar'

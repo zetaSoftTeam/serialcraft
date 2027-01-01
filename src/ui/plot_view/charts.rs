@@ -5,10 +5,10 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use eframe::egui::{self, CornerRadius};
-use egui_plot::{AxisHints, Legend, Line, Plot as Chart, PlotMemory, PlotPoint, PlotPoints};
+use egui_plot::{AxisHints, Line, Plot as Chart, PlotPoint, PlotPoints};
 
-use super::marks::{GRID_LEAST, MARK_GAP, MARK_HIDDEN, hover, mark_of, number, vertical_label, vertical_marks};
-use super::{GAP, Group, Options, Span, View, X_AXIS, least_height, theme, widgets};
+use super::marks::{GRID_LEAST, MARK_GAP, MARK_HIDDEN, X_MARK_GAP, hover, mark_of, number, vertical_label, vertical_marks};
+use super::{GAP, Group, LEAST_HEIGHT, Options, Span, View, X_AXIS, theme, widgets};
 use crate::plot::{Curve, Plot, XAxis};
 
 /// The least width of the vertical axis, and what egui_plot leaves on both sides of its marks
@@ -28,7 +28,8 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
     let (below, above): (Group<'_>, Group<'_>) = plot.curves().iter().enumerate().partition(|(_, curve)| options.below.contains(&curve.name));
     let groups: Vec<Group<'_>> = [above, below].into_iter().filter(|group| !group.is_empty()).collect();
     let count = groups.len();
-    let share = (room - GAP * (count - 1) as f32) / count as f32;
+    // The charts as high as each other, the marks of the horizontal axis under the lowest.
+    let area = ((room - GAP * (count - 1) as f32 - X_AXIS) / count as f32).max(LEAST_HEIGHT);
     // Reduced to the chart's width: five curves of 100 000 points took 42 ms a frame (17/11/2026).
     let columns = ui.available_width().max(1.0) as usize;
     let mut moved = None;
@@ -38,37 +39,37 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
     let mark_font = egui::TextStyle::Body.resolve(ui.style());
     for (slot, group) in groups.iter().enumerate() {
         let chart_id = id.with(("chart", slot));
-        // The curves hidden by a click on the legend count no more in the scale.
-        let hidden = PlotMemory::load(ui.ctx(), chart_id).map(|memory| memory.hidden_items).unwrap_or_default();
+        // The curves the legend hides are not drawn, and count no more in the scale.
         let range = group
             .iter()
-            .filter(|(_, curve)| !hidden.contains(&curve_id(&curve.name)))
+            .filter(|(_, curve)| !view.hidden.contains(&curve.name))
             .filter_map(|(_, curve)| curve.range(x, period.0, period.1))
             .reduce(|(low, high), (least, most)| (low.min(least), high.max(most)));
         let scale = range.map(padded).or(view.shown_y[slot]).unwrap_or((0.0, 1.0));
         // Only the lowest chart bears the marks of the horizontal axis, under its area.
         let lowest = slot + 1 == count;
-        let height = share.max(least_height(group.len()) + if lowest { X_AXIS } else { 0.0 });
+        let height = area + if lowest { X_AXIS } else { 0.0 };
         // The step of the vertical marks: the grid finds it, the labels follow it (in that order,
         // within the frame).
         let step = Rc::new(Cell::new(1.0));
         let found = Rc::clone(&step);
         let (ctx, font, wide) = (ui.ctx().clone(), mark_font.clone(), Rc::clone(&widest));
         // Each curve with the points it is drawn by, reduced to the chart's width.
-        let lines: Vec<(usize, &Curve, Vec<[f64; 2]>)> =
-            group.iter().map(|(index, curve)| (*index, *curve, curve.reduced(x, shown.0, shown.1, columns))).collect();
-        // The legend on the side the curves' ends leave free, where their names stand: at the top
-        // left when an end is in the right half, at the top right when they all are in the left one
-        // (a few readings in; seen over the legend in the real window, 19/11/2026).
-        let width = (shown.1 - shown.0).abs().max(f64::MIN_POSITIVE);
-        let ends_right = lines.iter().filter_map(|(_, _, points)| points.last()).any(|end| (end[0] - shown.0) / width > 0.5);
-        let corner = if ends_right { egui_plot::Corner::LeftTop } else { egui_plot::Corner::RightTop };
+        let lines: Vec<(usize, &Curve, Vec<[f64; 2]>)> = group
+            .iter()
+            .filter(|(_, curve)| !view.hidden.contains(&curve.name))
+            .map(|(index, curve)| (*index, *curve, curve.reduced(x, shown.0, shown.1, columns)))
+            .collect();
         let chart = Chart::new(chart_id)
             .id(chart_id)
             .height(height)
-            .legend(Legend::default().position(corner))
             .show_axes([lowest, true])
-            // The unit on the marks: an axis title would take the height of a row.
+            // The grid behind the curves, not in the colour of the text: its lines stood out of them.
+            .grid_color(theme::GRID)
+            .grid_fade(theme::GRID_FADE)
+            // Each mark in full colour or not at all (WCAG 1.4.3). The unit on the marks: an axis
+            // title would take the height of a row.
+            .custom_x_axes(vec![AxisHints::new_x().label_spacing(X_MARK_GAP..=X_MARK_GAP)])
             .x_axis_formatter(move |mark, _| mark_of(x, mark.value))
             // The vertical marks by steps of 1, 2 or 5, each in full colour (WCAG 1.4.3).
             .grid_spacing(GRID_LEAST..=300.0)
@@ -94,7 +95,8 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
             .allow_double_click_reset(false);
         let response = chart.show(ui, |chart| {
             for (index, curve, points) in &lines {
-                chart.line(Line::new(curve.name.clone(), PlotPoints::new(points.clone())).id(curve_id(&curve.name)).color(theme::curve(*index)).width(1.5));
+                let line = Line::new(curve.name.clone(), PlotPoints::new(points.clone())).color(theme::curve(*index)).width(1.5);
+                chart.line(line.highlight(view.pointed.as_deref() == Some(curve.name.as_str())));
             }
             chart.set_plot_bounds_x(shown.0..=shown.1);
             chart.set_plot_bounds_y(scale.0..=scale.1);
@@ -102,7 +104,6 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
         // Each curve told by its name at the end of its line, not only by its colour (WCAG 1.4.1).
         let ends: Vec<(&str, egui::Pos2)> = lines
             .iter()
-            .filter(|(_, curve, _)| !hidden.contains(&curve_id(&curve.name)))
             .filter_map(|(_, curve, points)| {
                 points.last().map(|end| (curve.name.as_str(), response.transform.position_from_point(&PlotPoint::new(end[0], end[1]))))
             })
@@ -112,7 +113,7 @@ pub(super) fn charts(ui: &mut egui::Ui, plot: &Plot, view: &mut View, options: O
         widgets::name(&response.response, &tr!("Courbes : {}", "Curves: {}", names.join(", ")));
         // The curves in words, their text alternative for screen readers (WCAG 1.1.1).
         if widgets::reading(&response.response) {
-            let curves = group.iter().map(|(_, curve)| (*curve, hidden.contains(&curve_id(&curve.name))));
+            let curves = group.iter().map(|(_, curve)| (*curve, view.hidden.contains(&curve.name)));
             widgets::describe(&response.response, &chart_words(curves, x, shown, options.paused));
         }
         let bounds = response.transform.bounds();
@@ -222,9 +223,4 @@ pub(super) fn within(shown: (f64, f64), period: (f64, f64)) -> (f64, f64) {
 pub(super) fn padded((low, high): (f64, f64)) -> (f64, f64) {
     let margin = if high > low { (high - low) * 0.05 } else { (low.abs() * 0.05).max(1.0) };
     (low - margin, high + margin)
-}
-
-/// The identity of a curve in its chart: its legend entry, shown or hidden.
-fn curve_id(name: &str) -> egui::Id {
-    egui::Id::new(("curve", name))
 }

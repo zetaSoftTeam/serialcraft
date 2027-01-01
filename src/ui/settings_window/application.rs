@@ -4,7 +4,7 @@ use eframe::egui::{self, Align, RichText};
 
 use super::super::updates::Checking;
 use super::rows::plain_row;
-use super::{CONTROL_HEIGHT, NAME_WIDTH, PROFILE_WIDTH, Palette, Tone, Updates, Window, theme, widgets};
+use super::{NAME_WIDTH, PROFILE_WIDTH, Palette, Tone, Updates, Window, theme, widgets};
 use crate::licences;
 use crate::settings::{Language, Settings, Theme};
 use crate::update::{self, Failure, Outcome};
@@ -70,11 +70,9 @@ pub(super) fn about(ui: &mut egui::Ui, window: &mut Window, settings: &mut Setti
     ui.horizontal(|ui| {
         ui.label(t!("Chercher", "Search"));
         let search = ui.add(
-            egui::TextEdit::singleline(&mut window.about_search)
+            theme::field(&mut window.about_search)
                 .hint_text(t!("Un composant ou une licence", "A component or a licence"))
-                .desired_width(PROFILE_WIDTH + NAME_WIDTH)
-                .min_size(egui::vec2(0.0, CONTROL_HEIGHT))
-                .vertical_align(Align::Center),
+                .desired_width(PROFILE_WIDTH + NAME_WIDTH),
         );
         widgets::name(&search, t!("Chercher un composant ou une licence", "Search for a component or a licence"));
     });

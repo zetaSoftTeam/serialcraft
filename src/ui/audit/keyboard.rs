@@ -194,22 +194,6 @@ fn tab_walk(harness: &mut Harness<'static, App>, mut each: impl FnMut(&Harness<'
     met
 }
 
-/// The rectangles stroked in `color` and `width` in the window's last image.
-fn stroked(harness: &Harness<'_, App>, color: Color32, width: f32) -> Vec<Rect> {
-    fn look(shape: &egui::Shape, color: Color32, width: f32, found: &mut Vec<Rect>) {
-        match shape {
-            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| look(shape, color, width, found)),
-            egui::Shape::Rect(rect) if rect.stroke.color == color && (rect.stroke.width - width).abs() < 0.01 => found.push(rect.rect),
-            _ => {}
-        }
-    }
-    let mut found = Vec::new();
-    for clipped in &harness.output().shapes {
-        look(&clipped.shape, color, width, &mut found);
-    }
-    found
-}
-
 /// The focus ring around what shows of the focused widget (the console scrolls), in the light
 /// theme: 2 px of accent, close around it.
 fn has_ring(harness: &Harness<'_, App>) -> bool {
