@@ -4,7 +4,6 @@ What comes next in SerialCraft, and what does not. No dates: a version is out wh
 
 ## Next
 
-- **Linux**: say which library is missing when the window cannot open, instead of closing.
 - **Sending a file** at high speed: measure the time lost between two pieces, then take it away.
 - **Real screen readers**: hear the window with Narrator and VoiceOver. Until now, automated tests check it.
 - **Raspberry Pi**: run on a real one. Until now, Linux arm64 runs in a container.

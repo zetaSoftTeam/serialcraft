@@ -98,7 +98,7 @@ mod tests {
 
 /// The thread itself, on a bus and a settings service the tests start.
 #[cfg(all(test, target_os = "linux"))]
-mod bus_tests {
+pub(crate) mod bus_tests {
     use std::io::{BufRead, BufReader};
     use std::process::{Child, Command, Stdio};
     use std::thread::JoinHandle;
@@ -121,10 +121,10 @@ mod bus_tests {
     }
 
     /// A bus of the test's own, ended with it.
-    struct Bus(Child, String);
+    pub(crate) struct Bus(Child, pub(crate) String);
 
     impl Bus {
-        fn start() -> Self {
+        pub(crate) fn start() -> Self {
             let mut daemon = Command::new("dbus-daemon")
                 .args(["--session", "--nofork", "--nopidfile", "--print-address"])
                 .stdout(Stdio::piped())

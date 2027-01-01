@@ -48,6 +48,9 @@ winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "
 # The desktop's theme, asked of its settings service: winit does not give it under Linux. The version
 # and the runtime eframe and rfd already bring: no package more.
 zbus = { version = "5.19.3", default-features = false, features = ["blocking-api", "tokio"] }
+# Whether the keyboard's library is there for X11, asked as winit loads it: it panics without. The one
+# winit brings: no package more.
+xkbcommon-dl = { version = "0.4.2", features = ["x11"] }
 
 [dev-dependencies]
 # The fonts' own tables, to check that every character of the window has its glyph.

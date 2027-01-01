@@ -19,6 +19,7 @@ pub mod former_name;
 pub mod journal;
 pub mod licences;
 pub mod link;
+pub mod opening;
 pub mod plot;
 pub mod ports;
 pub mod send;

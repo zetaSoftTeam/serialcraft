@@ -456,6 +456,22 @@ old = 'if std::mem::take(&mut self.maximize) {'
 new = 'if false && std::mem::take(&mut self.maximize) {'
 test = 'cargo test --locked --lib a_window_closed_maximized_asks_to_be_once'
 
+# Through X11 without the keyboard's library, nothing is said and winit panics
+[[mutation]]
+id = 'X6'
+file = 'src/display.rs'
+old = '(x11 && x11_display && !keyboard()).then_some('
+new = '(false && x11 && x11_display && !keyboard()).then_some('
+test = 'cargo test --locked --lib through_x11_the_keyboard_s_library_is_needed'
+
+# Without any display, the library of the keyboard is said to be missing
+[[mutation]]
+id = 'X7'
+file = 'src/display.rs'
+old = '(x11 && x11_display && !keyboard()).then_some('
+new = '(x11 && (x11_display || true) && !keyboard()).then_some('
+test = 'cargo test --locked --lib through_x11_the_keyboard_s_library_is_needed'
+
 # Nothing is heard while a file goes out: a disconnect waits behind the whole file
 [[mutation]]
 id = 'L1'

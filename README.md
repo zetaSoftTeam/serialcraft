@@ -99,7 +99,7 @@ Something does not work? [Open an issue](https://github.com/zetaSoftTeam/serialc
 | Platform | State |
 |---|---|
 | Windows 11, x86-64 | tested: test suite, the real window, real devices |
-| Linux x86-64 | tested: test suite, the real window; under WSL, install `libxkbcommon-x11` (`libxkbcommon-x11-0` on Debian and Ubuntu): without it, [a defect of WSL's display](https://github.com/microsoft/wslg/issues/1386) can close the window as it starts |
+| Linux x86-64 | tested: test suite, the real window; on an X11 desktop and under WSL, install `libxkbcommon-x11` (`libxkbcommon-x11-0` on Debian and Ubuntu): without it, SerialCraft cannot open through X11, and says so; under WSL, [a defect of WSL's display](https://github.com/microsoft/wslg/issues/1386) can close the window as it starts |
 | macOS, Apple silicon | tested: test suite, the serial link on real boards; `SerialCraft.app` built and started |
 | Linux arm64 | test suite and the real window in an Ubuntu 24.04 container; never run on a Raspberry Pi |
 

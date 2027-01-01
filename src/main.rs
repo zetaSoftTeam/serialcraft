@@ -6,15 +6,20 @@
 #![forbid(unsafe_code)]
 
 use std::cell::Cell;
+use std::process::ExitCode;
 use std::rc::Rc;
 
 use eframe::egui;
-use serialcraft::{display, former_name, ui};
+use serialcraft::{display, former_name, opening, ui};
 
-fn main() -> eframe::Result {
+fn main() -> ExitCode {
     // Before the window: eframe reads its place as it opens.
     if let Err(error) = former_name::bring(ui::APP_ID) {
         eprintln!("the settings kept under a former name are read where they are: {error}");
+    }
+    if let Some(library) = display::missing_library() {
+        opening::failed(ui::settings_path().as_deref(), || opening::without(library));
+        return ExitCode::FAILURE;
     }
     // Known as the window is made, from its place kept; read as the application opens.
     let maximize = Rc::new(Cell::new(false));
@@ -41,5 +46,14 @@ fn main() -> eframe::Result {
         }),
         ..Default::default()
     };
-    eframe::run_native(ui::APP_ID, options, Box::new(move |cc| Ok(Box::new(ui::App::system(cc, maximize.get())))))
+    match eframe::run_native(ui::APP_ID, options, Box::new(move |cc| Ok(Box::new(ui::App::system(cc, maximize.get()))))) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            opening::failed(ui::settings_path().as_deref(), || match &error {
+                eframe::Error::NoGlutinConfigs(_, cause) => opening::without_opengl(cause),
+                error => opening::because(error),
+            });
+            ExitCode::FAILURE
+        }
+    }
 }

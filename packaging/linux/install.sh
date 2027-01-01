@@ -54,5 +54,14 @@ if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-datab
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t "$icons" || true; fi
 
 echo "SerialCraft installed: $bin/serialcraft, in the menus as SerialCraft."
+# Through X11, the window cannot open without this library. Said only when ldconfig can tell.
+libraries=$(PATH="$PATH:/usr/sbin:/sbin" ldconfig -p 2>/dev/null) || libraries=""
+case "$libraries" in
+    "" | *libxkbcommon-x11.so.0*) ;;
+    *)
+        echo "On an X11 desktop and under WSL, SerialCraft also needs libxkbcommon-x11, not found here:"
+        echo "    package libxkbcommon-x11-0 on Debian and Ubuntu, libxkbcommon-x11 on Fedora and Arch Linux"
+        ;;
+esac
 echo "To open serial ports, be in their group, then log out and in again:"
 echo "    sudo usermod -aG dialout \"\$USER\"    (uucp on Arch Linux)"

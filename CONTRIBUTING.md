@@ -44,7 +44,6 @@ Proposed first, with its reason; the commit says so.
 A defect known and not fixed is held by a test that asserts what the code does today and says so in its name; its fix changes that test, in a commit that says it. One that no test can hold is listed here:
 
 - Under WSL without `libxkbcommon-x11`, SerialCraft sometimes closes at its start: WSL's Wayland server crashes on the borders SerialCraft draws (microsoft/wslg#1386).
-- On Linux, through X11, without `libxkbcommon-x11`, SerialCraft stops at its start without saying which library is missing.
 - A window closed maximized, opened again, then restored keeps the size of the screen, not the one it had before (eframe 0.36.2, fixed in 0.37.0).
 
 ## Text

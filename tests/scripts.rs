@@ -201,6 +201,41 @@ fn no_powershell_variable_is_cut_by_a_colon() {
     assert_eq!(cut_by_a_colon(r#""No $Exe: run" "${Exe}: run" $env:APPDATA $Scope::Children"#), ["$Exe:"]);
 }
 
+#[cfg(unix)]
+/// A folder where `ldconfig` lists `libraries`, or fails without any.
+fn with_ldconfig(work: &Path, libraries: &str) -> PathBuf {
+    let bin = work.join("bin");
+    fs::create_dir_all(&bin).expect("its folder");
+    let script = bin.join("ldconfig");
+    fs::write(&script, format!("#!/bin/sh\nprintf '%s' '{libraries}'\ntest -n '{libraries}'\n")).expect("ldconfig");
+    assert!(Command::new("chmod").arg("+x").arg(&script).status().expect("chmod").success());
+    bin
+}
+
+/// Under Windows, no Linux archive is installed.
+#[cfg(unix)]
+#[test]
+fn installing_says_when_the_keyboard_s_library_is_missing() {
+    let work = std::env::temp_dir().join("serialcraft-tests").join("install-library");
+    if work.exists() {
+        fs::remove_dir_all(&work).expect("the last run's folder");
+    }
+    fs::create_dir_all(&work).expect("its folder");
+    fs::write(work.join("program"), "the program").expect("a program");
+    let archive = work.join("archive");
+    let laid_out = Command::new(root().join("packaging/linux/lay-out.sh")).arg(work.join("program")).arg(&archive).status().expect("lay-out.sh");
+    assert!(laid_out.success());
+    let x11 = "libX11.so.6 (libc6) => /usr/lib/libX11.so.6";
+    // Found, not found, and nothing known: only the second is said, and all install.
+    for (libraries, said) in [(format!("{x11} libxkbcommon-x11.so.0 (libc6)"), false), (x11.to_owned(), true), (String::new(), false)] {
+        let path = format!("{}:{}", with_ldconfig(&work, &libraries).display(), std::env::var("PATH").expect("a PATH"));
+        let run = Command::new("sh").arg(archive.join("install.sh")).env("HOME", work.join("home")).env("PATH", path).output().expect("sh");
+        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+        let text = String::from_utf8_lossy(&run.stdout);
+        assert_eq!(text.contains("libxkbcommon-x11-0 on Debian"), said, "{libraries}: {text}");
+    }
+}
+
 /// `install.sh` run in a home of its own, on an archive laid out as a release's, and what is then in
 /// that home, sorted.
 fn installed_in(home: &Path, archive: &Path) -> Vec<String> {

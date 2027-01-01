@@ -11,6 +11,9 @@
 //! not hear what a hidden window asks: it came back as large but not maximized, where the bars of the
 //! desktop leave it room enough (`ui` maximizes one too high for the screen). On both, it opens at its
 //! size, with its content, and is maximized then.
+//!
+//! Through X11, winit panics when the library of the keyboard is not there: it is looked for first,
+//! and `opening` says it.
 
 use std::path::Path;
 
@@ -24,7 +27,12 @@ const X11_LIBRARIES: [&str; 5] = ["libX11.so.6", "libX11-xcb.so.1", "libXcursor.
 
 /// Whether the window goes through X11 rather than Wayland: under WSL, with an X11 display and all it takes.
 pub fn through_x11() -> bool {
-    chosen(std::env::var("DISPLAY").is_ok_and(|display| !display.is_empty()), Path::exists)
+    chosen(display("DISPLAY"), Path::exists)
+}
+
+/// Whether the system names a display in this variable; empty, winit takes it for none.
+fn display(variable: &str) -> bool {
+    std::env::var(variable).is_ok_and(|display| !display.is_empty())
 }
 
 fn chosen(x11_display: bool, exists: impl Fn(&Path) -> bool) -> bool {
@@ -33,10 +41,36 @@ fn chosen(x11_display: bool, exists: impl Fn(&Path) -> bool) -> bool {
     x11_display && exists(Path::new(WSLG)) && X11_LIBRARIES.iter().all(|library| folders.iter().any(|folder| exists(&Path::new(folder).join(library))))
 }
 
+/// Whether the window goes to X11, by SerialCraft's choice or for want of a Wayland display.
+fn by_x11() -> bool {
+    through_x11() || !["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].into_iter().any(display)
+}
+
+/// The library without which the window cannot open, when it is not there. Without any display, it
+/// is not what is missing: winit says so.
+pub fn missing_library() -> Option<&'static str> {
+    lacking(by_x11(), display("DISPLAY"), keyboard_library)
+}
+
+fn lacking(x11: bool, x11_display: bool, keyboard: impl FnOnce() -> bool) -> Option<&'static str> {
+    (x11 && x11_display && !keyboard()).then_some("libxkbcommon-x11")
+}
+
+/// Whether the library of the keyboard loads, as winit loads it.
+#[cfg(target_os = "linux")]
+fn keyboard_library() -> bool {
+    xkbcommon_dl::x11::xkbcommon_x11_option().is_some()
+}
+
+/// Elsewhere, the system reads the keyboard.
+#[cfg(not(target_os = "linux"))]
+fn keyboard_library() -> bool {
+    true
+}
+
 /// Whether a window to open maximized is maximized only once it shows.
 pub fn maximized_once_shown() -> bool {
-    let wayland = ["WAYLAND_DISPLAY", "WAYLAND_SOCKET"].iter().any(|name| std::env::var(name).is_ok_and(|value| !value.is_empty()));
-    once_shown(std::env::consts::OS, through_x11() || !wayland)
+    once_shown(std::env::consts::OS, by_x11())
 }
 
 fn once_shown(system: &str, x11: bool) -> bool {
@@ -66,6 +100,16 @@ mod tests {
         assert_eq!(not_yet_maximized(at(Some(true))), (at(Some(false)), true));
         assert_eq!(not_yet_maximized(at(Some(false))), (at(Some(false)), false));
         assert_eq!(not_yet_maximized(at(None)), (at(Some(false)), false));
+    }
+
+    #[test]
+    fn through_x11_the_keyboard_s_library_is_needed() {
+        assert_eq!(lacking(true, true, || false), Some("libxkbcommon-x11"));
+        assert_eq!(lacking(true, true, || true), None);
+        // Wayland does without: the window opens.
+        assert_eq!(lacking(false, true, || false), None);
+        // No display at all: the library would change nothing.
+        assert_eq!(lacking(true, false, || false), None);
     }
 
     /// A system with these libraries in `/usr/lib64`, under WSL or not.
