@@ -827,3 +827,51 @@ file = 'src/opening.rs'
 old = 'eframe::Error::OpenGL(cause) => without_opengl(cause),'
 new = 'eframe::Error::OpenGL(cause) => because(cause),'
 test = 'cargo test --locked --lib an_opengl_too_old_is_told_with_the_driver'
+
+# The search of a target stops at its match, before rustup has written its whole list
+[[mutation]]
+id = 'M1'
+file = 'build.sh'
+old = 'grep -qx "$target" <<<"$installed" || {'
+new = 'rustup target list --installed | grep -qx "$target" || {'
+test = 'cargo test --locked --test build_script a_target_is_found_in_a_list_longer_than_a_pipe_holds'
+
+# A build that failed hands out the program of the one before
+[[mutation]]
+id = 'M2'
+file = 'build.sh'
+old = 'cargo build --release --manifest-path "$here/Cargo.toml"'
+new = 'cargo build --release --manifest-path "$here/Cargo.toml" || true'
+test = 'cargo test --locked --test build_script a_build_that_fails_leaves_the_program_in_place'
+
+# A build for another Linux hands out the program of this machine
+[[mutation]]
+id = 'M3'
+file = 'build.sh'
+old = 'cp "$CARGO_TARGET_DIR/$target/release/serialcraft"'
+new = 'cp "$CARGO_TARGET_DIR/release/serialcraft"'
+test = 'cargo test --locked --test build_script a_build_for_an_older_linux'
+
+# An ARM Linux takes the folder of the x86 one
+[[mutation]]
+id = 'M4'
+file = 'build.sh'
+old = 'Linux-aarch64 | Linux-arm64) out="$here/build/linux-arm64" ;;'
+new = 'Linux-aarch64 | Linux-arm64) out="$here/build/linux-x86" ;;'
+test = 'cargo test --locked --test build_script each_machine_has_its_folder'
+
+# The application of macOS takes the version of a dependency
+[[mutation]]
+id = 'M5'
+file = 'build.sh'
+old = '"$here/Cargo.toml" | head -n 1)"'
+new = '"$here/Cargo.toml" | tail -n 1)"'
+test = 'cargo test --locked --test build_script under_macos'
+
+# Of two options, the second is dropped without a word
+[[mutation]]
+id = 'M6'
+file = 'build.sh'
+old = 'if [ "$#" -gt 1 ]; then usage; fi'
+new = ''
+test = 'cargo test --locked --test build_script an_unknown_option_or_two'
