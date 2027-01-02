@@ -1,0 +1,159 @@
+# The real window of SerialCraft, as it is built for people, on the machines GitHub lends: opened, walked
+# through and captured. The tests of ci.yml drive it without a screen: they do not see what the system
+# does to it, its opening, its frame, its driver.
+#
+# A change of the window is pushed on a branch `trial/...` first, and its captures, the files of the
+# run, are looked at: a fault found there has not reached `main`. Also by hand, from the Actions page.
+# Apart from ci.yml: a machine that does not come holds nothing back.
+name: Window
+
+on:
+  push:
+    branches: ["trial/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push on the same branch makes the run still going useless.
+concurrency:
+  group: window-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: window on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust, as rust-toolchain.toml asks for it
+        run: rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/AppData/Local/serialcraft/target
+          key: window-windows-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build
+        shell: powershell
+        run: .\build.ps1
+
+      # This machine has no graphics card: its OpenGL is the 1.1 of Windows, which SerialCraft refuses.
+      - name: The message, without OpenGL
+        shell: powershell
+        run: .\scripts\window-check.ps1 -WithoutOpenGL
+
+      # OpenGL drawn by the processor, beside a copy of the program made for this run, and nowhere else.
+      # Another version changes the sum too, given by GitHub on the page of the release.
+      - name: Mesa
+        shell: powershell
+        env:
+          MESA: 26.3.3
+          MESA_SHA256: 13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $archive = Join-Path $env:RUNNER_TEMP "mesa.7z"
+          Invoke-WebRequest -UseBasicParsing -OutFile $archive "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA/mesa3d-$env:MESA-release-msvc.7z"
+          if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne $env:MESA_SHA256) { throw "Mesa is not the file expected" }
+          7z x $archive "-o$env:RUNNER_TEMP\mesa" x64\opengl32.dll x64\libgallium_wgl.dll -y
+          if ($LASTEXITCODE -ne 0) { throw "7z: $LASTEXITCODE" }
+          New-Item -ItemType Directory -Force build\mesa | Out-Null
+          Copy-Item build\serialcraft.exe, "$env:RUNNER_TEMP\mesa\x64\*.dll" build\mesa
+
+      - name: The window, light and dark
+        shell: powershell
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          .\scripts\window-check.ps1 -Exe build\mesa\serialcraft.exe
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: window-windows
+          path: build/captures
+          retention-days: 7
+
+  linux:
+    name: window on ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust, as rust-toolchain.toml asks for it
+        run: rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: window-linux-${{ hashFiles('Cargo.lock') }}
+
+      - name: A screen, a window manager, a mouse and captures
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends openbox xdotool x11-utils imagemagick libxkbcommon-x11-0
+
+      - name: Build
+        env:
+          CARGO_TARGET_DIR: target
+        run: ./build.sh
+
+      - name: The window, light and dark
+        run: xvfb-run -a -s "-screen 0 1400x900x24" bash -c 'openbox & sleep 1; ./scripts/window-check.sh --captures build/captures'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: window-linux
+          path: build/captures
+          retention-days: 7
+
+  macos:
+    name: window on macos-15
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust, as rust-toolchain.toml asks for it
+        run: rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: window-macos-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build
+        env:
+          CARGO_TARGET_DIR: target
+        run: ./build.sh
+
+      - name: The window, light and dark
+        run: ./scripts/window-check-macos.sh build/captures
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: window-macos
+          path: build/captures
+          retention-days: 7

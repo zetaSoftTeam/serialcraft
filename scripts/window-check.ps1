@@ -4,9 +4,12 @@
 # Automation): the mouse does not move, and each button is found by its name. The window is
 # captured at each step into build\captures. Windows only.
 #
-#   .\scripts\window-check.ps1 -Port COM29                 light, then dark
-#   .\scripts\window-check.ps1 -Port COM29 -Theme dark     one theme
-#   .\scripts\window-check.ps1 -Opening                    the opening alone, without any port
+#   .\scripts\window-check.ps1                             light, then dark, all but what needs a device
+#   .\scripts\window-check.ps1 -Port COM29                 the same, with the device on that port
+#   .\scripts\window-check.ps1 -Theme dark                 one theme
+#   .\scripts\window-check.ps1 -Opening                    the opening alone
+#   .\scripts\window-check.ps1 -WithoutOpenGL              on a machine that has none to draw with: the message
+#                                                          that says so, alone
 #
 # First its opening, as after a window closed maximized: shown once, with its content, and maximized.
 # Windows says each time a window is shown or hidden: hidden while it opens, it would flicker.
@@ -26,13 +29,13 @@
 param(
     [string]$Port,
     [switch]$Opening,
+    [switch]$WithoutOpenGL,
     [string[]]$Theme = @("light", "dark"),
     [string]$Exe = (Join-Path $PSScriptRoot "..\build\serialcraft.exe"),
     [string]$Out = (Join-Path $PSScriptRoot "..\build\captures")
 )
 
 $ErrorActionPreference = "Stop"
-if (-not $Port -and -not $Opening) { throw "-Port COM<n>, or -Opening for the opening alone." }
 if (-not (Test-Path $Exe)) { throw "No ${Exe}: run .\build.ps1 first." }
 if (Get-Process -Name "serialcraft" -ErrorAction SilentlyContinue) { throw "SerialCraft is running: close it first, app.ron is shared." }
 
@@ -272,6 +275,34 @@ function Test-Opening {
     if (-not $maximized) { throw "A window closed maximized does not open so" }
 }
 
+# Without an OpenGL it can draw with, SerialCraft says so in a message of Windows that names the driver,
+# then ends with a failure. Started from the menus, nothing else would say it.
+function Test-Message {
+    $env:SERIALCRAFT_SETTINGS = Join-Path $work "settings-message.json"
+    '{"general":{},"check_at_start":false}' | Set-Content -Encoding ascii $env:SERIALCRAFT_SETTINGS
+    $process = Start-Process -FilePath $Exe -RedirectStandardError (Join-Path $work "err-message.txt") -PassThru
+    # Read now: without it, PowerShell does not keep the exit code.
+    $process.Handle | Out-Null
+    try {
+        $hwnd = Wait-Window $process
+        $message = $Element::FromHandle($hwnd)
+        $said = (Find-Starting $message "SerialCraft ne peut pas").Current.Name
+        Write-Host "  the message: $said"
+        Capture $hwnd (Join-Path $Out "message-sans-opengl.png")
+        if (-not $said.Contains("OpenGL") -or -not $said.Contains("pilote de la carte graphique")) { throw "The message does not say that the graphics driver is missing" }
+        # Closed as by its cross, which answers as its one button.
+        [Check.Win]::SendMessage($hwnd, 0x0010, [IntPtr]::Zero, $null) | Out-Null
+        if (-not $process.WaitForExit(5000)) { throw "SerialCraft does not end after its message" }
+        if ($process.ExitCode -ne 1) { throw "SerialCraft ends with $($process.ExitCode) after its message, not with 1" }
+    }
+    finally {
+        if (-not $process.HasExited) {
+            Stop-Process -Id $process.Id -Force
+            $process.WaitForExit(10000) | Out-Null
+        }
+    }
+}
+
 $work = Join-Path ([IO.Path]::GetTempPath()) "serialcraft-window-check"
 New-Item -ItemType Directory -Force $work | Out-Null
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -283,14 +314,19 @@ $hadAppRon = Test-Path $appRon
 if ($hadAppRon) { Copy-Item $appRon $appRonKept -Force }
 
 try {
+    if ($WithoutOpenGL) {
+        Test-Message
+        return
+    }
     Test-Opening
     if ($hadAppRon) { Copy-Item $appRonKept $appRon -Force } else { Remove-Item $appRon }
     foreach ($look in $Theme) {
         if ($Opening) { break }
         Write-Host "== $look"
         $settings = Join-Path $work "settings-$look.json"
+        $tabs = if ($Port) { '"tabs":[{"port":"' + $Port + '"}],' } else { "" }
         # As SerialCraft writes it: "general" always, even empty.
-        ('{"general":{},"theme":"' + $look + '","tabs":[{"port":"' + $Port + '"}],"profiles":[{"name":"' + $library + '","values":{"baud_rate":9600}}],"devices":[{"name":"Balise GPS","usb":{"vid":1659,"pid":8963},"last_port":"COM7","profile":"' + $library + '"}]}') | Set-Content -Encoding ascii $settings
+        ('{"general":{},"theme":"' + $look + '",' + $tabs + '"profiles":[{"name":"' + $library + '","values":{"baud_rate":9600}}],"devices":[{"name":"Balise GPS","usb":{"vid":1659,"pid":8963},"last_port":"COM7","profile":"' + $library + '"}]}') | Set-Content -Encoding ascii $settings
         $env:SERIALCRAFT_SETTINGS = $settings
         # The error output redirected: started without the shell, so without Windows' warning for a
         # program on a network path.
@@ -324,7 +360,7 @@ try {
             Write-Host ("  least size: {0} x {1} pixels at {2} %, {3:N1} x {4:N1} points" -f $client.Right, $client.Bottom, [math]::Round($scale * 100), ($client.Right / $scale), ($client.Bottom / $scale))
             $inside = New-Object System.Windows.Rect $corner.X, $corner.Y, $client.Right, $client.Bottom
             $inside.Inflate(1, 1)
-            foreach ($name in @($Port, "Connecter", "Ligne", $settingsButton)) {
+            foreach ($name in @($Port, "Connecter", "Ligne", $settingsButton) | Where-Object { $_ }) {
                 $box = (Find-Named $window $name).Current.BoundingRectangle
                 Write-Host ("  '{0}' from {1:N0},{2:N0} to {3:N0},{4:N0}" -f $name, ($box.Left - $corner.X), ($box.Top - $corner.Y), ($box.Right - $corner.X), ($box.Bottom - $corner.Y))
                 if (-not $inside.Contains($box)) { throw "'$name' goes out of the window at its least size" }
@@ -339,6 +375,7 @@ try {
             Click (Find-Named $window $settingsButton)
             $closeRight = (Find-Named $window $closeSettings).Current.BoundingRectangle.Right
             foreach ($section in @(@($profiles, $makeProfile, "1b-profils"), @($devices, $nameDevice, "1c-appareils"))) {
+                if ($section[1] -eq $nameDevice -and -not $Port) { continue }
                 Click (Find-Named $window $section[0])
                 $right = (Find-Named $window $section[1]).Current.BoundingRectangle.Right
                 Write-Host ("  '{0}' ends at {1}, '{2}' at {3}" -f $section[1], $right, $closeSettings, $closeRight)
@@ -346,23 +383,25 @@ try {
                 & $shot $section[2]
             }
             Click (Find-Named $window $closeSettings)
-            # The pill on the bare USB port: a profile of the library, which the tab keeps.
-            Click (Find-Named $window $general)
-            & $shot "2-pastille-port"
-            Click (Find-Named $window $library)
-            $pill = Find-Named $window "Profil $library"
-            & $shot "3-profil-choisi"
-            # The device named from the pill's menu: it keeps the profile the tab used.
-            Click $pill
-            Click (Find-Named $window $nameDeviceMenu)
-            Click (Find-Named $window $nameDevice)
-            & $shot "4-appareil-nomme"
-            Click (Find-Named $window $closeSettings)
-            $pill = Find-Named $window "Profil $library"
-            Click $pill
-            & $shot "5-pastille-appareil"
-            # The menu closed again, before the settings.
-            Click $pill
+            if ($Port) {
+                # The pill on the bare USB port: a profile of the library, which the tab keeps.
+                Click (Find-Named $window $general)
+                & $shot "2-pastille-port"
+                Click (Find-Named $window $library)
+                $pill = Find-Named $window "Profil $library"
+                & $shot "3-profil-choisi"
+                # The device named from the pill's menu: it keeps the profile the tab used.
+                Click $pill
+                Click (Find-Named $window $nameDeviceMenu)
+                Click (Find-Named $window $nameDevice)
+                & $shot "4-appareil-nomme"
+                Click (Find-Named $window $closeSettings)
+                $pill = Find-Named $window "Profil $library"
+                Click $pill
+                & $shot "5-pastille-appareil"
+                # The menu closed again, before the settings.
+                Click $pill
+            }
             Click (Find-Named $window $settingsButton)
             Click (Find-Named $window $about)
             & $shot "6-a-propos"
@@ -410,6 +449,7 @@ try {
                 $process.WaitForExit(10000) | Out-Null
             }
         }
+        if (-not $Port) { continue }
         # The device named, as SerialCraft wrote it: with the profile its tab used.
         $written = Get-Content -Raw -Encoding UTF8 $settings | ConvertFrom-Json
         $named = @($written.devices | Where-Object { $_.name -ne "Balise GPS" })

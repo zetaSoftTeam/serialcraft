@@ -5,6 +5,7 @@ The rules of SerialCraft's code, for anyone who changes it. How SerialCraft is b
 ## Before a commit
 
 - `bash scripts/verify.sh` says PASS. It prints one line per check, PASS, FAIL or NOT RUN: a NOT RUN says which tool is missing, and is not a PASS. The CI runs the same gate on Windows, macOS and Linux. `--search-only` runs the checks that build nothing, in a few seconds.
+- A change of the window goes first on a branch `trial/...`: `.github/workflows/window.yml` opens it on Windows, macOS and Linux, and its captures are looked at, one by one.
 - Each behaviour comes with its test, in the same commit; each fix, with a test that fails on the code before it, and with the mutation that puts the fault back in `tests/mutations.toml`, when one exact text can.
 - A test is never weakened to pass: no expected value changed, no test removed, ignored or skipped, no mutation removed. A test that looks wrong is reported, not edited.
 - `tests/practices.rs` holds the commits to these rules. An exception is a line of the commit's message, with its reason: `No-test:`, `No-mutation:` or `Tests-removed:`.
@@ -31,11 +32,12 @@ Proposed first, with its reason; the commit says so.
 
 ## What the gate does not check
 
-- The real window and a real device: `scripts/window-check.ps1`, `scripts/window-check.sh`, `scripts/device-check.ps1` and `tests/arduino.rs` run by hand. The tests drive the window without a screen, on ports played in memory.
+- The real window: `window.yml` opens and captures it, for a branch `trial/...` or by hand; only a person says whether the captures are good. The tests drive the window without a screen, on ports played in memory.
+- A real device: `scripts/device-check.ps1` and `tests/arduino.rs` run by hand.
 - Whether the tests catch each mutation of `tests/mutations.toml`: they run by hand, before a release and after a change of the files they mutate. The gate only checks that each still applies.
 - What a screen reader says, and the speed: the audit and the measurements run by hand.
 - Linux arm64 on a real machine: the tests, the window and the archive's installation ran in an Ubuntu container in December 2026, never on a Raspberry Pi.
-- The PowerShell scripts are read, never run: they need Windows, and most of them a device.
+- The gate reads the PowerShell scripts, and never runs them: `window.yml` runs `build.ps1` and `window-check.ps1`, the others are run by hand.
 - The Arduino program and its flash scripts on real boards: tried by hand on 27 December 2026, from macOS on a Leonardo, an ESP32 and a Nucleo F446RE, from Windows on a Leonardo; not yet from Linux.
 - Assumed of the machine: git, bash, perl, the Rust version of the CI, Python 3.11 or later, and ruff, shellcheck, shfmt, PowerShell, PSScriptAnalyzer, clang-tidy and clang-format, at the versions `scripts/verify.sh` names.
 
