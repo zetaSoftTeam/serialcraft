@@ -165,7 +165,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | `src/lib.rs` | the modules |
 | `src/display.rs` | under WSL, the window through X11 rather than Wayland, whose server can stop on the borders a window draws itself; a window closed maximized, opened at its size then maximized where it must be: under Windows, where it flickered, and through X11, where it could come back not maximized |
 | `src/desktop.rs` | under Linux, the desktop's theme, asked of its settings service (the XDG portal) and followed when it changes: the window library does not give it |
-| `src/opening.rs` | what is said when the window cannot open: on the terminal and, under Linux, in a notification of the desktop |
+| `src/opening.rs` | what is said when the window cannot open: on the terminal, and in a notification of the desktop under Linux, a message under Windows and macOS |
 | `src/i18n.rs` | `t!` and `tr!`: each text in French and in English |
 | `src/settings/` | general profile, library of profiles, named devices, tabs; safe reading and writing of the file (`mod.rs`); the values of a setting (`values.rs`), said plainly (`describe.rs`); the list of a profile's settings (`profile.rs`); the files of earlier versions converted (`legacy.rs`); a file copied beside itself before another takes its place (`aside.rs`); its tests by theme (`tests/`) |
 | `src/former_name.rs` | the settings and the window's place kept under the former names, zetaSerial and RSC (up to 0.2.1), taken over at the first start |
@@ -233,7 +233,7 @@ One name for each notion, in the window, the docs and the commits. The names in 
 | serialport | 4.10.1 | the ports, without libudev |
 | vt100, vte | 0.18.1, 0.15.0 | the terminal mode's screen |
 | serde, serde_json | 1.0.230, 1.0.157 | the settings |
-| rfd | 0.15.4 | the system's file windows |
+| rfd | 0.15.4 | the system's file windows, and the message that says why the window did not open under Windows and macOS |
 | chrono | 0.4.45 | the local time |
 | ureq | 3.5.2 | **Check for updates**: one HTTPS request to GitHub, at start and at a click, through rustls and its ring cryptography, Mozilla's roots built in (webpki-roots), without OpenSSL or gzip |
 | winit (Linux) | 0.30.13 | under Wayland, the title bar the window draws itself; under WSL, the choice of X11 |

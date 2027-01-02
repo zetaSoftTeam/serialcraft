@@ -819,3 +819,11 @@ new = '''        if options.paused {
         legend(ui, plot, view, id, room.max(0.0));
         widgets::at_right(ui, actions, |ui| {'''
 test = 'cargo test --locked --lib the_pause_moves_nothing_in_the_bar'
+
+# An OpenGL too old, the one of Windows without its driver, is told in the library's words alone
+[[mutation]]
+id = 'O1'
+file = 'src/opening.rs'
+old = 'eframe::Error::OpenGL(cause) => without_opengl(cause),'
+new = 'eframe::Error::OpenGL(cause) => because(cause),'
+test = 'cargo test --locked --lib an_opengl_too_old_is_told_with_the_driver'

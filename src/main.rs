@@ -49,10 +49,7 @@ fn main() -> ExitCode {
     match eframe::run_native(ui::APP_ID, options, Box::new(move |cc| Ok(Box::new(ui::App::system(cc, maximize.get()))))) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            opening::failed(ui::settings_path().as_deref(), || match &error {
-                eframe::Error::NoGlutinConfigs(_, cause) => opening::without_opengl(cause),
-                error => opening::because(error),
-            });
+            opening::failed(ui::settings_path().as_deref(), || opening::reason(&error));
             ExitCode::FAILURE
         }
     }

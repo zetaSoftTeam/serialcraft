@@ -1,5 +1,5 @@
-//! What SerialCraft says when its window cannot open: on the terminal and, under Linux, in a
-//! notification of the desktop. Started from the menus, it has no terminal anyone sees.
+//! What SerialCraft says when its window cannot open: on the terminal and, for who started it from the
+//! menus and sees none, in a notification of the desktop under Linux, in a message elsewhere.
 
 use std::fmt::Display;
 use std::path::Path;
@@ -14,6 +14,19 @@ pub fn failed(settings: Option<&Path>, why: impl FnOnce() -> String) {
     #[cfg(target_os = "linux")]
     if let Err(error) = zbus::blocking::connection::Builder::session().and_then(|bus| desktop::notify(bus, &text)) {
         eprintln!("no notification: {error}");
+    }
+    // Waits for its button: nothing else says it, and SerialCraft ends after it.
+    #[cfg(not(target_os = "linux"))]
+    rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title(crate::ui::TITLE).set_description(text).show();
+}
+
+/// Why the window library did not open the window. An OpenGL too old is told as one missing: it
+/// is what Windows gives by itself, without the driver of the graphics card.
+pub fn reason(error: &eframe::Error) -> String {
+    match error {
+        eframe::Error::NoGlutinConfigs(_, cause) => without_opengl(cause),
+        eframe::Error::OpenGL(cause) => without_opengl(cause),
+        error => because(error),
     }
 }
 
@@ -34,7 +47,9 @@ pub fn without(library: &str) -> String {
 
 /// The graphics give nothing to draw with: `cause` alone, where the window library adds the forty
 /// settings it asked for.
-pub fn without_opengl(cause: &impl Display) -> String {
+fn without_opengl(cause: &impl Display) -> String {
+    let cause = cause.to_string();
+    let cause = cause.trim_start_matches("OpenGL: ").trim_end_matches(['.', ' ']);
     tr!(
         "SerialCraft ne peut pas ouvrir sa fenêtre : aucun OpenGL utilisable sur cette machine ({cause}). Vérifiez le pilote de la carte graphique, puis relancez SerialCraft.",
         "SerialCraft cannot open its window: no usable OpenGL on this machine ({cause}). Check the graphics driver, then start SerialCraft again."
@@ -42,7 +57,7 @@ pub fn without_opengl(cause: &impl Display) -> String {
 }
 
 /// Any other reason, as the window library gives it.
-pub fn because(error: &impl Display) -> String {
+fn because(error: &impl Display) -> String {
     tr!("SerialCraft ne peut pas ouvrir sa fenêtre : {error}", "SerialCraft cannot open its window: {error}")
 }
 
@@ -91,6 +106,16 @@ mod tests {
             assert!(text.contains("OpenGL") && text.contains("(not found)"), "{text}");
             assert_eq!(text.contains("driver"), english, "{text}");
         }
+    }
+
+    /// The words of egui_glow 0.36.2 before the OpenGL 1.1 of Windows.
+    #[test]
+    fn an_opengl_too_old_is_told_with_the_driver() {
+        i18n::set_english(true);
+        let told = reason(&eframe::Error::OpenGL("egui_glow requires opengl 2.0+. ".to_owned().into()));
+        assert!(told.contains("graphics driver") && told.contains("(egui_glow requires opengl 2.0+)"), "{told}");
+        let other = reason(&eframe::Error::AppCreation("no room".into()));
+        assert!(other.contains("no room") && !other.contains("driver"), "{other}");
     }
 
     #[test]
